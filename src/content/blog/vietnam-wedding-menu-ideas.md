@@ -5,6 +5,8 @@ pubDate: 2026-11-07
 category: "Vendors"
 tags: ["catering", "menu", "food", "drinks"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-wedding-menu-ideas.jpg
+heroAlt: "Bia Hà Nội and fried noodles at a street-food café in Hanoi"
 ---
 ## Food is half the reason guests come
 

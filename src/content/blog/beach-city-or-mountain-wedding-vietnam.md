@@ -5,6 +5,8 @@ pubDate: 2026-11-08
 category: "Inspiration"
 tags: ["inspiration", "wedding style", "beach wedding", "mountain wedding"]
 author: "Vows in Vietnam"
+heroImage: blog-beach-city-or-mountain-wedding-vietnam.jpg
+heroAlt: "A fishing boat on Lăng Cô beach, with the mountains of central Vietnam behind it"
 ---
 ## Start with the feeling
 

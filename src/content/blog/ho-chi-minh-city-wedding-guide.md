@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Ho Chi Minh City", "Saigon", "city wedding", "southern Vietnam"]
 destination: ho-chi-minh-city
 author: "Vows in Vietnam"
+heroImage: blog-ho-chi-minh-city-wedding-guide.jpg
+heroAlt: "The Ho Chi Minh City skyline at night, seen from Thủ Đức"
 ---
 ## Why Ho Chi Minh City
 

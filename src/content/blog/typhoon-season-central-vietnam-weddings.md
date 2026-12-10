@@ -5,6 +5,8 @@ pubDate: 2026-10-21
 category: "Seasons & Weather"
 tags: ["typhoon season", "weather", "Hoi An floods", "risk"]
 author: "Vows in Vietnam"
+heroImage: blog-typhoon-season-central-vietnam-weddings.jpg
+heroAlt: "Hanoi just after a heavy storm, with the light breaking through"
 ---
 ## The short version
 

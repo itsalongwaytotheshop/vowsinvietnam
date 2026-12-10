@@ -5,6 +5,8 @@ pubDate: 2026-11-01
 category: "Planning"
 tags: ["rain plan", "weather", "backup venue", "planning"]
 author: "Vows in Vietnam"
+heroImage: blog-rain-plan-vietnam-wedding.jpg
+heroAlt: "A rain-wet street of yellow shophouses and silk lanterns in Hội An"
 ---
 ## Why every Vietnam wedding needs one
 

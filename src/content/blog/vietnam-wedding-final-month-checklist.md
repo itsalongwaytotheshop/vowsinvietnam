@@ -5,6 +5,8 @@ pubDate: 2026-11-21
 category: "Planning"
 tags: ["checklist", "final month", "planning", "run sheet"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-wedding-final-month-checklist.jpg
+heroAlt: "Hanoi Central Post Office, facing Hoàn Kiếm Lake"
 ---
 ## Four weeks to go
 

@@ -5,6 +5,8 @@ pubDate: 2026-10-22
 category: "Planning"
 tags: ["timeline", "checklist", "planning", "12 months"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-wedding-planning-timeline-12-months.jpg
+heroAlt: "The Mỹ Khê coastline in Đà Nẵng, with the city along the sand"
 ---
 ## How far ahead should you start?
 

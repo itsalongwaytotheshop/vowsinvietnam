@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Quy Nhon", "beach wedding", "south-central coast", "quiet"]
 destination: quy-nhon
 author: "Vows in Vietnam"
+heroImage: blog-quy-nhon-wedding-guide.jpg
+heroAlt: "The beach along the Phương Mai peninsula at Quy Nhơn"
 ---
 ## Why Quy Nhon
 

@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Phu Quoc", "island wedding", "beach wedding", "south Vietnam"]
 destination: phu-quoc
 author: "Vows in Vietnam"
+heroImage: blog-phu-quoc-wedding-guide.jpg
+heroAlt: "Sao Beach on the south-east coast of Phú Quốc"
 ---
 ## Why Phu Quoc
 

@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Nha Trang", "beach wedding", "south-central coast", "islands"]
 destination: nha-trang
 author: "Vows in Vietnam"
+heroImage: blog-nha-trang-wedding-guide.jpg
+heroAlt: "The beach on Hòn Tằm island in Nha Trang bay"
 ---
 ## Why Nha Trang
 

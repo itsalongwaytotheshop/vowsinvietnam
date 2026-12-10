@@ -14,15 +14,15 @@ export function getImage(filename?: string): ImageMetadata | undefined {
 }
 
 export const CATEGORY_IMAGES: Record<BlogCategory, string> = {
-  Planning: 'table.jpg',
+  Planning: 'blog-vietnam-wedding-6-month-checklist.jpg',
   Destinations: 'ha-long.jpg',
   'Legal & Paperwork': 'hue.jpg',
-  'Budget & Costs': 'flowers.jpg',
+  'Budget & Costs': 'blog-vietnam-wedding-cost-guide.jpg',
   'Culture & Traditions': 'hoi-an.jpg',
   Venues: 'nha-trang.jpg',
-  'Seasons & Weather': 'mui-ne.jpg',
+  'Seasons & Weather': 'blog-hot-season-wedding-vietnam.jpg',
   'Guests & Travel': 'hanoi.jpg',
-  Vendors: 'flowers.jpg',
+  Vendors: 'blog-wedding-flowers-vietnam.jpg',
   Inspiration: 'golden-bridge.jpg',
 };
 

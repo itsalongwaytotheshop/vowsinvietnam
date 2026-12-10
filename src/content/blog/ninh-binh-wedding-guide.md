@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Ninh Binh", "Trang An", "Tam Coc", "northern Vietnam"]
 destination: ninh-binh
 author: "Vows in Vietnam"
+heroImage: blog-ninh-binh-wedding-guide.jpg
+heroAlt: "The river at Tam Cốc, Ninh Bình, with limestone karsts behind it"
 ---
 ## Why Ninh Binh
 

@@ -5,6 +5,8 @@ pubDate: 2026-12-11
 category: "Seasons & Weather"
 tags: ["heat", "summer", "weather", "guest comfort", "planning"]
 author: "Vows in Vietnam"
+heroImage: blog-hot-season-wedding-vietnam.jpg
+heroAlt: "A shaded alley in the ancient town of Hội An"
 ---
 ## Heat is part of the deal
 

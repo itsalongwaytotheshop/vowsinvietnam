@@ -5,6 +5,8 @@ pubDate: 2026-10-24
 category: "Culture & Traditions"
 tags: ["ao dai", "wedding attire", "Vietnamese traditions", "tailoring"]
 author: "Vows in Vietnam"
+heroImage: blog-ao-dai-wedding-guide.jpg
+heroAlt: "Students in áo dài at the Imperial Citadel of Thăng Long in Hanoi"
 ---
 ## What the áo dài is
 

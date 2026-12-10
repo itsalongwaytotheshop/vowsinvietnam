@@ -5,6 +5,8 @@ pubDate: 2026-11-14
 category: "Budget & Costs"
 tags: ["currency", "tipping", "payments", "money"]
 author: "Vows in Vietnam"
+heroImage: blog-currency-tipping-payments-vietnam-wedding.jpg
+heroAlt: "A street seller in the Old Quarter of Hanoi, where cash still changes hands"
 ---
 ## The basics of Vietnamese money
 

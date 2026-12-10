@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Da Nang", "central Vietnam", "beach wedding", "resort wedding"]
 destination: da-nang
 author: "Vows in Vietnam"
+heroImage: blog-da-nang-wedding-guide.jpg
+heroAlt: "Trần Thị Lý Bridge over the Hàn River in Đà Nẵng"
 ---
 ## Why Da Nang
 

@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Sapa", "rice terraces", "mountain wedding", "northern Vietnam"]
 destination: sapa
 author: "Vows in Vietnam"
+heroImage: blog-sapa-rice-terrace-wedding.jpg
+heroAlt: "Rice terraces at Sa Pa"
 ---
 ## Why Sapa
 

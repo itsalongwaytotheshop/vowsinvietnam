@@ -5,6 +5,8 @@ pubDate: 2026-12-03
 category: "Culture & Traditions"
 tags: ["etiquette", "guests", "culture", "dress code"]
 author: "Vows in Vietnam"
+heroImage: blog-wedding-guest-etiquette-vietnam.jpg
+heroAlt: "Incense sticks drying in a village near Hanoi, tended by a worker in a nón lá"
 ---
 ## Why a little preparation helps
 

@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Cam Ranh", "resort wedding", "beach wedding", "south-central coast"]
 destination: cam-ranh
 author: "Vows in Vietnam"
+heroImage: blog-cam-ranh-wedding-guide.jpg
+heroAlt: "Long Beach at Cam Ranh, a long white-sand bay in Khánh Hòa"
 ---
 ## Why Cam Ranh
 

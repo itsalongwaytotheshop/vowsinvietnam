@@ -5,6 +5,8 @@ pubDate: 2026-12-08
 category: "Inspiration"
 tags: ["destination wedding", "pros and cons", "inspiration", "Vietnam"]
 author: "Vows in Vietnam"
+heroImage: blog-is-vietnam-good-for-a-destination-wedding.jpg
+heroAlt: "Junk boats among the islands of Hạ Long Bay"
 ---
 ## The short answer
 

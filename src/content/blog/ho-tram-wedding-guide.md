@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Ho Tram", "beach wedding", "southern Vietnam", "resort"]
 destination: ho-tram
 author: "Vows in Vietnam"
+heroImage: blog-ho-tram-wedding-guide.jpg
+heroAlt: "The beach at Hồ Tràm, on the coast east of Ho Chi Minh City"
 ---
 ## Why Ho Tram
 

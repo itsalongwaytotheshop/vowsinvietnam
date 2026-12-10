@@ -5,6 +5,8 @@ pubDate: 2026-11-13
 category: "Inspiration"
 tags: ["honeymoon", "travel", "itinerary", "islands"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-honeymoon-ideas.jpg
+heroAlt: "Open water and limestone islands in Hạ Long Bay"
 ---
 ## Make the most of the long flight
 

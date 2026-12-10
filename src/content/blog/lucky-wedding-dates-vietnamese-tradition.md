@@ -5,6 +5,8 @@ pubDate: 2026-11-22
 category: "Culture & Traditions"
 tags: ["lucky dates", "lunar calendar", "traditions", "wedding date"]
 author: "Vows in Vietnam"
+heroImage: blog-lucky-wedding-dates-vietnamese-tradition.jpg
+heroAlt: "A five-fruit tray for Tết, arranged with apples from Đà Lạt"
 ---
 ## Why the date matters to many families
 

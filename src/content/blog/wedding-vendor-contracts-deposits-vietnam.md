@@ -5,6 +5,8 @@ pubDate: 2026-11-28
 category: "Vendors"
 tags: ["contracts", "deposits", "cancellation", "vendors"]
 author: "Vows in Vietnam"
+heroImage: blog-wedding-vendor-contracts-deposits-vietnam.jpg
+heroAlt: "The façade of Independence Palace in Ho Chi Minh City"
 ---
 ## Why contracts matter more at a distance
 

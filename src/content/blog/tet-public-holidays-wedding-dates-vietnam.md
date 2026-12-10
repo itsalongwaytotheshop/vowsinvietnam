@@ -5,6 +5,8 @@ pubDate: 2026-12-01
 category: "Seasons & Weather"
 tags: ["Tet", "public holidays", "wedding dates", "Lunar New Year"]
 author: "Vows in Vietnam"
+heroImage: blog-tet-public-holidays-wedding-dates-vietnam.jpg
+heroAlt: "Fruit set out for Tết in Vietnam"
 ---
 ## Why holidays matter as much as weather
 

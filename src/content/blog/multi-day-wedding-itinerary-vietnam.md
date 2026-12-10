@@ -5,6 +5,8 @@ pubDate: 2026-11-05
 category: "Guests & Travel"
 tags: ["itinerary", "wedding weekend", "guests", "welcome event"]
 author: "Vows in Vietnam"
+heroImage: blog-multi-day-wedding-itinerary-vietnam.jpg
+heroAlt: "A carriage of the north–south railway, the Reunification Express"
 ---
 ## Why think in days, not hours
 

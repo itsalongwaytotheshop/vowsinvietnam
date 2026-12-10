@@ -5,6 +5,8 @@ pubDate: 2026-11-25
 category: "Venues"
 tags: ["villa wedding", "venues", "exclusive use", "small wedding"]
 author: "Vows in Vietnam"
+heroImage: blog-private-villa-weddings-vietnam.jpg
+heroAlt: "A low resort beside the water at Dương Tơ on Phú Quốc"
 ---
 ## Why couples love villa weddings
 

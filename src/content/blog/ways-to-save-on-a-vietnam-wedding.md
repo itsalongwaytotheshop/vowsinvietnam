@@ -5,6 +5,8 @@ pubDate: 2026-11-30
 category: "Budget & Costs"
 tags: ["budget", "saving money", "costs", "tips"]
 author: "Vows in Vietnam"
+heroImage: blog-ways-to-save-on-a-vietnam-wedding.jpg
+heroAlt: "A bia hơi stand on a Hanoi pavement"
 ---
 ## Start with the biggest levers
 

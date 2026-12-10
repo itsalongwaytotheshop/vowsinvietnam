@@ -5,6 +5,8 @@ pubDate: 2026-12-04
 category: "Vendors"
 tags: ["entertainment", "music", "lion dance", "band"]
 author: "Vows in Vietnam"
+heroImage: blog-wedding-entertainment-vietnam.jpg
+heroAlt: "A water-puppet performance in Vietnam"
 ---
 ## Mix the familiar with the local
 

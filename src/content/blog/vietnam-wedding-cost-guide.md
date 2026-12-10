@@ -5,6 +5,8 @@ pubDate: 2026-10-14
 category: "Budget & Costs"
 tags: ["cost", "budget", "pricing", "wedding packages"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-wedding-cost-guide.jpg
+heroAlt: "The clock tower of Bến Thành Market in Ho Chi Minh City"
 ---
 ## The honest answer: it depends on four things
 

@@ -5,6 +5,8 @@ pubDate: 2026-10-25
 category: "Planning"
 tags: ["elopement", "wedding for two", "small wedding", "photography"]
 author: "Vows in Vietnam"
+heroImage: blog-eloping-in-vietnam.jpg
+heroAlt: "A quiet beach on Côn Sơn island, Côn Đảo"
 ---
 ## Why elope in Vietnam?
 

@@ -5,6 +5,8 @@ pubDate: 2026-10-13
 category: "Seasons & Weather"
 tags: ["weather", "best time", "seasons", "dry season"]
 author: "Vows in Vietnam"
+heroImage: blog-best-time-to-get-married-in-vietnam.jpg
+heroAlt: "Lanterns lit for the lantern festival in Hội An"
 ---
 ## Why there's no single "best month"
 

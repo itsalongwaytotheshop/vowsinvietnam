@@ -5,6 +5,8 @@ pubDate: 2026-10-11
 category: "Legal & Paperwork"
 tags: ["legal marriage", "symbolic ceremony", "foreigners marrying in Vietnam", "paperwork"]
 author: "Vows in Vietnam"
+heroImage: blog-legal-vs-symbolic-wedding-vietnam.jpg
+heroAlt: "The Hanoi Opera House, a formal landmark in the city centre"
 ---
 ## The short answer
 

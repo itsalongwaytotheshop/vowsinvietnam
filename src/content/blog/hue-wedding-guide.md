@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Hue", "imperial city", "central Vietnam", "heritage"]
 destination: hue
 author: "Vows in Vietnam"
+heroImage: blog-hue-wedding-guide.jpg
+heroAlt: "Gardens inside the Imperial City of Huế"
 ---
 ## Why Hue
 

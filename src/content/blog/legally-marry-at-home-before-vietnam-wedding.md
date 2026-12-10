@@ -5,6 +5,8 @@ pubDate: 2026-10-19
 category: "Legal & Paperwork"
 tags: ["legal marriage", "registry office", "notice of intended marriage", "symbolic ceremony"]
 author: "Vows in Vietnam"
+heroImage: blog-legally-marry-at-home-before-vietnam-wedding.jpg
+heroAlt: "Independence Palace in Ho Chi Minh City"
 ---
 ## Why most couples do it this way
 

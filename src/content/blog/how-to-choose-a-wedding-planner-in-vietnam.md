@@ -5,6 +5,8 @@ pubDate: 2026-10-18
 category: "Vendors"
 tags: ["wedding planner", "vendors", "vetting", "questions to ask"]
 author: "Vows in Vietnam"
+heroImage: blog-how-to-choose-a-wedding-planner-in-vietnam.jpg
+heroAlt: "A beach resort in Hội An, the kind of venue a planner would walk you through"
 ---
 ## Do you need a planner?
 

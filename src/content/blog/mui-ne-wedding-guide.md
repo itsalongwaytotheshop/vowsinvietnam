@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Mui Ne", "sand dunes", "beach wedding", "southern Vietnam"]
 destination: mui-ne
 author: "Vows in Vietnam"
+heroImage: blog-mui-ne-wedding-guide.jpg
+heroAlt: "Fishing boats in the harbour at Mũi Né"
 ---
 ## Why Mui Ne
 

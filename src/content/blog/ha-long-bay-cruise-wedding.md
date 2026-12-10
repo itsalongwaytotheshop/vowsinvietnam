@@ -6,6 +6,8 @@ category: "Venues"
 tags: ["Ha Long Bay", "cruise wedding", "Lan Ha Bay", "northern Vietnam"]
 destination: ha-long-bay
 author: "Vows in Vietnam"
+heroImage: blog-ha-long-bay-cruise-wedding.jpg
+heroAlt: "Limestone islands rising out of Hạ Long Bay"
 ---
 ## Why a cruise wedding?
 

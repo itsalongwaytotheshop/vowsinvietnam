@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Hoi An", "central Vietnam", "beach wedding", "lanterns"]
 destination: hoi-an
 author: "Vows in Vietnam"
+heroImage: blog-hoi-an-wedding-guide.jpg
+heroAlt: "Silk lanterns hanging over a street in Hội An"
 ---
 ## Why couples pick Hoi An
 

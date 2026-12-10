@@ -5,6 +5,8 @@ pubDate: 2026-11-17
 category: "Guests & Travel"
 tags: ["welcome party", "farewell brunch", "guest events", "itinerary"]
 author: "Vows in Vietnam"
+heroImage: blog-welcome-dinner-farewell-brunch-vietnam.jpg
+heroAlt: "Night food stalls in the old town of Hội An, selling bánh tráng nướng"
 ---
 ## Why the extra events matter
 

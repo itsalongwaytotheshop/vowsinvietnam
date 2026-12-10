@@ -5,6 +5,8 @@ pubDate: 2026-10-28
 category: "Legal & Paperwork"
 tags: ["LGBTQ+", "same-sex wedding", "marriage law", "inclusive weddings"]
 author: "Vows in Vietnam"
+heroImage: blog-lgbtq-weddings-in-vietnam.jpg
+heroAlt: "Houses on stilts along a canal in Ho Chi Minh City"
 ---
 ## The legal position, in plain terms
 

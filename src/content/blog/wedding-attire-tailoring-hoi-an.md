@@ -6,6 +6,8 @@ category: "Vendors"
 tags: ["tailoring", "Hoi An", "wedding attire", "suits"]
 destination: hoi-an
 author: "Vows in Vietnam"
+heroImage: blog-wedding-attire-tailoring-hoi-an.jpg
+heroAlt: "A tailor's shopfront in Hội An"
 ---
 ## Why Hoi An is famous for tailors
 

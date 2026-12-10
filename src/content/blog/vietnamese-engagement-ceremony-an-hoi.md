@@ -5,6 +5,8 @@ pubDate: 2026-11-02
 category: "Culture & Traditions"
 tags: ["engagement ceremony", "an hoi", "betel nut", "traditions"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnamese-engagement-ceremony-an-hoi.jpg
+heroAlt: "A betrothal feast near Sơn Tây, with chicken, sticky rice and rice rolls"
 ---
 ## Where the engagement fits
 

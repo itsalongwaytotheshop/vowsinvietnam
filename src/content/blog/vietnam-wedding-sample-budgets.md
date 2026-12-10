@@ -5,6 +5,8 @@ pubDate: 2026-10-26
 category: "Budget & Costs"
 tags: ["budget", "sample budget", "guest count", "costs"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-wedding-sample-budgets.jpg
+heroAlt: "The front of Đà Lạt market in the morning"
 ---
 ## Before you read the numbers
 

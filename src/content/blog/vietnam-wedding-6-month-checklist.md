@@ -5,6 +5,8 @@ pubDate: 2026-11-09
 category: "Planning"
 tags: ["checklist", "six months", "planning", "to-do list"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-wedding-6-month-checklist.jpg
+heroAlt: "A café on the riverbank in Huế"
 ---
 ## Where you should be by now
 

@@ -5,6 +5,8 @@ pubDate: 2026-10-16
 category: "Guests & Travel"
 tags: ["visa", "e-visa", "guests", "travel"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-visa-guide-wedding-guests.jpg
+heroAlt: "Nội Bài International Airport in Hanoi"
 ---
 ## Start here
 

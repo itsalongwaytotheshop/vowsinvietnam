@@ -5,6 +5,8 @@ pubDate: 2026-11-04
 category: "Legal & Paperwork"
 tags: ["legal marriage", "Vietnamese partner", "marriage registration", "documents"]
 author: "Vows in Vietnam"
+heroImage: blog-marrying-a-vietnamese-citizen.jpg
+heroAlt: "A family altar in a Vietnamese home, with fruit, incense and a red cloth marked with the double-happiness character"
 ---
 ## Who this guide is for
 

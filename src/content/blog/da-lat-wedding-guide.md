@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Da Lat", "highlands", "mountain wedding", "pine forest"]
 destination: da-lat
 author: "Vows in Vietnam"
+heroImage: blog-da-lat-wedding-guide.jpg
+heroAlt: "Vietnamese coffee dripping through a phin in Đà Lạt"
 ---
 ## Why Da Lat
 

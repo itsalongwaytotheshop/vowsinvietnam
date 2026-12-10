@@ -5,6 +5,8 @@ pubDate: 2026-12-09
 category: "Legal & Paperwork"
 tags: ["apostille", "legalisation", "documents", "translation"]
 author: "Vows in Vietnam"
+heroImage: blog-wedding-documents-apostille-vietnam.jpg
+heroAlt: "Hanoi Central Post Office and the Turtle Tower across Hoàn Kiếm Lake"
 ---
 ## Who needs this guide
 

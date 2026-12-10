@@ -5,6 +5,8 @@ pubDate: 2026-10-29
 category: "Guests & Travel"
 tags: ["accommodation", "room block", "guests", "hotels"]
 author: "Vows in Vietnam"
+heroImage: blog-wedding-guest-accommodation-blocks-vietnam.jpg
+heroAlt: "The French-inspired façade of a hotel in Sa Pa"
 ---
 ## Why a room block helps
 

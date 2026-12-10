@@ -5,6 +5,8 @@ pubDate: 2026-12-07
 category: "Guests & Travel"
 tags: ["family", "children", "older guests", "accessibility"]
 author: "Vows in Vietnam"
+heroImage: blog-kids-and-older-guests-vietnam-wedding.jpg
+heroAlt: "A cyclo on Hàng Da street in Hanoi"
 ---
 ## Planning for the whole family
 

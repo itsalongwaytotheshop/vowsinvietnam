@@ -5,6 +5,8 @@ pubDate: 2026-11-24
 category: "Guests & Travel"
 tags: ["packing list", "travel", "guests", "what to bring"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-wedding-packing-list.jpg
+heroAlt: "Tailors' shops along a street in Hội An"
 ---
 ## Pack for the climate, not just the occasion
 

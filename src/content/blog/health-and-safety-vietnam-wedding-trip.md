@@ -5,6 +5,8 @@ pubDate: 2026-11-26
 category: "Guests & Travel"
 tags: ["health", "safety", "travel insurance", "guests"]
 author: "Vows in Vietnam"
+heroImage: blog-health-and-safety-vietnam-wedding-trip.jpg
+heroAlt: "Đà Lạt market in the morning, where travellers buy fresh food"
 ---
 ## Start with official advice
 

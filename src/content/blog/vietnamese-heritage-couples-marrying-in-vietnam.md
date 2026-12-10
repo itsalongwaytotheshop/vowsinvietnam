@@ -5,6 +5,8 @@ pubDate: 2026-11-11
 category: "Culture & Traditions"
 tags: ["Viet Kieu", "heritage", "family", "traditions"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnamese-heritage-couples-marrying-in-vietnam.jpg
+heroAlt: "Thiên Mụ Pagoda beside the Perfume River in Huế"
 ---
 ## Why so many families choose to celebrate in Vietnam
 

@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Hanoi", "city wedding", "northern Vietnam", "French Quarter"]
 destination: hanoi
 author: "Vows in Vietnam"
+heroImage: blog-hanoi-wedding-guide.jpg
+heroAlt: "A street in the Old Quarter of Hanoi"
 ---
 ## Why Hanoi
 

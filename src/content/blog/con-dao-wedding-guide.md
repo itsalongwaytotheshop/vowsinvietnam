@@ -6,6 +6,8 @@ category: "Destinations"
 tags: ["Con Dao", "island wedding", "elopement", "national park"]
 destination: con-dao
 author: "Vows in Vietnam"
+heroImage: blog-con-dao-wedding-guide.jpg
+heroAlt: "Lò Vôi beach on Côn Đảo"
 ---
 ## Why Con Dao
 

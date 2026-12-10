@@ -5,6 +5,8 @@ pubDate: 2026-11-16
 category: "Vendors"
 tags: ["flowers", "florist", "styling", "decor"]
 author: "Vows in Vietnam"
+heroImage: blog-wedding-flowers-vietnam.jpg
+heroAlt: "Flowers in bloom at the Đà Lạt Flower Park"
 ---
 ## What makes florals different in Vietnam
 

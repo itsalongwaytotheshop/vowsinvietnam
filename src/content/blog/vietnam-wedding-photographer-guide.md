@@ -5,6 +5,8 @@ pubDate: 2026-10-30
 category: "Vendors"
 tags: ["photographer", "videographer", "vendors", "drone"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnam-wedding-photographer-guide.jpg
+heroAlt: "A fruit vendor and pedestrians on Hanoi Train Street"
 ---
 ## Why this decision matters so much
 

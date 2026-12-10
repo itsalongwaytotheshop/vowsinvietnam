@@ -5,6 +5,8 @@ pubDate: 2026-10-15
 category: "Culture & Traditions"
 tags: ["tea ceremony", "Vietnamese traditions", "le gia tien", "mixed couples"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnamese-tea-ceremony-guide.jpg
+heroAlt: "Lotus tea in Hanoi, leaves scented with sen flowers"
 ---
 ## What the tea ceremony is
 

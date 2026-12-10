@@ -5,6 +5,8 @@ pubDate: 2026-11-19
 category: "Planning"
 tags: ["micro-wedding", "small wedding", "intimate wedding", "villa"]
 author: "Vows in Vietnam"
+heroImage: blog-micro-wedding-vietnam.jpg
+heroAlt: "Bia hơi poured in Hội An, a small local table rather than a banquet hall"
 ---
 ## What counts as a micro-wedding?
 

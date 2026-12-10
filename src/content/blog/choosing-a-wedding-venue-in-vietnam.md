@@ -5,6 +5,8 @@ pubDate: 2026-12-06
 category: "Venues"
 tags: ["venues", "resort wedding", "hotel wedding", "questions to ask"]
 author: "Vows in Vietnam"
+heroImage: blog-choosing-a-wedding-venue-in-vietnam.jpg
+heroAlt: "Sunrise over the beach at a resort in Quy Nhơn"
 ---
 ## The venue shapes everything
 

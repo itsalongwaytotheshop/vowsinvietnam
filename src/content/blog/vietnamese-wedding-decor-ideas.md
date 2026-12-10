@@ -5,6 +5,8 @@ pubDate: 2026-12-05
 category: "Inspiration"
 tags: ["decor", "styling", "lanterns", "inspiration"]
 author: "Vows in Vietnam"
+heroImage: blog-vietnamese-wedding-decor-ideas.jpg
+heroAlt: "Lotus flowers at West Lake in Hanoi"
 ---
 ## Let the place inspire you
 
