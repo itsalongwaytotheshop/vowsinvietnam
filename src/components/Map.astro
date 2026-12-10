@@ -31,6 +31,7 @@ const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' 
 <style is:global>
   .vn-map {
     width: 100%;
+    max-width: 100%;
     height: 560px;
     border-radius: 1rem;
     overflow: hidden;
@@ -40,6 +41,16 @@ const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' 
 
   .vn-map-compact {
     height: 420px;
+  }
+
+  @media (max-width: 767px) {
+    .vn-map {
+      height: 420px;
+    }
+
+    .vn-map-compact {
+      height: 320px;
+    }
   }
 
   .vn-map .leaflet-control-attribution {

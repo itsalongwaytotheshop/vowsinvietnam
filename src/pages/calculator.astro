@@ -307,6 +307,17 @@ const rates = (Object.keys(CURRENCIES) as Array<keyof typeof CURRENCIES>)
     cursor: pointer;
   }
 
+  @media (max-width: 767px) {
+    .currency {
+      min-height: 44px;
+      padding-inline: 0.9rem;
+    }
+
+    td {
+      white-space: normal;
+    }
+  }
+
   .currency[aria-pressed='true'] {
     background: var(--color-primary);
     color: white;

@@ -184,6 +184,13 @@ const destinationsByRegion = {
     justify-content: space-between;
     height: 72px;
     gap: var(--space-6);
+    width: 100%;
+  }
+
+  @media (max-width: 1023px) {
+    .header-inner {
+      padding-inline: var(--gutter);
+    }
   }
   
   .logo {
@@ -335,9 +342,9 @@ const destinationsByRegion = {
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    width: 32px;
-    height: 32px;
-    padding: 4px;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
     background: none;
     border: none;
     cursor: pointer;
@@ -393,7 +400,7 @@ const destinationsByRegion = {
   }
   
   .mobile-nav {
-    padding: var(--space-6);
+    padding: var(--space-6) var(--gutter);
   }
   
   .mobile-nav-link {
