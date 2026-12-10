@@ -1,0 +1,103 @@
+{
+  "name": "Phu Quoc",
+  "slug": "phu-quoc",
+  "region": "south",
+  "tagline": "An island of long beaches, with flights that make it easy to gather.",
+  "description": "Phu Quoc is Vietnam’s largest island, off the southern coast in the Gulf of Thailand. The west-coast beaches, a busy international airport and a run of resort hotels have made it the country’s most straightforward island wedding. It feels like a holiday first, which is either exactly what you want or a reason to look at Con Dao instead.",
+  "heroImage": "phu-quoc.jpg",
+  "heroAlt": "Waves and a small offshore islet on a Phu Quoc beach",
+  "whyMarryHere": [
+    {
+      "title": "Guests can actually get there",
+      "description": "Direct flights from several Asian cities, plus frequent domestic links, mean you are not asking everyone to add two extra travel days."
+    },
+    {
+      "title": "Beach hotels that expect weddings",
+      "description": "The resort coast knows the brief: a lawn, a sunset, a dinner, a room block. You will not be the first couple to ask."
+    },
+    {
+      "title": "A dry season you can trust",
+      "description": "November to April is warm, sunny and the reason the island fills. Plan the ceremony for late afternoon, when the light is kind and the sand is cooler."
+    }
+  ],
+  "bestMonths": [
+    "November",
+    "December",
+    "January",
+    "February",
+    "March",
+    "April"
+  ],
+  "weatherNote": "The south-west monsoon brings more rain from about May to October. Mornings can still be clear, but a beach ceremony in those months needs a real indoor alternative. November to April is the dry season and the busy one. December to February is the most comfortable heat.",
+  "peakSeason": "December to March",
+  "shoulderSeason": "November and April",
+  "avoidMonths": [
+    "August",
+    "September"
+  ],
+  "venueStyles": [
+    "beach",
+    "resort",
+    "villa"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 10000,
+      "max": 22000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 22000,
+      "max": 50000,
+      "guestCount": "around 40 to 80"
+    },
+    "large": {
+      "min": 45000,
+      "max": 90000,
+      "guestCount": "around 90 to 140"
+    }
+  },
+  "nearestAirport": {
+    "code": "PQC",
+    "name": "Phu Quoc International Airport",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Ho Chi Minh City",
+      "Hanoi",
+      "Da Nang"
+    ],
+    "transferTime": "About 30 to 45 minutes to the main west-coast beaches."
+  },
+  "guestExperiences": [
+    {
+      "title": "Sao Beach",
+      "description": "On the south-east of the island, paler sand and calmer water in the dry season. A good half-day, crowded around holidays."
+    },
+    {
+      "title": "Snorkelling",
+      "description": "The An Thoi islands south of Phu Quoc are the usual boat day. Go in the dry season if the point is to get in the water."
+    },
+    {
+      "title": "Pepper farms",
+      "description": "A short, specific visit inland. Better than another beach club if your guests have already seen three beaches."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Phu Quoc expensive for Vietnam?",
+      "answer": "Resort weddings here tend to cost more than a garden wedding in Hoi An or Quy Nhon, and less than a private cruise in Ha Long or a very remote week on Con Dao. Published resort packages for a small group can start from a few thousand US dollars and climb quickly once the guest count and the menu move. Treat any package headline as a starting point."
+    },
+    {
+      "question": "Can we have the beach to ourselves?",
+      "answer": "A resort can close its own beachfront for the ceremony. The island’s public beaches stay public. If privacy is the whole point, ask about exclusive use and read what that excludes."
+    },
+    {
+      "question": "What about the rainy season?",
+      "answer": "People do marry here from May to October, usually with the dinner fully indoors and the ceremony timed for a clear hour. If a washed-out beach would upset you, choose December to March."
+    }
+  ],
+  "coordinates": {
+    "lat": 10.227,
+    "lng": 103.967
+  }
+}

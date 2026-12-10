@@ -1,0 +1,101 @@
+{
+  "name": "Ho Tram",
+  "slug": "ho-tram",
+  "region": "south",
+  "tagline": "A resort beach between the city and the quiet.",
+  "description": "Ho Tram is a strip of coast in Ba Ria–Vung Tau province, roughly two hours from Ho Chi Minh City. Large beach resorts sit behind a long sandy shore. There is not much town to wander, which is the point: people come to stay in one place and celebrate.",
+  "heroImage": "ho-tram.jpg",
+  "heroAlt": "A wide sandy beach at Ho Tram, with casuarina trees and thatched shelters",
+  "whyMarryHere": [
+    {
+      "title": "Close to a major airport",
+      "description": "Guests can land in Ho Chi Minh City and be on the beach for a late lunch. No domestic connection, no island ferry."
+    },
+    {
+      "title": "Resorts that can hold a crowd",
+      "description": "The properties here are built as destinations in themselves, with lawns, ballrooms and enough rooms for a single room block."
+    },
+    {
+      "title": "A simple week",
+      "description": "If your families do not want a packed cultural itinerary, Ho Tram does not invent one for them."
+    }
+  ],
+  "bestMonths": [
+    "December",
+    "January",
+    "February",
+    "March",
+    "April"
+  ],
+  "weatherNote": "This is southern weather. December to April is dry and hot. May to November is the wetter half of the year, with heavy showers and the occasional storm day, though plenty of mornings still clear. The sea along this coast can be energetic; ask the resort which months they are happy to set chairs on the sand.",
+  "peakSeason": "December to April",
+  "shoulderSeason": "May and November",
+  "avoidMonths": [
+    "September",
+    "October"
+  ],
+  "venueStyles": [
+    "beach",
+    "resort"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 12000,
+      "max": 25000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 25000,
+      "max": 55000,
+      "guestCount": "around 40 to 80"
+    },
+    "large": {
+      "min": 50000,
+      "max": 100000,
+      "guestCount": "around 90 to 150"
+    }
+  },
+  "nearestAirport": {
+    "code": "SGN",
+    "name": "Tan Son Nhat International Airport, Ho Chi Minh City",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Hanoi",
+      "Da Nang",
+      "Phu Quoc"
+    ],
+    "transferTime": "About two to two and a half hours by road, longer on Sunday evenings back into the city."
+  },
+  "guestExperiences": [
+    {
+      "title": "The beach, and then the beach",
+      "description": "There is no old town to tick off. Offer a massage, a long lunch and an early night."
+    },
+    {
+      "title": "A city day, if someone insists",
+      "description": "Ho Chi Minh City is close enough for guests who arrive early and want a night of street food before the resort quiet."
+    },
+    {
+      "title": "Vung Tau",
+      "description": "The nearer coastal town has a front and a Christ of Vung Tau statue on the hill. An optional half-day, not essential."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Ho Tram a town?",
+      "answer": "Barely, from a guest’s point of view. You are choosing a resort coast. If you want to walk out to dinner somewhere new each night, this is the wrong page."
+    },
+    {
+      "question": "Why are the ranges higher?",
+      "answer": "The hotels that anchor Ho Tram are large resort properties. You are paying for beachfront event space and a room block in one contract. A city hotel in Ho Chi Minh City can be lower for the party and much less romantic."
+    },
+    {
+      "question": "Can we marry here in the rainy season?",
+      "answer": "Yes, if the dinner is indoors and you are relaxed about the ceremony moving under cover. Hold peak-season dates if the photographs have to be blue sky."
+    }
+  ],
+  "coordinates": {
+    "lat": 10.473,
+    "lng": 107.439
+  }
+}

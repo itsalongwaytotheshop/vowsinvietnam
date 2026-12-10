@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout
+  title="Privacy"
+  description="How Vows in Vietnam handles the details you send with a wedding enquiry."
+>
+  <PageHero eyebrow="Privacy" title="What we do with your enquiry." />
+  <article class="section">
+    <div class="container prose-page">
+      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Privacy', href: '/privacy' }]} />
+      <p>This note describes a small site. If the way we handle enquiries changes, we will update this page.</p>
+      <h2>What you send us</h2>
+      <p>The enquiry form asks for your names, email, an optional phone number, the country you are travelling from, destinations, timing, guest count, budget, ceremony style, and a message. You also confirm that a planner may contact you. We use those details only to make that introduction and to reply to you.</p>
+      <p>Do not include passport numbers or other identity documents in the form. A planner will tell you later, and separately, if a legal marriage needs them.</p>
+      <h2>Who sees it</h2>
+      <p>The form is delivered through a form service (Formspree, once the live endpoint is connected) to {SITE.email}, and then to the planner we introduce. We do not sell the list, and we do not add you to a newsletter because you enquired.</p>
+      <h2>The map</h2>
+      <p>The destination map loads map tiles from CARTO, which are based on OpenStreetMap. Your browser requests those tiles directly. We do not receive a copy of that request, and we do not use it to identify you.</p>
+      <h2>Cookies and analytics</h2>
+      <p>This site does not set advertising cookies and does not run a third-party analytics script of our own. The host that serves the site (Vercel) may keep ordinary server logs, such as IP address and the page requested, for security and operations.</p>
+      <h2>How long we keep it</h2>
+      <p>We keep enquiry emails for as long as we need them to complete the introduction and to handle any follow-up you ask for, and then delete them in the ordinary course of clearing an inbox. You can ask us to delete an enquiry sooner by writing to {SITE.email}.</p>
+      <h2>Contact</h2>
+      <p>Privacy questions: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .prose-page {
+    max-width: 740px;
+  }
+
+  .prose-page h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.8rem;
+  }
+
+  .prose-page a {
+    color: var(--color-primary);
+  }
+</style>

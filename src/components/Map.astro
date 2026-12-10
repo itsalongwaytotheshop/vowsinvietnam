@@ -1,0 +1,205 @@
+---
+interface Pin {
+  slug: string;
+  name: string;
+  tagline: string;
+  region: string;
+  lat: number;
+  lng: number;
+}
+
+interface Props {
+  pins: Pin[];
+  compact?: boolean;
+  label?: string;
+}
+
+const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' } = Astro.props;
+---
+
+<div
+  class:list={['vn-map', compact && 'vn-map-compact']}
+  data-map
+  data-pins={JSON.stringify(pins)}
+  role="region"
+  aria-label={label}
+></div>
+<noscript>
+  <p class="form-hint">The map needs JavaScript. Every destination is also listed beside it, and in the menu.</p>
+</noscript>
+
+<style is:global>
+  .vn-map {
+    width: 100%;
+    height: 560px;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #e7efe9;
+    z-index: 0;
+  }
+
+  .vn-map-compact {
+    height: 420px;
+  }
+
+  .vn-map .leaflet-control-attribution {
+    font-size: 11px;
+  }
+
+  .vn-pin {
+    background: transparent;
+    border: 0;
+  }
+
+  .vn-pin-dot {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #1a4a4f;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  .leaflet-marker-icon.vn-pin {
+    /* keep the hit target honest */
+  }
+
+  .vn-popup {
+    font-family: Inter, system-ui, sans-serif;
+    min-width: 180px;
+  }
+
+  .vn-popup p {
+    margin: 0 0 0.35rem;
+  }
+
+  .vn-popup .vn-popup-kicker {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6b5010;
+    font-weight: 600;
+  }
+
+  .vn-popup strong {
+    display: block;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: #0f2e31;
+    margin-bottom: 0.25rem;
+  }
+
+  .vn-popup .vn-popup-text {
+    color: #3d3b38;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .vn-popup a {
+    display: inline-block;
+    margin-top: 0.6rem;
+    color: #1a4a4f;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+</style>
+
+<script>
+  import 'leaflet/dist/leaflet.css';
+  import L from 'leaflet';
+
+  function escapeHtml(value: string) {
+    return value.replace(/[&<>"']/g, (char) => {
+      const map: Record<string, string> = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      };
+      return map[char] ?? char;
+    });
+  }
+
+  function createMap(el: HTMLElement) {
+    const pins = JSON.parse(el.dataset.pins || '[]') as Array<{
+      slug: string;
+      name: string;
+      tagline: string;
+      region: string;
+      lat: number;
+      lng: number;
+    }>;
+
+    const map = L.map(el, {
+      scrollWheelZoom: false,
+      attributionControl: true,
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd',
+      maxZoom: 18,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    }).addTo(map);
+
+    const icon = L.divIcon({
+      className: 'vn-pin',
+      html: '<span class="vn-pin-dot"></span>',
+      iconSize: [16, 16],
+      iconAnchor: [8, 8],
+      popupAnchor: [0, -10],
+    });
+
+    const bounds: L.LatLngExpression[] = [];
+
+    pins.forEach((pin) => {
+      const marker = L.marker([pin.lat, pin.lng], { icon, title: pin.name, alt: pin.name });
+      marker.bindPopup(
+        `<div class="vn-popup">
+          <p class="vn-popup-kicker">${escapeHtml(pin.region)}</p>
+          <strong>${escapeHtml(pin.name)}</strong>
+          <p class="vn-popup-text">${escapeHtml(pin.tagline)}</p>
+          <a href="/destinations/${encodeURIComponent(pin.slug)}">See this destination</a>
+        </div>`,
+      );
+      marker.addTo(map);
+      bounds.push([pin.lat, pin.lng]);
+    });
+
+    if (bounds.length) {
+      map.fitBounds(bounds, { padding: [28, 28] });
+    }
+
+    window.setTimeout(() => map.invalidateSize(), 150);
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-map]').forEach((el) => {
+      if (el.dataset.ready === '1') return;
+      const start = () => {
+        if (el.dataset.ready === '1') return;
+        el.dataset.ready = '1';
+        createMap(el);
+      };
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              observer.disconnect();
+              start();
+            }
+          },
+          { rootMargin: '240px' },
+        );
+        observer.observe(el);
+      } else {
+        start();
+      }
+    });
+  }
+
+  boot();
+</script>

@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="That page is not on Vows in Vietnam." noindex>
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">404</p>
+      <h1>That page has wandered off.</h1>
+      <p class="lead">Try the destinations, the budget calculator, or send an enquiry and we will point you the right way.</p>
+      <p class="actions">
+        <a class="btn btn-primary" href="/destinations">Destinations</a>
+        <a class="btn btn-outline" href="/enquire">Enquire</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { DESTINATION_REGIONS, type DestinationSlug } from '../config';
+import { imageForDestination } from '../lib/images';
+
+interface Props {
+  name: string;
+  slug: DestinationSlug;
+  region: 'central' | 'south' | 'north';
+  tagline: string;
+  heroImage: string;
+  heroAlt: string;
+}
+
+const { name, slug, region, tagline, heroImage, heroAlt } = Astro.props;
+const image = imageForDestination(heroImage, heroAlt);
+const regionName = DESTINATION_REGIONS[region].name;
+---
+
+<a class="dest-card" href={`/destinations/${slug}`}>
+  <Image
+    src={image.src}
+    alt={image.alt}
+    widths={[480, 720, 960]}
+    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+    class="dest-card-image"
+  />
+  <div class="dest-card-body">
+    <p class="eyebrow">{regionName}</p>
+    <h3>{name}</h3>
+    <p>{tagline}</p>
+  </div>
+</a>
+
+<style>
+  .dest-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    color: inherit;
+    height: 100%;
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+
+  .dest-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .dest-card-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+  }
+
+  .dest-card-body {
+    padding: 1.25rem 1.35rem 1.5rem;
+  }
+
+  .dest-card h3 {
+    font-size: 1.75rem;
+    margin: 0.35rem 0 0.4rem;
+  }
+
+  .dest-card p:last-child {
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+</style>

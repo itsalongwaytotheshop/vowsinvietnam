@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import PageHero from '../../../../../components/PageHero.astro';
+import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
+import BlogIndex from '../../../../../components/BlogIndex.astro';
+import { BLOG_CATEGORIES } from '../../../../../config';
+import {
+  categoryFromSlug,
+  categorySlug,
+  getDestinations,
+  getPublishedPosts,
+  paginate,
+  POSTS_PER_PAGE,
+} from '../../../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return BLOG_CATEGORIES.flatMap((category) => {
+    const count = posts.filter((post) => post.data.category === category).length;
+    const last = Math.ceil(count / POSTS_PER_PAGE);
+    return Array.from({ length: Math.max(0, last - 1) }, (_, index) => ({
+      params: { category: categorySlug(category), page: String(index + 2) },
+    }));
+  });
+}
+
+const category = categoryFromSlug(Astro.params.category ?? '');
+if (!category) throw new Error('Unknown category');
+const posts = (await getPublishedPosts()).filter((post) => post.data.category === category);
+const page = paginate(posts, Number(Astro.params.page));
+const destinations = await getDestinations();
+---
+
+<BaseLayout title={`${category}, page ${page.current}`} description={`Wedding planning notes on ${category.toLowerCase()}.`}>
+  <PageHero eyebrow="Journal" title={`${category}`} lede={`Page ${page.current}.`} />
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs
+        crumbs={[
+          { name: 'Home', href: '/' },
+          { name: 'Journal', href: '/blog' },
+          { name: category, href: `/blog/category/${Astro.params.category}` },
+          { name: `Page ${page.current}`, href: `/blog/category/${Astro.params.category}/page/${page.current}` },
+        ]}
+      />
+      <BlogIndex
+        posts={page.items}
+        destinations={destinations}
+        current={page.current}
+        last={page.last}
+        basePath={`/blog/category/${Astro.params.category}`}
+        activeCategory={category}
+      />
+    </div>
+  </section>
+</BaseLayout>

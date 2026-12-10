@@ -1,0 +1,367 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import DestinationCard from '../../components/DestinationCard.astro';
+import { DESTINATION_REGIONS, SITE } from '../../config';
+import { getDestinations, getPublishedPosts, postsForDestination, formatDate } from '../../lib/content';
+import { imageForDestination, imageForPost } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const destinations = await getDestinations();
+  return destinations.map((destination) => ({
+    params: { slug: destination.data.slug },
+    props: { destination },
+  }));
+}
+
+const { destination } = Astro.props;
+const data = destination.data;
+const all = await getDestinations();
+const posts = postsForDestination(await getPublishedPosts(), data.slug);
+const hero = imageForDestination(data.heroImage, data.heroAlt);
+const regionName = DESTINATION_REGIONS[data.region].name;
+const related = all.filter((item) => item.data.region === data.region && item.data.slug !== data.slug).slice(0, 3);
+
+const styleLabels: Record<string, string> = {
+  beach: 'Beach',
+  resort: 'Resort',
+  heritage: 'Heritage',
+  garden: 'Garden',
+  villa: 'Villa',
+  'rice-terrace': 'Rice terrace',
+  cruise: 'Cruise',
+  rooftop: 'Rooftop',
+  countryside: 'Countryside',
+  temple: 'Temple grounds',
+  colonial: 'Colonial architecture',
+};
+
+const money = (n: number) => `USD ${n.toLocaleString('en-US')}`;
+const url = new URL(`/destinations/${data.slug}`, SITE.url).toString();
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TouristDestination',
+    name: data.name,
+    description: data.description,
+    url,
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: data.coordinates.lat,
+      longitude: data.coordinates.lng,
+    },
+    touristType: 'Couples planning a destination wedding',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: data.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`Weddings in ${data.name}`}
+  description={data.description}
+  image={hero.src.src}
+  imageAlt={data.heroAlt}
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="hero-image">
+      <Image src={hero.src} alt={hero.alt} widths={[800, 1280, 1800]} sizes="100vw" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="eyebrow">{regionName}</p>
+      <h1>Marry in {data.name}</h1>
+      <p class="lead">{data.tagline}</p>
+      <a class="btn btn-primary" href={`/enquire?destination=${data.slug}`}>Ask a planner about {data.name}</a>
+    </div>
+  </section>
+
+  <article class="section">
+    <div class="container narrow">
+      <Breadcrumbs
+        crumbs={[
+          { name: 'Home', href: '/' },
+          { name: 'Destinations', href: '/destinations' },
+          { name: data.name, href: `/destinations/${data.slug}` },
+        ]}
+      />
+      <p class="dek">{data.description}</p>
+
+      <h2>Why couples marry here</h2>
+      <div class="reasons">
+        {data.whyMarryHere.map((reason) => (
+          <section>
+            <h3>{reason.title}</h3>
+            <p>{reason.description}</p>
+          </section>
+        ))}
+      </div>
+
+      <h2>Weather and the best months</h2>
+      <p>{data.weatherNote}</p>
+      <ul class="month-list">
+        {data.bestMonths.map((month) => <li>{month}</li>)}
+      </ul>
+      <p><strong>Most popular:</strong> {data.peakSeason}.</p>
+      {data.shoulderSeason && <p><strong>Shoulder:</strong> {data.shoulderSeason}.</p>}
+      {data.avoidMonths && data.avoidMonths.length > 0 && (
+        <p><strong>Think twice:</strong> {data.avoidMonths.join(', ')}. Not impossible, but plan a proper indoor backup.</p>
+      )}
+
+      <h2>Ceremony and venue styles</h2>
+      <ul class="style-list">
+        {data.venueStyles.map((style) => <li>{styleLabels[style] ?? style}</li>)}
+      </ul>
+      <p>These are the kinds of setting that exist here. A named hotel or a particular beach is a conversation with a planner, not a promise from this page.</p>
+
+      <h2>What it tends to cost</h2>
+      <p>
+        The figures below are indicative ranges in US dollars for the celebration itself: a place to gather, food and drink, straightforward styling, photography and a local planner. They are not quotes. They leave out international flights for guests, and usually the guests’ own hotel rooms. Luxury multi-day events, exclusive use and private boats can sit well above the top number. A planner’s written breakdown is the figure to trust.
+      </p>
+      <table>
+        <caption>Indicative celebration budgets in {data.name}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Scale</th>
+            <th scope="col">Guests</th>
+            <th scope="col">Estimate (USD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Intimate</th>
+            <td>{data.costRange.intimate.guestCount}</td>
+            <td>{money(data.costRange.intimate.min)} – {money(data.costRange.intimate.max)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Mid-size</th>
+            <td>{data.costRange.midSize.guestCount}</td>
+            <td>{money(data.costRange.midSize.min)} – {money(data.costRange.midSize.max)}</td>
+          </tr>
+          {data.costRange.large && (
+            <tr>
+              <th scope="row">Larger</th>
+              <td>{data.costRange.large.guestCount}</td>
+              <td>{money(data.costRange.large.min)} – {money(data.costRange.large.max)}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+      <p><a href={`/calculator?destination=${data.slug}`}>Build a rough budget in the calculator</a></p>
+
+      <h2>Getting there</h2>
+      <p>
+        <strong>{data.nearestAirport.name}</strong> ({data.nearestAirport.code}).
+        {data.nearestAirport.internationalFlights
+          ? ' International flights land here.'
+          : ' This is a domestic airport, so most international guests connect inside Vietnam.'}
+        {' '}{data.nearestAirport.transferTime}
+      </p>
+      {data.nearestAirport.domesticFrom && (
+        <p>Common connections: {data.nearestAirport.domesticFrom.join(', ')}.</p>
+      )}
+      <p>Visa rules depend on the passport. Many nationalities can apply online, and the fee and the processing time change. Check the official Vietnamese immigration guidance for your country before anyone books a flight.</p>
+
+      <h2>For guests, around the wedding</h2>
+      <div class="reasons">
+        {data.guestExperiences.map((item) => (
+          <section>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+          </section>
+        ))}
+      </div>
+
+      <h2>Questions about {data.name}</h2>
+      <div class="faqs">
+        {data.faqs.map((faq) => (
+          <details>
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+
+      {posts.length > 0 && (
+        <>
+          <h2>From the journal</h2>
+          <ul class="related-posts">
+            {posts.map((post) => {
+              const image = imageForPost({
+                heroImage: post.data.heroImage,
+                heroAlt: post.data.heroAlt,
+                title: post.data.title,
+                category: post.data.category,
+                destinationImage: data.heroImage,
+                destinationAlt: data.heroAlt,
+              });
+              return (
+                <li>
+                  <a href={`/blog/${post.id}`}>
+                    <Image src={image.src} alt="" widths={[160, 320]} sizes="120px" />
+                    <span>
+                      <strong>{post.data.title}</strong>
+                      <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="section bg-cream">
+      <div class="container">
+        <h2>Elsewhere in the {regionName.toLowerCase()}</h2>
+        <div class="grid grid-3">
+          {related.map((item) => (
+            <DestinationCard
+              name={item.data.name}
+              slug={item.data.slug}
+              region={item.data.region}
+              tagline={item.data.tagline}
+              heroImage={item.data.heroImage}
+              heroAlt={item.data.heroAlt}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand
+    title={`Talk to a planner about ${data.name}`}
+    text="Tell us you are considering this place. We will ask an English-speaking planner who works in Vietnam to contact you."
+    href={`/enquire?destination=${data.slug}`}
+  />
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 760px;
+  }
+
+  .dek {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .narrow h2 {
+    margin: 2.5rem 0 0.8rem;
+    font-size: 2.1rem;
+  }
+
+  .narrow h3 {
+    font-size: 1.45rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .reasons {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .month-list,
+  .style-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+  }
+
+  .month-list li,
+  .style-list li {
+    background: var(--color-cream);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.92rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.7rem 0.5rem;
+    border-bottom: 1px solid var(--color-gray-200);
+    vertical-align: top;
+  }
+
+  .faqs details {
+    border-top: 1px solid var(--color-gray-200);
+    padding: 0.85rem 0;
+  }
+
+  .faqs summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .faqs p {
+    color: var(--color-text-muted);
+  }
+
+  .related-posts {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .related-posts a {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 0.85rem;
+    align-items: center;
+    color: inherit;
+  }
+
+  .related-posts :global(img) {
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 0.4rem;
+  }
+
+  .related-posts time {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .narrow a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

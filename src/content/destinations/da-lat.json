@@ -1,0 +1,99 @@
+{
+  "name": "Da Lat",
+  "slug": "da-lat",
+  "region": "central",
+  "tagline": "Cool air, pine hills and a city that does not feel like the coast.",
+  "description": "Da Lat sits at about 1,500 metres in the Central Highlands. Mornings can start in mist, evenings want a jacket, and the wedding looks nothing like a beach weekend. It is the right answer for couples who dislike tropical heat, or for guests who will not cope with it.",
+  "heroImage": "da-lat.jpg",
+  "heroAlt": "Da Lat at dawn, with mist in the valleys and hills behind the city",
+  "whyMarryHere": [
+    {
+      "title": "Weather you can wear a suit in",
+      "description": "Days often sit between the mid-teens and mid-twenties Celsius. Flowers last. People stay at the table."
+    },
+    {
+      "title": "A different Vietnam",
+      "description": "Pines, lakes, greenhouses and French-era villas. If your photographs all looking like a beach club would be a disappointment, come here."
+    },
+    {
+      "title": "Almost no bad month",
+      "description": "Rain usually arrives as an afternoon shower rather than a ruined week. You still want a covered dinner."
+    }
+  ],
+  "bestMonths": [
+    "December",
+    "January",
+    "February",
+    "March"
+  ],
+  "weatherNote": "Da Lat is mild all year. December to March is the drier, crisper stretch. From about April to November, showers are common in the afternoon and the hills can sit in cloud. It is rarely too hot. It can feel chilly at night in the winter months, which surprises guests who packed only linen.",
+  "peakSeason": "December to March, and the flower season around the turn of the year",
+  "shoulderSeason": "April, May and November",
+  "avoidMonths": [],
+  "venueStyles": [
+    "garden",
+    "villa",
+    "countryside",
+    "colonial"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 7000,
+      "max": 16000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 15000,
+      "max": 35000,
+      "guestCount": "around 40 to 70"
+    },
+    "large": {
+      "min": 28000,
+      "max": 55000,
+      "guestCount": "around 80 to 110"
+    }
+  },
+  "nearestAirport": {
+    "code": "DLI",
+    "name": "Lien Khuong Airport",
+    "internationalFlights": false,
+    "domesticFrom": [
+      "Ho Chi Minh City",
+      "Hanoi",
+      "Da Nang"
+    ],
+    "transferTime": "About 30 minutes to the city centre."
+  },
+  "guestExperiences": [
+    {
+      "title": "The lake at dusk",
+      "description": "Xuan Huong Lake is the city’s front room. A walk, not a private hire. The old railway station nearby is a handsome half-hour."
+    },
+    {
+      "title": "Coffee and greenhouses",
+      "description": "The highlands grow flowers and coffee. A small-group visit is a better guest plan than a long list of waterfalls."
+    },
+    {
+      "title": "A pine-hill hour",
+      "description": "Outside the centre the roads climb quickly. Ask a planner which lookouts are worth the drive and which are just a car park."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Da Lat in the north?",
+      "answer": "No. It is in the Central Highlands, closer to Ho Chi Minh City by air than to Hanoi. We group it with the centre because that is the journey most wedding guests make: fly south, then up to the hills."
+    },
+    {
+      "question": "Can we marry outdoors among the flowers?",
+      "answer": "Gardens and villa lawns, yes. A working farm or greenhouse only with the owner’s agreement, a timed slot, and a plan for mud. Do not assume a pretty valley is bookable."
+    },
+    {
+      "question": "What should guests pack?",
+      "answer": "Layers. A light jacket for the evening, shoes that can take a damp path, and something warmer if you are coming in December or January."
+    }
+  ],
+  "coordinates": {
+    "lat": 11.9404,
+    "lng": 108.4583
+  }
+}

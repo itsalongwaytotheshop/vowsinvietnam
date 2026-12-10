@@ -1,0 +1,104 @@
+{
+  "name": "Cam Ranh",
+  "slug": "cam-ranh",
+  "region": "central",
+  "tagline": "A long, quiet beach on the airport side of the bay.",
+  "description": "Cam Ranh is the stretch of coast south of the airport, along Bai Dai. Resorts face a wide beach and a calmer social life than Nha Trang city. It suits a wedding where you would rather guests stayed put: swim, eat, and turn up to the ceremony sandy and on time.",
+  "heroImage": "cam-ranh.jpg",
+  "heroAlt": "Sunset over Long Beach at Cam Ranh, with palms and thatched umbrellas",
+  "whyMarryHere": [
+    {
+      "title": "The airport is close",
+      "description": "International flights land at Cam Ranh and the beach resorts are a short drive, not a cross-city transfer."
+    },
+    {
+      "title": "Space on the sand",
+      "description": "Bai Dai is long. Even in season it rarely has the density of a city promenade, so a late-afternoon ceremony can feel private."
+    },
+    {
+      "title": "A contained week",
+      "description": "Families with children, or guests who do not want a packed itinerary, do well when the hotel is the plan."
+    }
+  ],
+  "bestMonths": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July"
+  ],
+  "weatherNote": "Cam Ranh shares Nha Trang’s drier pattern. January to about August is the reliable stretch. The later months bring more cloud, short storms and a lumpier sea. Heat peaks in midsummer; an evening ceremony is kinder than noon.",
+  "peakSeason": "January to April",
+  "shoulderSeason": "May to August",
+  "avoidMonths": [
+    "October",
+    "November"
+  ],
+  "venueStyles": [
+    "beach",
+    "resort",
+    "villa"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 10000,
+      "max": 22000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 22000,
+      "max": 48000,
+      "guestCount": "around 40 to 80"
+    },
+    "large": {
+      "min": 42000,
+      "max": 85000,
+      "guestCount": "around 90 to 140"
+    }
+  },
+  "nearestAirport": {
+    "code": "CXR",
+    "name": "Cam Ranh International Airport",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Hanoi",
+      "Ho Chi Minh City",
+      "Da Nang"
+    ],
+    "transferTime": "Often 15 to 30 minutes to Bai Dai resorts, depending on the property."
+  },
+  "guestExperiences": [
+    {
+      "title": "Nothing, on purpose",
+      "description": "The best version of a Cam Ranh week leaves white space. The beach is the outing."
+    },
+    {
+      "title": "A snorkel from the hotel",
+      "description": "Several resorts run short boat trips. Useful for guests who want one activity and then a shower."
+    },
+    {
+      "title": "A day in Nha Trang",
+      "description": "The city is under an hour away if someone wants a market or a change of scene. Easy to offer, easy to skip."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Cam Ranh its own destination or just Nha Trang’s beach?",
+      "answer": "Administratively it is next door, and the airport serves both. As a stay, it feels different: resort coast rather than city. Your planner should say which side of the airport a venue is actually on."
+    },
+    {
+      "question": "Are there restaurants outside the hotels?",
+      "answer": "Fewer than in Nha Trang. If eating around town matters to you, stay in the city and come to Cam Ranh for the ceremony only."
+    },
+    {
+      "question": "Why do the estimates sit a little higher?",
+      "answer": "Many of the properties here are newer resort hotels. You are often buying the beachfront and the room block together. A simple garden wedding in Hoi An can come in lower."
+    }
+  ],
+  "coordinates": {
+    "lat": 11.9,
+    "lng": 109.2
+  }
+}

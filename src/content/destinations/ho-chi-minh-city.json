@@ -1,0 +1,97 @@
+{
+  "name": "Ho Chi Minh City",
+  "slug": "ho-chi-minh-city",
+  "region": "south",
+  "tagline": "A big-city wedding, with the coast two hours away if you want it.",
+  "description": "Ho Chi Minh City is Vietnam’s largest city, still called Saigon by almost everyone who lives there. Rooftops, hotel ballrooms and tree-lined colonial streets can hold a polished wedding without a beach. It is also the arrival city for Ho Tram, Mui Ne and Con Dao.",
+  "heroImage": "ho-chi-minh-city.jpg",
+  "heroAlt": "Ho Chi Minh City skyline at night, lights reflected on the river",
+  "whyMarryHere": [
+    {
+      "title": "Direct flights from almost everywhere",
+      "description": "If gathering people is the hard part of your wedding, this is the easiest city in the country to gather them in."
+    },
+    {
+      "title": "Rain does not cancel the plan",
+      "description": "A ballroom or a covered rooftop does not care about a downpour. Useful in the wet months, and useful for families who want certainty."
+    },
+    {
+      "title": "Food, late and various",
+      "description": "Guests can look after themselves here. That takes pressure off a single welcome dinner."
+    }
+  ],
+  "bestMonths": [
+    "December",
+    "January",
+    "February",
+    "March",
+    "April"
+  ],
+  "weatherNote": "December to April is dry, hot and hazy. May to November is the rainy season: mornings are often fine, afternoons can flood ordinary streets for an hour. A city wedding copes with this better than a beach one, as long as the venue has a covered entrance and you do not schedule a garden ceremony at 4 p.m. in September.",
+  "peakSeason": "December to April",
+  "shoulderSeason": "May and November",
+  "avoidMonths": [],
+  "venueStyles": [
+    "rooftop",
+    "colonial",
+    "resort"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 8000,
+      "max": 18000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 20000,
+      "max": 50000,
+      "guestCount": "around 40 to 100"
+    },
+    "large": {
+      "min": 40000,
+      "max": 90000,
+      "guestCount": "around 120 to 200"
+    }
+  },
+  "nearestAirport": {
+    "code": "SGN",
+    "name": "Tan Son Nhat International Airport",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Everywhere in Vietnam"
+    ],
+    "transferTime": "Thirty to sixty minutes to District 1 in ordinary traffic, and meaningfully longer at rush hour."
+  },
+  "guestExperiences": [
+    {
+      "title": "A street-food walk",
+      "description": "The best welcome event in the city is often a guided walk, not a banquet. Keep it short and seated at the end for anyone who cannot stand for long."
+    },
+    {
+      "title": "Coffee, properly",
+      "description": "The city takes coffee seriously. An hour in a good café is a more local welcome than a generic hotel brunch."
+    },
+    {
+      "title": "Day of arrival, day of rest",
+      "description": "Do not schedule Cu Chi tunnels or a Mekong trip the morning after a long-haul flight. Offer them for people staying on."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can a city wedding still feel like a destination wedding?",
+      "answer": "Yes, if you lean into the city instead of pretending it is a beach. Rooftops at dusk, a long lunch, a band that knows the room. If you want sand, marry at Ho Tram and use the city as the airport."
+    },
+    {
+      "question": "Is traffic a real problem?",
+      "answer": "Yes. Build transfers in, leave gaps between events, and do not put the ceremony and the dinner on opposite sides of the river at sunset."
+    },
+    {
+      "question": "What does a hotel package usually leave out?",
+      "answer": "Often the flowers you actually want, a band, a planner, and the service charge. Ask for the total once those are in, and for what happens if the rooftop closes for wind."
+    }
+  ],
+  "coordinates": {
+    "lat": 10.7769,
+    "lng": 106.7009
+  }
+}

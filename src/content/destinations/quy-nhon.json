@@ -1,0 +1,102 @@
+{
+  "name": "Quy Nhon",
+  "slug": "quy-nhon",
+  "region": "central",
+  "tagline": "A curving bay that still feels like a city people live in.",
+  "description": "Quy Nhon sits on a wide bay in Binh Dinh. The beach is in town, the offshore coves are a boat ride away, and the wedding calendar is quieter than Da Nang or Nha Trang. It rewards couples who are happy with a smaller choice of hotels.",
+  "heroImage": "quy-nhon.jpg",
+  "heroAlt": "Ky Co beach near Quy Nhon, with green water and a rocky headland",
+  "whyMarryHere": [
+    {
+      "title": "A real bay, not a strip",
+      "description": "The city beach curves for kilometres. Early in the day it is calm enough for photographs without a crowd behind the couple."
+    },
+    {
+      "title": "Quieter supplier diaries",
+      "description": "You are less likely to be one of four weddings in the same hotel on a Saturday. The trade-off is a shorter list of planners and florists who work in English."
+    },
+    {
+      "title": "Room to wander",
+      "description": "Ky Co, Eo Gio and the Cham towers give guests somewhere to go that is not another resort breakfast."
+    }
+  ],
+  "bestMonths": [
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July"
+  ],
+  "weatherNote": "Quy Nhon follows the central coast: driest and most reliable from about February to August, wetter and more storm-prone from September into December. The bay is sheltered compared with an open headland, but a wet-season ceremony still needs a roof.",
+  "peakSeason": "March to June",
+  "shoulderSeason": "February, July and August",
+  "avoidMonths": [
+    "October",
+    "November"
+  ],
+  "venueStyles": [
+    "beach",
+    "resort"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 7000,
+      "max": 15000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 14000,
+      "max": 32000,
+      "guestCount": "around 40 to 70"
+    },
+    "large": {
+      "min": 28000,
+      "max": 55000,
+      "guestCount": "around 80 to 110"
+    }
+  },
+  "nearestAirport": {
+    "code": "UIH",
+    "name": "Phu Cat Airport",
+    "internationalFlights": false,
+    "domesticFrom": [
+      "Hanoi",
+      "Ho Chi Minh City",
+      "Da Nang"
+    ],
+    "transferTime": "About 30 minutes to the city. International guests connect through a larger Vietnamese airport."
+  },
+  "guestExperiences": [
+    {
+      "title": "A boat to the coves",
+      "description": "Ky Co and the neighbouring beaches are the postcard version of Quy Nhon. They are day-trip places. A ceremony there means solving access, shade, toilets and a weather backup, which a planner should cost honestly."
+    },
+    {
+      "title": "Cham towers",
+      "description": "The Thap Doi towers sit in the city. A short cultural stop, not a wedding site."
+    },
+    {
+      "title": "Seafood that is actually local",
+      "description": "The fishing port still lands a morning catch. A welcome lunch here can be better than a formal hotel menu, if your guests are adventurous eaters."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Quy Nhon easy to reach from overseas?",
+      "answer": "Not directly. Guests fly internationally into Da Nang, Ho Chi Minh City or Hanoi, then take a domestic flight to Phu Cat. Say that clearly on the invitation."
+    },
+    {
+      "question": "Will we find an English-speaking planner?",
+      "answer": "Fewer than in Hoi An or Da Nang. That is part of what we check when we make an introduction. If your week depends on a large bilingual crew, Da Nang is the safer brief."
+    },
+    {
+      "question": "Is it cheaper?",
+      "answer": "Often, yes, for venue and rooms. Flights with a connection can eat the saving, so look at the whole week, not just the hotel quote."
+    }
+  ],
+  "coordinates": {
+    "lat": 13.77,
+    "lng": 109.23
+  }
+}

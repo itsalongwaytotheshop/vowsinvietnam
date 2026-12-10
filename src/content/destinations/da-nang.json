@@ -1,0 +1,102 @@
+{
+  "name": "Da Nang",
+  "slug": "da-nang",
+  "region": "central",
+  "tagline": "A long city beach, direct flights, and room for a bigger party.",
+  "description": "Da Nang is the practical heart of the central coast: an international airport, a wide sandy beach and hotels that already know how to run a wedding. Couples who want Hoi An’s mood without its smaller room stock often base everyone here.",
+  "heroImage": "da-nang.jpg",
+  "heroAlt": "My Khe beach in Da Nang, with fishing boats on the sand",
+  "whyMarryHere": [
+    {
+      "title": "Easier arrivals",
+      "description": "Guests land and are on the beach in under half an hour. That matters when people are flying in from several countries."
+    },
+    {
+      "title": "Hotels built for events",
+      "description": "The beachfront has ballrooms and lawns with backup rooms if the weather turns. You are less dependent on a single courtyard."
+    },
+    {
+      "title": "Hoi An still within reach",
+      "description": "The old town is a short drive south, so a welcome dinner can be there and the ceremony on My Khe, or the other way around."
+    }
+  ],
+  "bestMonths": [
+    "February",
+    "March",
+    "April",
+    "May",
+    "June"
+  ],
+  "weatherNote": "The pattern matches Hoi An, with a long dry stretch from about February into August. It is hot and bright in midsummer. September to November is the risky window for heavy rain and storms. The sea can be rough then, even on days that start clear.",
+  "peakSeason": "February to May",
+  "shoulderSeason": "June to August",
+  "avoidMonths": [
+    "October",
+    "November"
+  ],
+  "venueStyles": [
+    "beach",
+    "resort",
+    "rooftop"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 9000,
+      "max": 18000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 20000,
+      "max": 45000,
+      "guestCount": "around 40 to 80"
+    },
+    "large": {
+      "min": 40000,
+      "max": 80000,
+      "guestCount": "around 90 to 140"
+    }
+  },
+  "nearestAirport": {
+    "code": "DAD",
+    "name": "Da Nang International Airport",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Hanoi",
+      "Ho Chi Minh City",
+      "Da Lat"
+    ],
+    "transferTime": "About 10 to 20 minutes to the central beach."
+  },
+  "guestExperiences": [
+    {
+      "title": "My Khe in the morning",
+      "description": "The city beach is long and public. A resort lawn is usually a calmer ceremony spot than the open sand, which fills with swimmers by late morning."
+    },
+    {
+      "title": "Marble Mountains",
+      "description": "A short hop from the beach: caves, pagodas and a view back over the coast. Easy as a half-day, crowded at weekends."
+    },
+    {
+      "title": "Ba Na Hills",
+      "description": "The Golden Bridge sits in the hills west of the city. It is a day out, not a wedding venue, and it is firmly on the tourist circuit."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Should we stay in Da Nang or Hoi An?",
+      "answer": "Stay in Da Nang if you want one hotel, a ballroom and simpler airport transfers. Stay in Hoi An if the old town is the point and the guest list is modest. Many weddings split the week between the two."
+    },
+    {
+      "question": "Are beach ceremonies allowed?",
+      "answer": "On a resort’s own beach or lawn, yes, with the hotel’s permission and a backup plan. The public beach is not somewhere you can simply set up rows of chairs."
+    },
+    {
+      "question": "How far is Hue?",
+      "answer": "About two to two and a half hours by road. Fine for a day trip, tiring if you try to hold events in both cities on consecutive nights."
+    }
+  ],
+  "coordinates": {
+    "lat": 16.0544,
+    "lng": 108.2022
+  }
+}

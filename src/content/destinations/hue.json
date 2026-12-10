@@ -1,0 +1,100 @@
+{
+  "name": "Hue",
+  "slug": "hue",
+  "region": "central",
+  "tagline": "An imperial city for couples who want history, not a beach club.",
+  "description": "Hue was the Nguyen dynasty’s capital. The citadel, the royal tombs and the garden houses along the Perfume River give a wedding a different register: quieter, more formal, less salt in the air. It is a poor choice if the brief is barefoot on the sand.",
+  "heroImage": "hue.jpg",
+  "heroAlt": "A gate inside the Imperial City in Hue",
+  "whyMarryHere": [
+    {
+      "title": "A setting with weight",
+      "description": "Garden houses, colonial façades and the river are a natural backdrop. You do not need a large floral install to make the photographs feel like somewhere."
+    },
+    {
+      "title": "Food with a court history",
+      "description": "Hue cuisine is delicate and highly local. A dinner built around it feels specific in a way a generic resort buffet does not."
+    },
+    {
+      "title": "Fewer competing weddings",
+      "description": "The town is not the country’s default beach-wedding strip, so dates and suppliers are often easier to pin down."
+    }
+  ],
+  "bestMonths": [
+    "February",
+    "March",
+    "April"
+  ],
+  "weatherNote": "Hue is wetter than Da Nang. February to April is the kindest window. May to August is hot, with some rain. From September through December the province can flood; October and November are the months local people plan around, not through. A beautiful citadel does not help if the roads are under water.",
+  "peakSeason": "February to April",
+  "shoulderSeason": "May and a settled August",
+  "avoidMonths": [
+    "October",
+    "November",
+    "December"
+  ],
+  "venueStyles": [
+    "heritage",
+    "garden",
+    "colonial"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 7000,
+      "max": 15000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 15000,
+      "max": 35000,
+      "guestCount": "around 40 to 70"
+    },
+    "large": {
+      "min": 30000,
+      "max": 60000,
+      "guestCount": "around 80 to 120"
+    }
+  },
+  "nearestAirport": {
+    "code": "HUI",
+    "name": "Phu Bai Airport",
+    "internationalFlights": false,
+    "domesticFrom": [
+      "Hanoi",
+      "Ho Chi Minh City"
+    ],
+    "transferTime": "About 20 minutes to the city. Many guests fly into Da Nang instead and drive two to two and a half hours."
+  },
+  "guestExperiences": [
+    {
+      "title": "The Imperial City",
+      "description": "Allow a proper morning, not a photo stop between flights. It is a working heritage site, not a venue you can hire for the ceremony."
+    },
+    {
+      "title": "A river hour",
+      "description": "Dragon boats run on the Perfume River towards the tombs. Pleasant in the late afternoon, and a simple way to give guests one shared outing."
+    },
+    {
+      "title": "Garden houses",
+      "description": "A few old family houses still take small lunches. Ask early. They are homes as much as they are restaurants."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can the ceremony be inside the citadel?",
+      "answer": "No. The Imperial City is a protected monument. Couples photograph outside, with a ticket and the usual visitor rules, and hold the ceremony in a hotel, garden or private house."
+    },
+    {
+      "question": "Is there a beach nearby?",
+      "answer": "Thuan An is a fishing beach about a half-hour away. It is not a polished resort coast, and most Hue weddings do not try to use it."
+    },
+    {
+      "question": "Will guests struggle to get here?",
+      "answer": "Phu Bai has domestic flights. International guests usually land in Da Nang. Build the transfer into the invitation so nobody treats it as a quick hop."
+    }
+  ],
+  "coordinates": {
+    "lat": 16.4637,
+    "lng": 107.5909
+  }
+}

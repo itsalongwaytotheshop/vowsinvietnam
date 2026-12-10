@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { getDestinations, getPublishedPosts, paginate, POSTS_PER_PAGE } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const last = Math.ceil(posts.length / POSTS_PER_PAGE);
+  return Array.from({ length: Math.max(0, last - 1) }, (_, index) => ({
+    params: { page: String(index + 2) },
+  }));
+}
+
+const pageNumber = Number(Astro.params.page);
+const page = paginate(await getPublishedPosts(), pageNumber);
+const destinations = await getDestinations();
+---
+
+<BaseLayout
+  title={`Journal, page ${page.current}`}
+  description="Planning guides for a wedding in Vietnam."
+>
+  <PageHero eyebrow="Journal" title={`Page ${page.current}`} />
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs
+        crumbs={[
+          { name: 'Home', href: '/' },
+          { name: 'Journal', href: '/blog' },
+          { name: `Page ${page.current}`, href: `/blog/page/${page.current}` },
+        ]}
+      />
+      <BlogIndex
+        posts={page.items}
+        destinations={destinations}
+        current={page.current}
+        last={page.last}
+        basePath="/blog"
+      />
+    </div>
+  </section>
+</BaseLayout>
