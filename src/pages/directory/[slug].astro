@@ -1,0 +1,352 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Disclaimer from '../../components/directory/Disclaimer.astro';
+import {
+  externalHref,
+  formatDate,
+  formatDateTime,
+  mailtoHref,
+  mapHref,
+  placeLine,
+  socialHref,
+  telHref,
+  textList,
+  whatsappHref,
+  type Vendor,
+} from '../../lib/vendors';
+
+const slug = Astro.params.slug ?? '';
+let vendor: Vendor | null = null;
+let loadError = false;
+
+if (!Astro.locals.supabase || !Astro.locals.user || !slug || slug.length > 200) {
+  loadError = !Astro.locals.supabase || !Astro.locals.user;
+} else {
+  const { data, error } = await Astro.locals.supabase
+    .from('vendors')
+    .select('*')
+    .eq('slug', slug)
+    .maybeSingle();
+  if (error) {
+    console.error('vendor detail failed');
+    loadError = true;
+  } else {
+    vendor = data as Vendor | null;
+  }
+}
+
+if (!loadError && !vendor) {
+  Astro.response.status = 404;
+}
+
+const services = textList(vendor?.services);
+const languages = textList(vendor?.languages);
+const tags = textList(vendor?.tags);
+const sources = textList(vendor?.source_urls);
+const website = externalHref(vendor?.website ?? null);
+const email = mailtoHref(vendor?.email ?? null);
+const phone = telHref(vendor?.phone ?? null);
+const whatsapp = whatsappHref(vendor?.whatsapp ?? null);
+const instagram = socialHref(vendor?.instagram ?? null, 'instagram.com');
+const facebook = socialHref(vendor?.facebook ?? null, 'facebook.com');
+const map = vendor ? mapHref(vendor.lat, vendor.lng) : null;
+const checked = formatDate(vendor?.last_checked ?? null);
+const place = vendor ? placeLine(vendor) : '';
+---
+
+<BaseLayout
+  title={vendor ? vendor.name : 'Listing not found'}
+  description={vendor ? `${vendor.name} in the members-only Vietnam wedding vendor directory.` : 'This listing is not in the directory.'}
+  noindex
+>
+  <Disclaimer />
+  <section class="section directory-page">
+    <div class="container">
+      <Breadcrumbs
+        crumbs={[
+          { name: 'Home', href: '/' },
+          { name: 'Directory', href: '/directory' },
+          { name: vendor?.name ?? 'Not found', href: vendor ? `/directory/${vendor.slug}` : '/directory' },
+        ]}
+      />
+
+      {loadError && (
+        <p class="form-alert" role="alert">
+          This listing could not be loaded. Please refresh the page, or go back to the <a href="/directory">directory</a>.
+        </p>
+      )}
+
+      {!loadError && !vendor && (
+        <div class="empty-state">
+          <h1>This listing is not in the directory.</h1>
+          <p>It may have been removed, or the link is out of date.</p>
+          <p><a href="/directory">Back to the directory</a></p>
+        </div>
+      )}
+
+      {vendor && (
+        <>
+          <header class="listing-hero">
+            <p class="eyebrow">Vendor directory</p>
+            <h1>{vendor.name}</h1>
+            {place && <p class="lead">{place}</p>}
+            <div class="vendor-card-top">
+              {vendor.verified ? (
+                <span class="badge badge-verified">Verified</span>
+              ) : (
+                <span class="badge badge-unverified">Unverified listing</span>
+              )}
+              {vendor.english_speaking && <span class="badge badge-english">English-speaking</span>}
+            </div>
+            <p class="checked">
+              {checked ? `Last checked ${checked}.` : 'No last-checked date is recorded.'}
+            </p>
+          </header>
+
+          {vendor.description && <div class="description">{vendor.description}</div>}
+
+          <h2>Details</h2>
+          <dl class="detail-list">
+            <div><dt>Category</dt><dd>{vendor.category || 'Not listed'}</dd></div>
+            <div><dt>Subcategory</dt><dd>{vendor.subcategory || 'Not listed'}</dd></div>
+            <div><dt>City</dt><dd>{vendor.city || 'Not listed'}</dd></div>
+            <div><dt>Region</dt><dd>{vendor.region || 'Not listed'}</dd></div>
+            <div><dt>Province</dt><dd>{vendor.province || 'Not listed'}</dd></div>
+            <div><dt>Country</dt><dd>{vendor.country || 'Not listed'}</dd></div>
+            <div><dt>Services</dt><dd>{services.length ? services.join(', ') : 'Not listed'}</dd></div>
+            <div><dt>Languages</dt><dd>{languages.length ? languages.join(', ') : 'Not listed'}</dd></div>
+            <div><dt>English-speaking</dt><dd>{vendor.english_speaking ? 'Yes' : 'No'}</dd></div>
+            <div><dt>Price tier</dt><dd>{vendor.price_tier || 'Not listed'}</dd></div>
+            <div><dt>Price notes</dt><dd>{vendor.price_notes || 'Not listed'}</dd></div>
+            <div><dt>Address</dt><dd>{vendor.address || 'Not listed'}</dd></div>
+            <div>
+              <dt>Map</dt>
+              <dd>
+                {map ? (
+                  <a href={map} target="_blank" rel="noopener noreferrer">
+                    {vendor.lat}, {vendor.lng}
+                  </a>
+                ) : (
+                  'Not listed'
+                )}
+              </dd>
+            </div>
+            <div><dt>Tags</dt><dd>{tags.length ? tags.join(', ') : 'Not listed'}</dd></div>
+          </dl>
+
+          <h2>Contact</h2>
+          <dl class="detail-list">
+            <div>
+              <dt>Website</dt>
+              <dd>{website ? <a href={website} target="_blank" rel="noopener noreferrer">{vendor.website}</a> : (vendor.website || 'Not listed')}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{email ? <a href={email}>{vendor.email}</a> : (vendor.email || 'Not listed')}</dd>
+            </div>
+            <div>
+              <dt>Phone</dt>
+              <dd>{phone ? <a href={phone}>{vendor.phone}</a> : (vendor.phone || 'Not listed')}</dd>
+            </div>
+            <div>
+              <dt>WhatsApp</dt>
+              <dd>{whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">{vendor.whatsapp}</a> : (vendor.whatsapp || 'Not listed')}</dd>
+            </div>
+            <div>
+              <dt>Instagram</dt>
+              <dd>{instagram ? <a href={instagram} target="_blank" rel="noopener noreferrer">{vendor.instagram}</a> : (vendor.instagram || 'Not listed')}</dd>
+            </div>
+            <div>
+              <dt>Facebook</dt>
+              <dd>{facebook ? <a href={facebook} target="_blank" rel="noopener noreferrer">{vendor.facebook}</a> : (vendor.facebook || 'Not listed')}</dd>
+            </div>
+          </dl>
+
+          <h2>Sources</h2>
+          <dl class="detail-list">
+            <div>
+              <dt>Source links</dt>
+              <dd>
+                {sources.length === 0 && 'Not listed'}
+                {sources.length > 0 && (
+                  <ul>
+                    {sources.map((source) => {
+                      const href = externalHref(source);
+                      return (
+                        <li>
+                          {href ? (
+                            <a href={href} target="_blank" rel="nofollow noopener noreferrer">{source}</a>
+                          ) : (
+                            source
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </dd>
+            </div>
+            <div><dt>Source notes</dt><dd>{vendor.source_notes || 'Not listed'}</dd></div>
+            <div><dt>Verified</dt><dd>{vendor.verified ? 'Yes' : 'No'}</dd></div>
+            <div><dt>Last checked</dt><dd>{checked || 'Not listed'}</dd></div>
+          </dl>
+
+          <h2>Record</h2>
+          <dl class="detail-list">
+            <div><dt>Slug</dt><dd>{vendor.slug}</dd></div>
+            <div><dt>Record id</dt><dd>{vendor.id}</dd></div>
+            <div><dt>Created</dt><dd>{formatDateTime(vendor.created_at) || 'Not listed'}{vendor.created_at ? ' (Sydney time)' : ''}</dd></div>
+            <div><dt>Updated</dt><dd>{formatDateTime(vendor.updated_at) || 'Not listed'}{vendor.updated_at ? ' (Sydney time)' : ''}</dd></div>
+          </dl>
+
+          <p class="back"><a href="/directory">Back to the directory</a></p>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .directory-page {
+    overflow-x: clip;
+  }
+
+  .listing-hero h1 {
+    max-width: 22ch;
+    margin: 0.4rem 0 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .listing-hero .lead {
+    max-width: 40rem;
+  }
+
+  .vendor-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0.1rem 0.55rem;
+    border-radius: var(--radius-full);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .badge-verified {
+    background: #e7f3ec;
+    color: var(--color-success);
+  }
+
+  .badge-unverified,
+  .badge-english {
+    background: var(--color-warm-gray);
+    color: var(--color-text-muted);
+  }
+
+  .checked {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 42rem;
+    margin: var(--space-8) 0;
+  }
+
+  .directory-page h2 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    margin: var(--space-10) 0 var(--space-4);
+  }
+
+  .detail-list {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 42rem;
+  }
+
+  .detail-list div {
+    min-width: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  @media (min-width: 640px) {
+    .detail-list div {
+      grid-template-columns: 9rem 1fr;
+      gap: var(--space-4);
+    }
+  }
+
+  .detail-list dt {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .detail-list dd,
+  .detail-list a {
+    overflow-wrap: anywhere;
+  }
+
+  .detail-list a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .detail-list ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .form-alert,
+  .empty-state {
+    margin-top: var(--space-6);
+  }
+
+  .form-alert {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: #f8e8e8;
+    color: var(--color-error);
+  }
+
+  .empty-state h1 {
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    margin-bottom: var(--space-4);
+  }
+
+  .empty-state a,
+  .form-alert a,
+  .back a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .back {
+    margin-top: var(--space-10);
+  }
+
+  .back a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+</style>

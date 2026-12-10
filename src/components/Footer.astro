@@ -82,6 +82,7 @@ const destinationsByRegion = {
           <li><a href="/about">About Us</a></li>
           <li><a href="/enquire">Get in Touch</a></li>
           <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/directory-terms">Directory Terms</a></li>
         </ul>
       </div>
       
@@ -99,6 +100,7 @@ const destinationsByRegion = {
       <p class="footer-copyright">
         © {currentYear} {SITE.name}. All rights reserved.
       </p>
+      <p class="footer-member" data-auth="out"><a href="/login">Member login</a></p>
       <p class="footer-note">
         Cost estimates are indicative only and may vary based on your specific requirements.
       </p>
@@ -107,6 +109,10 @@ const destinationsByRegion = {
 </footer>
 
 <style>
+  [hidden] {
+    display: none !important;
+  }
+
   .footer {
     background-color: var(--color-primary-dark);
     color: var(--color-white);
@@ -264,6 +270,22 @@ const destinationsByRegion = {
   .footer-note {
     font-size: var(--text-xs);
     color: #d5e2e3;
+  }
+
+  .footer-member {
+    margin: 0;
+  }
+
+  .footer-member a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-xs);
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .footer-member a:hover {
+    color: rgba(255, 255, 255, 0.85);
   }
 
   @media (max-width: 767px) {

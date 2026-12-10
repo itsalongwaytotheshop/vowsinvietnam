@@ -1,0 +1,234 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { friendlyAuthError, isPlausibleEmail } from '../lib/auth-errors';
+import { isSameOriginPost, safeNext } from '../lib/http.mjs';
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+let emailValue = '';
+let errorMessage = '';
+let resetSent = false;
+const linkError = Astro.url.searchParams.get('error') === 'link';
+
+if (!Astro.locals.supabase) {
+  errorMessage = 'Sign-in is temporarily unavailable. Please try again shortly.';
+} else if (Astro.request.method === 'GET' && Astro.locals.user) {
+  return Astro.redirect(next);
+} else if (Astro.request.method === 'POST') {
+  if (!isSameOriginPost(Astro.request)) {
+    return new Response('This form can only be sent from the site.', {
+      status: 403,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store' },
+    });
+  }
+
+  const form = await Astro.request.formData();
+  const intent = String(form.get('intent') ?? 'signin');
+  const destination = safeNext(String(form.get('next') ?? '') || Astro.url.searchParams.get('next'));
+  emailValue = String(form.get('email') ?? '').trim().toLowerCase();
+
+  if (!isPlausibleEmail(emailValue)) {
+    errorMessage = 'Enter the email address on the account.';
+  } else if (intent === 'reset') {
+    const origin = new URL(Astro.request.url).origin;
+    const { error } = await Astro.locals.supabase.auth.resetPasswordForEmail(emailValue, {
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(`/auth/reset?next=${encodeURIComponent(destination)}`)}`,
+    });
+    if (error) errorMessage = friendlyAuthError(error, 'reset');
+    else resetSent = true;
+  } else {
+    const password = String(form.get('password') ?? '');
+    if (!password || password.length > 200) {
+      errorMessage = 'Enter your password.';
+    } else {
+      const { error } = await Astro.locals.supabase.auth.signInWithPassword({
+        email: emailValue,
+        password,
+      });
+      if (error) {
+        errorMessage = friendlyAuthError(error, 'signin');
+      } else {
+        return Astro.redirect(destination);
+      }
+    }
+  }
+}
+
+const showLinkError = linkError && !errorMessage && !resetSent;
+---
+
+<BaseLayout
+  title="Sign in"
+  description="Member sign-in for the Vows in Vietnam vendor directory."
+  noindex
+>
+  <section class="auth-wrap">
+    <div class="auth-card">
+      <p class="eyebrow">Members</p>
+      <h1>Sign in</h1>
+      <p class="invite">Access is by invitation. Contact us via the <a href="/enquire">enquiry page</a>.</p>
+
+      {errorMessage && (
+        <p class="form-alert" role="alert">{errorMessage}</p>
+      )}
+      {showLinkError && (
+        <p class="form-alert" role="alert">That link is invalid or has expired. Request a new one below.</p>
+      )}
+      {resetSent && (
+        <p class="form-success" role="status">
+          If that email has an account, we sent a reset link. It may take a minute to arrive. Open it in this same browser.
+        </p>
+      )}
+
+      <form method="post" data-once>
+        <input type="hidden" name="intent" value="signin" />
+        <input type="hidden" name="next" value={next} />
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input
+            class="form-input"
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+            maxlength="320"
+            value={emailValue}
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input
+            class="form-input"
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            maxlength="200"
+          />
+        </div>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <p class="form-hint">Too many tries will pause sign-in for a few minutes.</p>
+      </form>
+
+      <details class="forgot" id="reset" open={resetSent || showLinkError}>
+        <summary>Forgot password?</summary>
+        <form method="post" data-once>
+          <input type="hidden" name="intent" value="reset" />
+          <input type="hidden" name="next" value={next} />
+          <div class="form-group">
+            <label class="form-label" for="reset-email">Email</label>
+            <input
+              class="form-input"
+              id="reset-email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              maxlength="320"
+              value={emailValue}
+            />
+          </div>
+          <button class="btn btn-outline" type="submit">Email me a reset link</button>
+        </form>
+      </details>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll('form[data-once]').forEach((form) => {
+    form.addEventListener('submit', () => {
+      const button = form.querySelector('[type="submit"]');
+      if (button instanceof HTMLButtonElement) {
+        button.disabled = true;
+      }
+    });
+  });
+</script>
+
+<style>
+  .auth-wrap {
+    background: var(--color-cream);
+    padding: var(--space-10) var(--gutter) var(--space-16);
+    overflow-x: clip;
+  }
+
+  .auth-card {
+    max-width: 32rem;
+    margin: 0 auto;
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8) var(--space-6);
+    box-shadow: var(--shadow-md);
+    min-width: 0;
+  }
+
+  .auth-card h1 {
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    margin: 0.35rem 0 0.75rem;
+  }
+
+  .invite {
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-6);
+  }
+
+  .invite a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .form-alert,
+  .form-success {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  .form-alert {
+    background: #f8e8e8;
+    color: var(--color-error);
+  }
+
+  .form-success {
+    background: #e7f3ec;
+    color: var(--color-success);
+  }
+
+  .auth-card .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .auth-card .form-input {
+    font-size: 16px;
+  }
+
+  .forgot {
+    margin-top: var(--space-6);
+    border-top: 1px solid var(--color-gray-100);
+    padding-top: var(--space-4);
+  }
+
+  .forgot summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: var(--color-primary);
+    font-weight: 500;
+  }
+
+  .forgot form {
+    margin-top: var(--space-4);
+  }
+</style>

@@ -1,4 +1,11 @@
+# Members-only pages. Keep in step with src/lib/private-routes.mjs.
+# Allow is longer than Disallow, so /directory-terms stays public.
 User-agent: *
-Allow: /
+Allow: /directory-terms
+Disallow: /directory
+Disallow: /login
+Disallow: /logout
+Disallow: /auth
+Disallow: /account
 
 Sitemap: https://vowsinvietnam.com/sitemap-index.xml

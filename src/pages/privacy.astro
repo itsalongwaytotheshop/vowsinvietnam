@@ -13,7 +13,7 @@ import { SITE } from '../config';
   <article class="section">
     <div class="container prose-page">
       <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Privacy', href: '/privacy' }]} />
-      <p>This note describes a small site. If the way we handle enquiries changes, we will update this page.</p>
+      <p>This note describes a small site, including the members-only vendor directory. If the way we handle enquiries or directory accounts changes, we will update this page.</p>
       <h2>What you send us</h2>
       <p>The enquiry form asks for your names, email, an optional phone number, the country you are travelling from, destinations, timing, guest count, budget, ceremony style, and a message. You also confirm that a planner may contact you. We use those details only to make that introduction and to reply to you.</p>
       <p>Do not include passport numbers or other identity documents in the form. A planner will tell you later, and separately, if a legal marriage needs them.</p>
@@ -21,8 +21,12 @@ import { SITE } from '../config';
       <p>The form is delivered through a form service (Formspree, once the live endpoint is connected) to {SITE.email}, and then to the planner we introduce. We do not sell the list, and we do not add you to a newsletter because you enquired.</p>
       <h2>The map</h2>
       <p>The destination map loads vector tiles from OpenFreeMap (OpenMapTiles, with data from OpenStreetMap). Your browser requests those tiles directly. There is no map API key. We do not receive a copy of that request, and we do not use it to identify you.</p>
+      <h2>Directory accounts</h2>
+      <p>The vendor directory is for people we invite. There is no public sign-up. If we create an account for you, the email address and a password hash are stored with our authentication provider (Supabase). We do not see the password itself.</p>
+      <p>When you accept the <a href="/directory-terms">Directory Terms of Use and Disclaimer</a>, we store a record of that acceptance: your account id, the terms version, the date and time, and the browser user-agent sent with the request. We keep that record for as long as the account exists, so we know which version you agreed to, and for a short time afterwards if we need it to show what was agreed. You can ask us to delete the account by writing to {SITE.email} or through the enquiry page.</p>
+      <p>Directory pages are not meant for search indexes. They are also sent with a private cache header so shared caches should not store them.</p>
       <h2>Cookies and analytics</h2>
-      <p>This site does not set advertising cookies and does not run a third-party analytics script of our own. The host that serves the site (Vercel) may keep ordinary server logs, such as IP address and the page requested, for security and operations.</p>
+      <p>This site does not set advertising cookies and does not run a third-party analytics script of our own. Members who sign in receive cookies that keep that session. Those cookies are used only to recognise the account. The host that serves the site (Vercel) may keep ordinary server logs, such as IP address and the page requested, for security and operations.</p>
       <h2>How long we keep it</h2>
       <p>We keep enquiry emails for as long as we need them to complete the introduction and to handle any follow-up you ask for, and then delete them in the ordinary course of clearing an inbox. You can ask us to delete an enquiry sooner by writing to {SITE.email}.</p>
       <h2>Contact</h2>
