@@ -6,10 +6,19 @@ export type DestinationEntry = CollectionEntry<'destinations'>;
 
 export const POSTS_PER_PAGE = 9;
 
-/** A post is public on the UTC calendar day of its pubDate, and not before. */
+/** The site's publishing time zone. Posts go live on this calendar day of their pubDate. */
+export const SITE_TIME_ZONE = 'Australia/Sydney';
+
+/** A post is public from the Australia/Sydney calendar day of its pubDate, and not before. */
 export function isPublished(pubDate: Date, now = new Date()) {
   const pub = pubDate.toISOString().slice(0, 10);
-  const today = now.toISOString().slice(0, 10);
+  // en-CA formats as YYYY-MM-DD.
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: SITE_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
   return pub <= today;
 }
 
