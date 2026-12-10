@@ -102,6 +102,18 @@ Each journal post has its own photograph, checked on the Wikimedia Commons page 
 | `blog-wedding-vendor-contracts-deposits-vietnam.jpg` | The façade of Independence Palace in Ho Chi Minh City | Diego Delso | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Palacio_de_la_Reunificaci%C3%B3n%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_03.JPG |
 | `blog-welcome-dinner-farewell-brunch-vietnam.jpg` | Night food stalls in the old town of Hội An, selling bánh tráng nướng | Phương Huy | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Ph%E1%BB%91_c%E1%BB%95_H%E1%BB%99i_An_lung_linh_v%E1%BB%81_%C4%91%C3%AAm,_th%C3%A1ng_3_n%C4%83m_2021_(th%E1%BB%A9c_%C4%83n_%C4%91%C6%B0%E1%BB%9Dng_ph%E1%BB%91).jpg |
 
+## Calculator presets
+
+The cost calculator reuses photographs already credited above. Each one was taken in Vietnam.
+
+| Preset | File |
+| --- | --- |
+| Beach gathering | `da-nang.jpg` |
+| Resort weekend | `blog-choosing-a-wedding-venue-in-vietnam.jpg` |
+| Garden and villa | `blog-private-villa-weddings-vietnam.jpg` |
+| Heritage and city | `hue.jpg` |
+| Intimate escape | `sapa.jpg` |
+
 ## Map tiles
 
 Destination maps use the OpenFreeMap Positron style, drawn with MapLibre GL. OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. The attribution is shown on the map. No API key is used.

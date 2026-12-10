@@ -2,7 +2,7 @@
 
 A static site for couples anywhere in the world who want to marry in Vietnam. It introduces them to an English-speaking wedding planner. It does not name planner companies.
 
-Built with [Astro](https://astro.build) (`output: 'static'`), so Vercel can deploy it with no extra adapter.
+Built with [Astro](https://astro.build). Pages are prerendered (`output: 'static'`). The `@astrojs/vercel` adapter is included so a route can opt into the server with `export const prerender = false`. Static pages stay static. Today the only server route is `POST /api/calculator-lead`.
 
 ## Develop
 
@@ -54,6 +54,19 @@ heroAlt: "A shaded alley in the ancient town of Hội An"
 
 ## Calculator
 
-Figures are estimates in US dollars, shown in USD by default and in AUD, GBP, EUR and SGD at fixed approximate rates noted on the page. They are not quotes.
+The page at `/calculator` builds a tight range (about plus or minus 20% around one Budget, Mid or Premium point). Figures are estimates, not quotes. Each line is badged. Flights are not an input and are not in the total. Guest hotel rooms are not in the total.
 
-Photographs and licences are listed in `CREDITS.md`.
+The range stays hidden until the visitor submits an email. The browser posts to `/api/calculator-lead`, which inserts a row into Supabase `public.calculator_leads`.
+
+Server-only environment variables, set on Vercel for Production and Preview:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+Do not prefix either with `PUBLIC_`. If either is missing, the endpoint returns 503 and the page keeps the estimate hidden. The visitor’s choices stay on the page.
+
+The production table already exists. `supabase/migrations/20261210200000_calculator_leads.sql` creates it only if it is missing, with row level security on and no policies. The service role is the writer.
+
+Price book, exchange rates and the research notes are in `src/data/` and `docs/calculator-research/`.
+
+Style presets use photographs already stored for this site. Each one shows a place in Vietnam. Credits are in `CREDITS.md`.
