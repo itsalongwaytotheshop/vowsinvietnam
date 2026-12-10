@@ -37,4 +37,4 @@ Unsplash images are used under the [Unsplash License](https://unsplash.com/licen
 
 ## Map tiles
 
-Destination maps use CARTO Voyager tiles, which include OpenStreetMap data. © OpenStreetMap contributors, © CARTO. The attribution is shown on the map.
+Destination maps use the OpenFreeMap Positron style, drawn with MapLibre GL. OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. The attribution is shown on the map. No API key is used.

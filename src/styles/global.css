@@ -83,7 +83,8 @@
   --space-24: 6rem;
   --space-32: 8rem;
   
-  /* Layout */
+  /* Layout — 1.5rem matches the existing desktop inset */
+  --gutter: 1.5rem;
   --max-width-prose: 65ch;
   --max-width-content: 1200px;
   --max-width-wide: 1400px;
@@ -136,6 +137,7 @@ body {
   color: var(--color-text);
   background-color: var(--color-white);
   min-height: 100vh;
+  overflow-wrap: break-word;
 }
 
 img, picture, video, canvas, svg {
@@ -238,8 +240,7 @@ a:focus-visible {
   max-width: var(--max-width-content);
   margin-left: auto;
   margin-right: auto;
-  padding-left: var(--space-6);
-  padding-right: var(--space-6);
+  padding-inline: var(--gutter);
 }
 
 .container-wide {
@@ -255,8 +256,8 @@ a:focus-visible {
 }
 
 .section {
-  padding-top: var(--space-16);
-  padding-bottom: var(--space-16);
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-12);
 }
 
 .section-lg {
@@ -379,8 +380,9 @@ a:focus-visible {
 .form-select,
 .form-textarea {
   width: 100%;
+  min-height: 44px;
   padding: var(--space-4);
-  font-size: var(--text-base);
+  font-size: 1rem;
   color: var(--color-text);
   background-color: var(--color-white);
   border: 1px solid var(--color-gray-200);
@@ -500,7 +502,7 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   min-height: 60vh;
-  padding: var(--space-20) var(--space-6);
+  padding: var(--space-20) var(--gutter);
   text-align: center;
   color: var(--color-white);
   overflow: hidden;
@@ -649,6 +651,7 @@ a:focus-visible {
 
 .prose table {
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
   margin: var(--space-6) 0 var(--space-8);
   font-size: var(--text-sm);
@@ -750,15 +753,79 @@ a:focus-visible {
   height: 400px;
 }
 
-/* Leaflet customisation */
-.leaflet-popup-content-wrapper {
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+.maplibregl-popup-content {
+  font-family: var(--font-sans);
 }
 
-.leaflet-popup-content {
-  margin: var(--space-4);
-  font-family: var(--font-sans);
+/* ============================================
+   Phones
+   Desktop (768px and up) keeps --gutter at 1.5rem.
+   ============================================ */
+@media (max-width: 767px) {
+  :root {
+    --gutter: clamp(1.5rem, 6vw, 2rem);
+  }
+
+  h1 {
+    font-size: clamp(1.85rem, 8.5vw, 2.5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.6rem, 6.5vw, 2.15rem);
+  }
+
+  h3 {
+    font-size: clamp(1.3rem, 5vw, 1.75rem);
+  }
+
+  h1, h2, h3, h4, p, li, td, th, a, caption, label {
+    overflow-wrap: break-word;
+  }
+
+  .btn,
+  .filter,
+  .currency,
+  .mobile-nav-link,
+  .mobile-accordion-trigger {
+    min-height: 44px;
+  }
+
+  .choice,
+  .pick,
+  .form-checkbox-group {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 1.25rem;
+    height: 1.25rem;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  input[type='range'] {
+    min-height: 44px;
+  }
+
+  summary {
+    min-height: 44px;
+    padding-block: 0.65rem;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }
 
 /* ============================================

@@ -113,7 +113,7 @@ const destinationsByRegion = {
   }
   
   .footer-main {
-    padding: var(--space-16) var(--space-6);
+    padding: var(--space-16) var(--gutter);
   }
   
   .footer-grid {
@@ -237,7 +237,8 @@ const destinationsByRegion = {
   
   .footer-bottom {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding: var(--space-6);
+    padding-block: var(--space-6);
+    padding-inline: var(--gutter);
   }
   
   .footer-bottom-inner {
@@ -263,5 +264,22 @@ const destinationsByRegion = {
   .footer-note {
     font-size: var(--text-xs);
     color: #d5e2e3;
+  }
+
+  @media (max-width: 767px) {
+    .footer-region ul,
+    .footer-links {
+      gap: 0;
+    }
+
+    .footer-logo,
+    .footer-email,
+    .footer-view-all,
+    .footer-region a,
+    .footer-links a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 </style>

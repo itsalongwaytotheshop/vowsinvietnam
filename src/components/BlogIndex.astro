@@ -60,6 +60,15 @@ const bySlug = Object.fromEntries(destinations.map((destination) => [destination
     padding: 0.35rem 0.75rem;
     font-size: 0.85rem;
     background: white;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (max-width: 767px) {
+    .filter {
+      min-height: 44px;
+      padding-inline: 0.9rem;
+    }
   }
 
   .filter.is-active {
@@ -86,5 +95,13 @@ const bySlug = Object.fromEntries(destinations.map((destination) => [destination
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+
+  @media (max-width: 767px) {
+    .pager a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 </style>
