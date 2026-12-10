@@ -1,0 +1,99 @@
+{
+  "name": "Con Dao",
+  "slug": "con-dao",
+  "region": "south",
+  "tagline": "A small island group for a small wedding.",
+  "description": "Con Dao is an archipelago off the southern coast, reached by a short flight from Ho Chi Minh City. The beaches are quiet, the national park is the main event, and the island’s history is sombre. It is a beautiful place for a handful of guests and a poor place to land 120 people.",
+  "heroImage": "con-dao.jpg",
+  "heroAlt": "A quiet beach on Con Son, the main island of Con Dao",
+  "whyMarryHere": [
+    {
+      "title": "Actually quiet",
+      "description": "There is no airport rush of wedding parties. You hear the sea. Rooms are limited, which is what keeps it that way."
+    },
+    {
+      "title": "Clear water",
+      "description": "In the dry season the snorkelling is some of the best in the country. A welcome day on a boat can be the whole memory."
+    },
+    {
+      "title": "A scale that suits an elopement-plus",
+      "description": "Ten to thirty guests is the natural size. Beyond that you are into several properties and a logistics puzzle."
+    }
+  ],
+  "bestMonths": [
+    "February",
+    "March",
+    "April",
+    "May"
+  ],
+  "weatherNote": "February to May is the sweet spot: drier, and before the midsummer storms. November to January can be pleasant too, with more wind. June to October is wetter, and boat days get cancelled. Sea turtles nest on some beaches in particular months; those beaches are protected, not ceremony sites.",
+  "peakSeason": "February to April",
+  "shoulderSeason": "May, November and December",
+  "avoidMonths": [
+    "August",
+    "September"
+  ],
+  "venueStyles": [
+    "beach",
+    "resort"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 12000,
+      "max": 28000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 28000,
+      "max": 60000,
+      "guestCount": "around 30 to 50"
+    },
+    "large": {
+      "min": 50000,
+      "max": 100000,
+      "guestCount": "only if rooms can be found"
+    }
+  },
+  "nearestAirport": {
+    "code": "VCS",
+    "name": "Con Dao Airport",
+    "internationalFlights": false,
+    "domesticFrom": [
+      "Ho Chi Minh City",
+      "and sometimes other domestic cities"
+    ],
+    "transferTime": "The flight from Ho Chi Minh City is about an hour. The airport is a short drive from the main town on Con Son."
+  },
+  "guestExperiences": [
+    {
+      "title": "A careful boat day",
+      "description": "Snorkelling and empty beaches are the reason to come. Go with a boat that respects the national park rules. This is not the place for a floating party."
+    },
+    {
+      "title": "The island’s history",
+      "description": "Con Dao was a prison island under the French and later. Some guests will want to understand that. It is not backdrop. Do not plan a photoshoot in the prison."
+    },
+    {
+      "title": "Walking the main town",
+      "description": "Con Son town is small. One evening of wandering is enough, and that is a compliment."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can we bring a large family?",
+      "answer": "Only if you book far ahead and accept that people may sleep in more than one place. Flights are small and sell out around holidays. If the guest list is the priority, Phu Quoc or Ho Tram will hurt less."
+    },
+    {
+      "question": "Is it more expensive because it is remote?",
+      "answer": "Yes. Freight, fewer vendors and limited rooms push both the wedding and the hotel nights up. The ranges above are estimates, and a local planner’s quote is the number that matters."
+    },
+    {
+      "question": "Are there English-speaking planners on the island?",
+      "answer": "Not a deep bench. Often the right person is based in Ho Chi Minh City and works with a small on-island team. We will only introduce someone who has actually produced a wedding here, not someone who would like to."
+    }
+  ],
+  "coordinates": {
+    "lat": 8.693,
+    "lng": 106.608
+  }
+}

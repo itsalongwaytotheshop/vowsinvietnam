@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { SITE } from '../../config';
+import { categorySlug, formatDate, getDestinations, getPublishedPosts, isPublished } from '../../lib/content';
+import { imageForPost } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const destinations = await getDestinations();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      destination: destinations.find((destination) => destination.data.slug === post.data.destination),
+    },
+  }));
+}
+
+const { post, destination } = Astro.props;
+if (!isPublished(post.data.pubDate)) {
+  throw new Error('Unpublished post rendered');
+}
+
+const { Content } = await render(post);
+const image = imageForPost({
+  heroImage: post.data.heroImage,
+  heroAlt: post.data.heroAlt,
+  title: post.data.title,
+  category: post.data.category,
+  destinationImage: destination?.data.heroImage,
+  destinationAlt: destination?.data.heroAlt,
+});
+
+const url = new URL(`/blog/${post.id}`, SITE.url).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  author: { '@type': 'Organization', name: post.data.author },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  mainEntityOfPage: url,
+  articleSection: post.data.category,
+  keywords: post.data.tags.join(', '),
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
+  author={post.data.author}
+  image={image.src.src}
+  imageAlt={image.alt}
+  jsonLd={jsonLd}
+>
+  <article>
+    <header class="post-hero">
+      <Image src={image.src} alt={image.alt} widths={[800, 1200, 1800]} sizes="100vw" loading="eager" fetchpriority="high" />
+    </header>
+    <div class="section">
+      <div class="container prose-page">
+        <Breadcrumbs
+          crumbs={[
+            { name: 'Home', href: '/' },
+            { name: 'Journal', href: '/blog' },
+            { name: post.data.category, href: `/blog/category/${categorySlug(post.data.category)}` },
+            { name: post.data.title, href: `/blog/${post.id}` },
+          ]}
+        />
+        <p class="eyebrow">{post.data.category}</p>
+        <h1>{post.data.title}</h1>
+        <p class="byline">
+          <span>{post.data.author}</span>
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+          {post.data.updatedDate && (
+            <span>Updated <time datetime={post.data.updatedDate.toISOString()}>{formatDate(post.data.updatedDate)}</time></span>
+          )}
+        </p>
+        {destination && (
+          <p class="place-link">
+            Place: <a href={`/destinations/${destination.data.slug}`}>{destination.data.name}</a>
+          </p>
+        )}
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </article>
+  <CtaBand
+    title="Ready to talk to a planner?"
+    href={destination ? `/enquire?destination=${destination.data.slug}` : '/enquire'}
+  />
+</BaseLayout>
+
+<style>
+  .post-hero :global(img) {
+    width: 100%;
+    max-height: 520px;
+    object-fit: cover;
+  }
+
+  .prose-page {
+    max-width: 740px;
+  }
+
+  .prose-page h1 {
+    margin: 0.4rem 0 0.75rem;
+  }
+
+  .byline,
+  .place-link {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .place-link a,
+  .prose :global(a) {
+    color: var(--color-primary);
+  }
+</style>

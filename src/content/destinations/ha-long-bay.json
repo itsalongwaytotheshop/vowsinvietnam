@@ -1,0 +1,98 @@
+{
+  "name": "Ha Long Bay",
+  "slug": "ha-long-bay",
+  "region": "north",
+  "tagline": "Limestone islands and a wedding that moves by boat.",
+  "description": "Ha Long Bay is a drowned karst landscape east of Hanoi. A wedding here usually means a private cruise or a resort overlooking the water, not a ballroom in town. The results can be extraordinary. The logistics are the whole job.",
+  "heroImage": "ha-long.jpg",
+  "heroAlt": "Limestone islands and boats on Ha Long Bay",
+  "whyMarryHere": [
+    {
+      "title": "There is nothing else that looks like this",
+      "description": "If the place is the reason for the wedding, Ha Long does not need much styling. Mist, rock and water do it."
+    },
+    {
+      "title": "A natural limit on the guest list",
+      "description": "Boats have a capacity. That can be a gift. The people who come are the people who fit."
+    },
+    {
+      "title": "A contained weekend",
+      "description": "Once everyone is on board, nobody is late, lost in traffic, or in the wrong hotel."
+    }
+  ],
+  "bestMonths": [
+    "September",
+    "October",
+    "November"
+  ],
+  "weatherNote": "September to November is the clearest. December to February can be haunting in the mist and disappointing if you wanted postcard blue; it is also cool. March and April are mild and a little unpredictable. May to August is hot, busy and wetter, with more chance of a storm cancelling a tender between boats. Fog is the specific risk here, even in a good month.",
+  "peakSeason": "September to November",
+  "shoulderSeason": "March, April and a clear December",
+  "avoidMonths": [
+    "June",
+    "July"
+  ],
+  "venueStyles": [
+    "cruise",
+    "resort"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 14000,
+      "max": 30000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 28000,
+      "max": 65000,
+      "guestCount": "around 30 to 60"
+    },
+    "large": {
+      "min": 55000,
+      "max": 110000,
+      "guestCount": "only with a vessel that can take them"
+    }
+  },
+  "nearestAirport": {
+    "code": "VDO",
+    "name": "Van Don International Airport",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Ho Chi Minh City",
+      "and limited other routes"
+    ],
+    "transferTime": "About 45 to 70 minutes from Van Don to Ha Long city. From Hanoi’s Noi Bai airport, allow two and a half to three and a half hours by road. Cat Bi airport in Hai Phong is another option, around two hours away."
+  },
+  "guestExperiences": [
+    {
+      "title": "The bay, slowly",
+      "description": "Kayaks and a swim from the boat are the outing. You do not need to add a theme park."
+    },
+    {
+      "title": "Titop Island",
+      "description": "A short climb and a beach, on the usual cruise circuit. Fine as a shared hour. Too exposed and too public for most ceremonies."
+    },
+    {
+      "title": "A night in the city first",
+      "description": "Ha Long city itself is an ordinary coastal town. Use it as a meeting point, not as the memory."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can we say our vows on a beach in the bay?",
+      "answer": "Sometimes, on a resort beach or a permitted landing, with a backup on the boat. Many islands are protected. A planner who knows the current permits is essential. Do not design the day around a cove you saw in a photograph until someone has confirmed you can land there."
+    },
+    {
+      "question": "What if the fog comes down?",
+      "answer": "You marry anyway, on the boat, and the karsts appear and disappear. Couples who need a guaranteed wide view should have a land venue in mind, or choose a month and a temperament that can live with weather."
+    },
+    {
+      "question": "Is a cruise wedding only for tiny numbers?",
+      "answer": "Small is easier and usually more pleasant. Larger boats exist and cost accordingly. Ask about safety capacity, not just the brochure’s banquet number, and about how elderly guests get from a tender onto the boat."
+    }
+  ],
+  "coordinates": {
+    "lat": 20.9101,
+    "lng": 107.1839
+  }
+}

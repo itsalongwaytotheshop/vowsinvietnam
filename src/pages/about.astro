@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout
+  title="About"
+  description="Vows in Vietnam introduces couples from around the world to English-speaking wedding planners in Vietnam."
+>
+  <PageHero
+    eyebrow="About"
+    title="A small door into a long country."
+    lede="Vows in Vietnam exists for couples who want to marry in Vietnam and do not already have a planner there. We are an introduction, not a wedding factory."
+  />
+  <article class="section">
+    <div class="container prose-page">
+      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'About', href: '/about' }]} />
+      <p>The country rewards local knowledge. The same Saturday can be perfect in Nha Trang and a flood risk in Hue. A cruise in Ha Long Bay is a different profession from a garden lunch in the old town of Hoi An. Couples writing from London, Singapore, Sydney or Los Angeles should not have to learn that by accident.</p>
+      <p>So the service is narrow on purpose. You tell us what you are hoping for. We introduce you to an English-speaking planner in Vietnam who can take it from there. We do not put planner brands on this website, and we do not pretend to be the people styling the tables.</p>
+      <p>The guides and the calculator are here so the first conversation is a better one. The costs are estimates. The weather notes are the pattern, not a forecast for your weekend. If a page is unsure, it says so.</p>
+      <p>Questions that are not an enquiry yet can come to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </div>
+  </article>
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .prose-page {
+    max-width: 740px;
+  }
+
+  .prose-page a {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { BLOG_CATEGORIES } from '../../../config';
+import { categoryFromSlug, categorySlug, getDestinations, getPublishedPosts, paginate } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return BLOG_CATEGORIES.map((category) => ({
+    params: { category: categorySlug(category) },
+  }));
+}
+
+const category = categoryFromSlug(Astro.params.category ?? '');
+if (!category) {
+  throw new Error('Unknown category');
+}
+
+const posts = (await getPublishedPosts()).filter((post) => post.data.category === category);
+const page = paginate(posts, 1);
+const destinations = await getDestinations();
+---
+
+<BaseLayout title={`${category} guides`} description={`Wedding planning notes on ${category.toLowerCase()} for couples marrying in Vietnam.`}>
+  <PageHero eyebrow="Journal" title={category} lede={`Guides filed under ${category}.`} />
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs
+        crumbs={[
+          { name: 'Home', href: '/' },
+          { name: 'Journal', href: '/blog' },
+          { name: category, href: `/blog/category/${Astro.params.category}` },
+        ]}
+      />
+      <BlogIndex
+        posts={page.items}
+        destinations={destinations}
+        current={page.current}
+        last={page.last}
+        basePath={`/blog/category/${Astro.params.category}`}
+        activeCategory={category}
+      />
+    </div>
+  </section>
+</BaseLayout>

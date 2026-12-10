@@ -1,0 +1,267 @@
+---
+import { SITE, DESTINATION_REGIONS } from '../config';
+import { getCollection } from 'astro:content';
+
+const destinations = await getCollection('destinations');
+const currentYear = new Date().getFullYear();
+
+function byRegion(region: 'central' | 'south' | 'north') {
+  return DESTINATION_REGIONS[region].slugs
+    .map((slug) => destinations.find((destination) => destination.data.slug === slug))
+    .filter((destination) => destination !== undefined);
+}
+
+const destinationsByRegion = {
+  central: byRegion('central'),
+  south: byRegion('south'),
+  north: byRegion('north'),
+};
+---
+
+<footer class="footer">
+  <div class="footer-main container-wide">
+    <div class="footer-grid">
+      <!-- Brand Column -->
+      <div class="footer-brand">
+        <a href="/" class="footer-logo">
+          <span class="logo-text">{SITE.name}</span>
+        </a>
+        <p class="footer-tagline">
+          Connecting international couples with experienced, English-speaking wedding planners across Vietnam.
+        </p>
+        <a href={`mailto:${SITE.email}`} class="footer-email">{SITE.email}</a>
+      </div>
+      
+      <!-- Destinations Column -->
+      <div class="footer-column">
+        <p class="footer-heading">Destinations</p>
+        <div class="footer-destinations">
+          <div class="footer-region">
+            <p class="footer-region-label">{DESTINATION_REGIONS.central.name}</p>
+            <ul>
+              {destinationsByRegion.central.slice(0, 4).map((dest) => (
+                <li><a href={`/destinations/${dest.data.slug}`}>{dest.data.name}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div class="footer-region">
+            <p class="footer-region-label">{DESTINATION_REGIONS.south.name}</p>
+            <ul>
+              {destinationsByRegion.south.slice(0, 4).map((dest) => (
+                <li><a href={`/destinations/${dest.data.slug}`}>{dest.data.name}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div class="footer-region">
+            <p class="footer-region-label">{DESTINATION_REGIONS.north.name}</p>
+            <ul>
+              {destinationsByRegion.north.slice(0, 4).map((dest) => (
+                <li><a href={`/destinations/${dest.data.slug}`}>{dest.data.name}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <a href="/destinations" class="footer-view-all">View All Destinations →</a>
+      </div>
+      
+      <!-- Planning Column -->
+      <div class="footer-column">
+        <p class="footer-heading">Planning</p>
+        <ul class="footer-links">
+          <li><a href="/calculator">Budget Calculator</a></li>
+          <li><a href="/how-it-works">How It Works</a></li>
+          <li><a href="/blog">Planning Guides</a></li>
+          <li><a href="/faq">FAQ</a></li>
+        </ul>
+      </div>
+      
+      <!-- Company Column -->
+      <div class="footer-column">
+        <p class="footer-heading">Company</p>
+        <ul class="footer-links">
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/enquire">Get in Touch</a></li>
+          <li><a href="/privacy">Privacy Policy</a></li>
+        </ul>
+      </div>
+      
+      <!-- CTA Column -->
+      <div class="footer-cta">
+        <p class="footer-heading">Start Planning</p>
+        <p>Ready to explore your dream destination wedding in Vietnam?</p>
+        <a href="/enquire" class="btn btn-primary">Enquire Now</a>
+      </div>
+    </div>
+  </div>
+  
+  <div class="footer-bottom">
+    <div class="container-wide footer-bottom-inner">
+      <p class="footer-copyright">
+        © {currentYear} {SITE.name}. All rights reserved.
+      </p>
+      <p class="footer-note">
+        Cost estimates are indicative only and may vary based on your specific requirements.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background-color: var(--color-primary-dark);
+    color: var(--color-white);
+  }
+  
+  .footer-main {
+    padding: var(--space-16) var(--space-6);
+  }
+  
+  .footer-grid {
+    display: grid;
+    gap: var(--space-10);
+  }
+  
+  @media (min-width: 640px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: 1.5fr 2fr 1fr 1fr 1.2fr;
+      gap: var(--space-8);
+    }
+  }
+  
+  .footer-logo {
+    display: inline-block;
+    margin-bottom: var(--space-4);
+  }
+  
+  .footer-logo .logo-text {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--color-white);
+  }
+  
+  .footer-tagline {
+    font-size: var(--text-sm);
+    color: rgba(255, 255, 255, 0.7);
+    line-height: var(--leading-relaxed);
+    margin-bottom: var(--space-4);
+  }
+  
+  .footer-email {
+    font-size: var(--text-sm);
+    color: var(--color-accent-light);
+    transition: color var(--transition-fast);
+  }
+  
+  .footer-email:hover {
+    color: var(--color-accent);
+  }
+  
+  .footer-heading {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-widest);
+    color: #d5e2e3;
+    margin-bottom: var(--space-4);
+  }
+  
+  .footer-destinations {
+    display: grid;
+    gap: var(--space-4);
+  }
+  
+  @media (min-width: 1024px) {
+    .footer-destinations {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  
+  .footer-region-label {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: var(--space-2);
+  }
+  
+  .footer-region ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  
+  .footer-region a,
+  .footer-links a {
+    font-size: var(--text-sm);
+    color: rgba(255, 255, 255, 0.8);
+    transition: color var(--transition-fast);
+  }
+  
+  .footer-region a:hover,
+  .footer-links a:hover {
+    color: var(--color-white);
+  }
+  
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  
+  .footer-view-all {
+    display: inline-block;
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-accent-light);
+    transition: color var(--transition-fast);
+  }
+  
+  .footer-view-all:hover {
+    color: var(--color-accent);
+  }
+  
+  .footer-cta p {
+    font-size: var(--text-sm);
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: var(--space-4);
+  }
+  
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: var(--space-6);
+  }
+  
+  .footer-bottom-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    text-align: center;
+  }
+  
+  @media (min-width: 768px) {
+    .footer-bottom-inner {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+    }
+  }
+  
+  .footer-copyright {
+    font-size: var(--text-sm);
+    color: #d5e2e3;
+  }
+  
+  .footer-note {
+    font-size: var(--text-xs);
+    color: #d5e2e3;
+  }
+</style>

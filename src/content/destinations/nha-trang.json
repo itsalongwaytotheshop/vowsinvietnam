@@ -1,0 +1,104 @@
+{
+  "name": "Nha Trang",
+  "slug": "nha-trang",
+  "region": "central",
+  "tagline": "A city beach with islands offshore and weather that behaves.",
+  "description": "Nha Trang is a proper beach city: a long promenade, islands a short boat ride out, and hotels used to hosting celebrations. The climate is drier than Hue or Hoi An for more of the year, which is why it stays popular outside the classic spring window.",
+  "heroImage": "nha-trang.jpg",
+  "heroAlt": "The beach at Nha Trang on a bright day",
+  "whyMarryHere": [
+    {
+      "title": "More dry months",
+      "description": "January through August is generally kind. You are not forced into a three-month season the way you are further north on this coast."
+    },
+    {
+      "title": "Islands for the day before",
+      "description": "A boat day is the obvious guest outing, and it does not require a 4 a.m. departure."
+    },
+    {
+      "title": "A city behind the beach",
+      "description": "If someone in the family wants a museum, a market or a hospital nearby, they are here. It is not a sealed resort island."
+    }
+  ],
+  "bestMonths": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August"
+  ],
+  "weatherNote": "Nha Trang sits in a rain shadow relative to the north-central coast. The steadiest weather runs from about January to August. September to December is wetter, with short heavy storms rather than the week-long rains of Hue, though the sea gets rougher. Midsummer is hot.",
+  "peakSeason": "January to April",
+  "shoulderSeason": "May to August",
+  "avoidMonths": [
+    "October",
+    "November"
+  ],
+  "venueStyles": [
+    "beach",
+    "resort"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 8000,
+      "max": 18000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 18000,
+      "max": 42000,
+      "guestCount": "around 40 to 80"
+    },
+    "large": {
+      "min": 35000,
+      "max": 75000,
+      "guestCount": "around 90 to 140"
+    }
+  },
+  "nearestAirport": {
+    "code": "CXR",
+    "name": "Cam Ranh International Airport",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Hanoi",
+      "Ho Chi Minh City",
+      "Da Nang"
+    ],
+    "transferTime": "About 30 to 45 minutes to the Nha Trang promenade."
+  },
+  "guestExperiences": [
+    {
+      "title": "An island day",
+      "description": "Boats run to the islands in the bay. Book a private boat if you want the timing to suit a rehearsal, and check the forecast the day before."
+    },
+    {
+      "title": "Po Nagar",
+      "description": "The Cham towers sit just north of the centre. A meaningful stop for guests who like buildings, and a working place of worship, so dress modestly."
+    },
+    {
+      "title": "The promenade at dusk",
+      "description": "The city comes out to walk. It is a good, unstructured hour, not a private event."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Nha Trang or Cam Ranh?",
+      "answer": "Nha Trang is the city. Cam Ranh, south of the airport, is a longer, quieter resort beach. Choose Nha Trang for restaurants and a promenade. Choose Cam Ranh if you want guests to stay on one beach and not go looking for a nightlife street."
+    },
+    {
+      "question": "Is the beach swimmable for a ceremony?",
+      "answer": "In the calmer months, yes, from a resort front rather than the busiest public stretch at midday. Have a lawn or ballroom held as well."
+    },
+    {
+      "question": "How big a wedding can the hotels take?",
+      "answer": "The larger beach hotels are used to banquets well over 100. Ask what is included in a package and what is a minimum spend. Those are different numbers."
+    }
+  ],
+  "coordinates": {
+    "lat": 12.2388,
+    "lng": 109.1967
+  }
+}

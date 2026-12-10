@@ -1,0 +1,90 @@
+---
+import { BLOG_CATEGORIES } from '../config';
+import { categorySlug, pageHref, type BlogEntry, type DestinationEntry } from '../lib/content';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: BlogEntry[];
+  destinations: DestinationEntry[];
+  current: number;
+  last: number;
+  basePath: string;
+  activeCategory?: string;
+}
+
+const { posts, destinations, current, last, basePath, activeCategory } = Astro.props;
+const bySlug = Object.fromEntries(destinations.map((destination) => [destination.data.slug, destination]));
+---
+
+<div class="filters" aria-label="Categories">
+  <a class:list={['filter', !activeCategory && 'is-active']} href="/blog">All</a>
+  {BLOG_CATEGORIES.map((category) => (
+    <a
+      class:list={['filter', activeCategory === category && 'is-active']}
+      href={`/blog/category/${categorySlug(category)}`}
+    >
+      {category}
+    </a>
+  ))}
+</div>
+
+{posts.length === 0 ? (
+  <p class="empty">No published guides in this category yet. New notes are added after their publication date, so a scheduled piece will not appear early.</p>
+) : (
+  <div class="grid grid-3">
+    {posts.map((post) => (
+      <PostCard post={post} destination={post.data.destination ? bySlug[post.data.destination] : undefined} />
+    ))}
+  </div>
+)}
+
+{last > 1 && (
+  <nav class="pager" aria-label="Pagination">
+    {current > 1 ? <a href={pageHref(basePath, current - 1)}>Previous</a> : <span></span>}
+    <p>Page {current} of {last}</p>
+    {current < last ? <a href={pageHref(basePath, current + 1)}>Next</a> : <span></span>}
+  </nav>
+)}
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .filter {
+    border: 1px solid var(--color-gray-200);
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    background: white;
+  }
+
+  .filter.is-active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+  }
+
+  .empty {
+    color: var(--color-text-muted);
+    max-width: 40rem;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    gap: 1rem;
+  }
+
+  .pager a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

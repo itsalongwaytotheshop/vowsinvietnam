@@ -1,0 +1,100 @@
+{
+  "name": "Ninh Binh",
+  "slug": "ninh-binh",
+  "region": "north",
+  "tagline": "Rivers, rice and limestone, two hours from Hanoi.",
+  "description": "Ninh Binh province is the quieter, inland answer to Ha Long: karst hills, rivers and rice fields you move through by small boat or bicycle. It is beautiful for an intimate wedding and thin on big hotels. Most guests will sleep in Tam Coc, Trang An or the city of Ninh Binh.",
+  "heroImage": "ninh-binh.jpg",
+  "heroAlt": "A small boat on the river at Tam Coc, Ninh Binh, with limestone cliffs behind",
+  "whyMarryHere": [
+    {
+      "title": "Landscape without the cruise premium",
+      "description": "You get the limestone and the water at a more earthly scale, and usually at a more earthly price than Ha Long."
+    },
+    {
+      "title": "Close to Hanoi",
+      "description": "About two hours by road from Noi Bai or the city. Guests can land, marry and be back at an international airport without a domestic flight."
+    },
+    {
+      "title": "A gentler pace",
+      "description": "Bicycles, boats and early nights. It suits families who find resort strips exhausting."
+    }
+  ],
+  "bestMonths": [
+    "September",
+    "October",
+    "November",
+    "March",
+    "April"
+  ],
+  "weatherNote": "The seasons match Hanoi’s, a touch hotter in summer. September to November is clear and green, sometimes with ripe rice. March and April are soft and pleasant. May to August is hot and stormy. Winter is cool and can be misty, which suits the rivers if your guests have jackets. Flooding of the low fields happens in heavy rain. Have an indoor dinner.",
+  "peakSeason": "October and November",
+  "shoulderSeason": "March, April and September",
+  "avoidMonths": [
+    "July"
+  ],
+  "venueStyles": [
+    "countryside",
+    "rice-terrace",
+    "garden"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 7000,
+      "max": 16000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 15000,
+      "max": 35000,
+      "guestCount": "around 30 to 60"
+    },
+    "large": {
+      "min": 30000,
+      "max": 60000,
+      "guestCount": "around 70 to 100, if rooms exist"
+    }
+  },
+  "nearestAirport": {
+    "code": "HAN",
+    "name": "Noi Bai International Airport, Hanoi",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Ho Chi Minh City",
+      "Da Nang"
+    ],
+    "transferTime": "About two hours by road. There is no commercial airport in Ninh Binh."
+  },
+  "guestExperiences": [
+    {
+      "title": "Tam Coc by boat",
+      "description": "The rowed boats through the caves are the classic hour. They are shared with other visitors. A private boat is a timing question, not a private river."
+    },
+    {
+      "title": "Trang An",
+      "description": "A larger boat landscape, a World Heritage site, with rules about where you can land. Gorgeous for a guest morning. Not a blank canvas for a ceremony."
+    },
+    {
+      "title": "Hoa Lu and the viewpoints",
+      "description": "The old capital and a couple of lookouts fill an afternoon. Mua Cave’s steps are steep. Say so before anyone’s grandmother agrees."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can we marry in a rice field?",
+      "answer": "Only on land someone will let you use, with a dry path, a power plan and a nearby roof. Fields are farms. A planner should speak to the family who works the land, pay them properly, and pick a week when the mud will not swallow the aisle."
+    },
+    {
+      "question": "Where does everyone sleep?",
+      "answer": "In a mix of small hotels and a few larger resorts. For more than about fifty guests, start the room search before you fall in love with a date. Hanoi is the overflow, at the cost of a daily drive."
+    },
+    {
+      "question": "Is this a good first Vietnam trip for older guests?",
+      "answer": "Yes, if the boats and the steps are optional. The drive from Hanoi is straightforward. The heat in summer is not. Choose October if you can."
+    }
+  ],
+  "coordinates": {
+    "lat": 20.2506,
+    "lng": 105.9745
+  }
+}

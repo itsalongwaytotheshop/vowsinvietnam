@@ -1,0 +1,444 @@
+---
+import {
+  BUDGET_RANGES,
+  CEREMONY_STYLES,
+  FORM_ENDPOINT,
+  FORM_ENDPOINT_IS_PLACEHOLDER,
+  GUEST_COUNTS,
+  SITE,
+} from '../config';
+
+interface DestinationOption {
+  slug: string;
+  name: string;
+}
+
+interface Props {
+  destinations: DestinationOption[];
+}
+
+const { destinations } = Astro.props;
+const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<form
+  id="enquire-form"
+  class="enquire-form"
+  method="POST"
+  action={FORM_ENDPOINT}
+  data-endpoint={FORM_ENDPOINT}
+  data-placeholder={FORM_ENDPOINT_IS_PLACEHOLDER ? 'true' : 'false'}
+  data-email={SITE.email}
+  novalidate
+>
+  <div class="form-honeypot" aria-hidden="true">
+    <label for="company_website">Company website</label>
+    <input id="company_website" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <input type="hidden" name="_subject" value="Wedding enquiry — Vows in Vietnam" />
+  <input type="hidden" name="calculator_estimate" id="calculator_estimate" value="" />
+
+  {FORM_ENDPOINT_IS_PLACEHOLDER && (
+    <p class="form-banner" role="note">
+      TODO: this preview is not connected to a live inbox yet. Until the form endpoint is set, please email
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+    </p>
+  )}
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label form-label-required" for="name">Your name</label>
+      <input class="form-input" id="name" name="name" type="text" autocomplete="name" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="partner_name">Partner’s name</label>
+      <input class="form-input" id="partner_name" name="partner_name" type="text" autocomplete="name" />
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label form-label-required" for="email">Email</label>
+      <input class="form-input" id="email" name="email" type="email" autocomplete="email" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="phone">Phone or WhatsApp</label>
+      <input class="form-input" id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+44 7700 900000" />
+      <p class="form-hint">Optional. Include the country code if you add a number.</p>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label form-label-required" for="country">Country you’re travelling from</label>
+    <input class="form-input" id="country" name="country" type="text" list="countries" autocomplete="country-name" required placeholder="Start typing a country" />
+    <datalist id="countries">
+      <option value="Australia"></option>
+      <option value="New Zealand"></option>
+      <option value="United Kingdom"></option>
+      <option value="Ireland"></option>
+      <option value="United States"></option>
+      <option value="Canada"></option>
+      <option value="Singapore"></option>
+      <option value="Malaysia"></option>
+      <option value="Indonesia"></option>
+      <option value="India"></option>
+      <option value="France"></option>
+      <option value="Germany"></option>
+      <option value="Netherlands"></option>
+      <option value="Italy"></option>
+      <option value="Spain"></option>
+      <option value="Sweden"></option>
+      <option value="Norway"></option>
+      <option value="Denmark"></option>
+      <option value="Switzerland"></option>
+      <option value="United Arab Emirates"></option>
+      <option value="South Korea"></option>
+      <option value="Japan"></option>
+      <option value="Hong Kong"></option>
+      <option value="Taiwan"></option>
+      <option value="South Africa"></option>
+      <option value="Other"></option>
+    </datalist>
+  </div>
+
+  <fieldset class="form-group dest-fieldset">
+    <legend class="form-label">Preferred destination</legend>
+    <p class="form-hint">Choose one or more, or say if you are still deciding.</p>
+    <div class="dest-picks" id="destination-picks">
+      <label class="pick">
+        <input type="checkbox" name="destination" value="Not sure yet" />
+        <span>Not sure yet</span>
+      </label>
+      {sorted.map((destination) => (
+        <label class="pick">
+          <input type="checkbox" name="destination" value={destination.name} data-slug={destination.slug} />
+          <span>{destination.name}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label" for="wedding_date">Approximate date or season</label>
+      <input class="form-input" id="wedding_date" name="wedding_date" type="text" placeholder="March 2027, or flexible" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="guests">Guest count</label>
+      <select class="form-select" id="guests" name="guests">
+        <option value="">Select a range</option>
+        {GUEST_COUNTS.map((option) => (
+          <option value={option.value}>{option.label}</option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label class="form-label" for="budget">Budget range</label>
+      <select class="form-select" id="budget" name="budget">
+        <option value="">Select a range</option>
+        {BUDGET_RANGES.map((option) => (
+          <option value={option.value}>{option.label}</option>
+        ))}
+      </select>
+      <p class="form-hint" id="budget-note" hidden></p>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="ceremony_style">Ceremony type</label>
+      <select class="form-select" id="ceremony_style" name="ceremony_style">
+        <option value="">Select a style</option>
+        {CEREMONY_STYLES.map((style) => (
+          <option value={style}>{style}</option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="message">Message</label>
+    <textarea class="form-textarea" id="message" name="message" rows="5" placeholder="Anything a planner should know: families travelling together, a must-have, a worry."></textarea>
+  </div>
+
+  <div class="form-group">
+    <div class="form-checkbox-group">
+      <input class="form-checkbox" type="checkbox" id="consent" name="consent" value="Agreed to be contacted by an English-speaking wedding planner in Vietnam" required />
+      <label class="form-checkbox-label" for="consent">
+        I agree to be contacted by an English-speaking wedding planner in Vietnam about this enquiry.
+        See our <a href="/privacy">privacy policy</a>.
+      </label>
+    </div>
+    <p class="form-error" id="form-error" hidden></p>
+  </div>
+
+  <button class="btn btn-primary btn-lg" type="submit">Send enquiry</button>
+  <p class="form-hint">We read every note. You will not be added to a mailing list.</p>
+</form>
+
+<div id="enquire-thanks" class="thanks" hidden role="status">
+  <p class="eyebrow">Enquiry</p>
+  <h2 id="thanks-title">Thank you</h2>
+  <p id="thanks-body"></p>
+  <p id="thanks-summary" class="thanks-summary"></p>
+  <p><a class="btn btn-outline" id="thanks-mail" href={`mailto:${SITE.email}`}>Email us instead</a></p>
+</div>
+
+<style>
+  .enquire-form,
+  .thanks {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (min-width: 720px) {
+    .enquire-form,
+    .thanks {
+      padding: 2rem;
+    }
+  }
+
+  .form-grid {
+    display: grid;
+    gap: 0 1.25rem;
+  }
+
+  @media (min-width: 720px) {
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .form-banner {
+    background: #f8f1dc;
+    border-radius: 0.5rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  .form-banner a {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .dest-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 1.5rem;
+  }
+
+  .dest-picks {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    max-height: 280px;
+    overflow: auto;
+    padding: 0.75rem;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 0.75rem;
+    background: var(--color-cream);
+  }
+
+  @media (min-width: 640px) {
+    .dest-picks {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .pick {
+    display: flex;
+    gap: 0.55rem;
+    align-items: flex-start;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .pick input {
+    margin-top: 0.2rem;
+    accent-color: var(--color-primary);
+  }
+
+  .thanks h2 {
+    margin: 0.3rem 0 0.75rem;
+  }
+
+  .thanks-summary {
+    white-space: pre-wrap;
+    background: var(--color-cream);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    font-size: 0.95rem;
+  }
+</style>
+
+<script>
+  import { budgetRangeKey, guestRangeKey } from '../lib/calculator';
+
+  const form = document.getElementById('enquire-form') as HTMLFormElement | null;
+  const thanks = document.getElementById('enquire-thanks') as HTMLElement | null;
+
+  function showThanks(title: string, body: string, summary: string, mailto: string) {
+    if (!form || !thanks) return;
+    form.hidden = true;
+    thanks.hidden = false;
+    const titleEl = document.getElementById('thanks-title');
+    const bodyEl = document.getElementById('thanks-body');
+    const summaryEl = document.getElementById('thanks-summary');
+    const mail = document.getElementById('thanks-mail') as HTMLAnchorElement | null;
+    if (titleEl) titleEl.textContent = title;
+    if (bodyEl) bodyEl.textContent = body;
+    if (summaryEl) summaryEl.textContent = summary;
+    if (mail) mail.href = mailto;
+    thanks.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function selectedDestinations() {
+    return Array.from(document.querySelectorAll<HTMLInputElement>('input[name="destination"]:checked')).map(
+      (input) => input.value,
+    );
+  }
+
+  function applyQuery() {
+    const params = new URLSearchParams(window.location.search);
+    const slugs = params.getAll('destination').flatMap((value) => value.split(',')).filter(Boolean);
+    if (slugs.length) {
+      document.querySelectorAll<HTMLInputElement>('input[name="destination"]').forEach((input) => {
+        const slug = input.dataset.slug;
+        if (slug && slugs.includes(slug)) input.checked = true;
+        if (slugs.includes('not-sure') && input.value === 'Not sure yet') input.checked = true;
+      });
+    }
+
+    const guests = Number(params.get('guests'));
+    if (guests) {
+      const select = document.getElementById('guests') as HTMLSelectElement | null;
+      if (select) select.value = guestRangeKey(guests);
+    }
+
+    const min = Number(params.get('budgetMin'));
+    const max = Number(params.get('budgetMax'));
+    if (min && max) {
+      const select = document.getElementById('budget') as HTMLSelectElement | null;
+      if (select) select.value = budgetRangeKey(min, max);
+      const note = document.getElementById('budget-note');
+      const hidden = document.getElementById('calculator_estimate') as HTMLInputElement | null;
+      const text = `Calculator estimate: about USD ${min.toLocaleString('en-US')}–${max.toLocaleString('en-US')} (an estimate, not a quote).`;
+      if (note) {
+        note.hidden = false;
+        note.textContent = text;
+      }
+      if (hidden) hidden.value = text;
+    }
+
+    const season = params.get('season');
+    const seasonLabel: Record<string, string> = {
+      peak: 'Peak season',
+      shoulder: 'Shoulder season',
+      quiet: 'Quieter months',
+    };
+    const date = document.getElementById('wedding_date') as HTMLInputElement | null;
+    if (date && season && seasonLabel[season] && !date.value) {
+      date.value = seasonLabel[season];
+    }
+  }
+
+  document.querySelectorAll<HTMLInputElement>('input[name="destination"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      if (input.value === 'Not sure yet' && input.checked) {
+        document.querySelectorAll<HTMLInputElement>('input[name="destination"]').forEach((other) => {
+          if (other !== input) other.checked = false;
+        });
+      } else if (input.checked) {
+        const unsure = document.querySelector<HTMLInputElement>('input[name="destination"][value="Not sure yet"]');
+        if (unsure) unsure.checked = false;
+      }
+    });
+  });
+
+  applyQuery();
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const error = document.getElementById('form-error');
+    if (error) error.hidden = true;
+
+    const data = new FormData(form);
+    const honeypot = String(data.get('_gotcha') || '');
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const country = String(data.get('country') || '').trim();
+    const consent = data.get('consent');
+
+    if (!name || !email || !country || !consent) {
+      if (error) {
+        error.hidden = false;
+        error.textContent = 'Please add your name, email, country, and consent to be contacted.';
+      }
+      return;
+    }
+
+    const summary = [
+      `Name: ${name}`,
+      data.get('partner_name') ? `Partner: ${data.get('partner_name')}` : '',
+      `Email: ${email}`,
+      data.get('phone') ? `Phone: ${data.get('phone')}` : '',
+      `Travelling from: ${country}`,
+      `Destinations: ${selectedDestinations().join(', ') || 'Not specified'}`,
+      data.get('wedding_date') ? `When: ${data.get('wedding_date')}` : '',
+      data.get('guests') ? `Guests: ${data.get('guests')}` : '',
+      data.get('budget') ? `Budget: ${data.get('budget')}` : '',
+      data.get('ceremony_style') ? `Ceremony: ${data.get('ceremony_style')}` : '',
+      data.get('calculator_estimate') ? String(data.get('calculator_estimate')) : '',
+      data.get('message') ? `Message: ${data.get('message')}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const endpoint = form.dataset.endpoint || '';
+    const placeholder = form.dataset.placeholder === 'true';
+    const siteEmail = form.dataset.email || 'hello@vowsinvietnam.com';
+    const mailto = `mailto:${siteEmail}?subject=${encodeURIComponent('Wedding enquiry')}&body=${encodeURIComponent(summary)}`;
+
+    if (honeypot) {
+      showThanks('Thank you', 'If this was a genuine note, please email us and we will reply.', '', mailto);
+      return;
+    }
+
+    if (placeholder) {
+      showThanks(
+        'Thank you — please email this across',
+        'The enquiry form is not connected to a live inbox yet, so this note has not been delivered. Email hello@vowsinvietnam.com with the details below and we will introduce you to an English-speaking planner.',
+        summary,
+        mailto,
+      );
+      return;
+    }
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: data,
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error('Request failed');
+      showThanks(
+        'Thank you',
+        'Your enquiry is with us. An English-speaking wedding planner in Vietnam will be in touch. There is nothing to pay for the introduction, and no obligation to continue.',
+        '',
+        mailto,
+      );
+    } catch {
+      showThanks(
+        'We could not send that just now',
+        'Please email hello@vowsinvietnam.com with the details below and we will make the introduction from there.',
+        summary,
+        mailto,
+      );
+    }
+  });
+</script>

@@ -1,0 +1,100 @@
+{
+  "name": "Hanoi",
+  "slug": "hanoi",
+  "region": "north",
+  "tagline": "Lakes, an old quarter, and a winter wedding that feels like a city break.",
+  "description": "Hanoi is the capital, a low-rise city of lakes and pavement cafés in the north. It suits a wedding that is more dinner than beach: sharp tailoring, a good room, and guests who like to walk. Autumn is the season people hope for.",
+  "heroImage": "hanoi.jpg",
+  "heroAlt": "The Old Quarter market in Hanoi at night",
+  "whyMarryHere": [
+    {
+      "title": "A city with a season",
+      "description": "September to November is clear, warm and the best Hanoi gets. Winter is cool and grey in a way that can look handsome in photographs, if your guests are warned."
+    },
+    {
+      "title": "Walkable for a few days",
+      "description": "Around Hoan Kiem Lake and the Old Quarter, people can look after themselves between events."
+    },
+    {
+      "title": "A door to the north",
+      "description": "Ninh Binh is a day trip. Ha Long is a longer one. Sapa is a journey. Hanoi is the sensible place to start any of them."
+    }
+  ],
+  "bestMonths": [
+    "September",
+    "October",
+    "November"
+  ],
+  "weatherNote": "Spring (around March and April) is mild, with some drizzle. May to August is hot, humid and stormy. September to November is the clearest and most pleasant. December to February is cool, often 12–18°C, with grey skies and a damp cold that southern Vietnam never prepares you for. Pack a coat if you marry in winter.",
+  "peakSeason": "September to November",
+  "shoulderSeason": "March and April",
+  "avoidMonths": [
+    "June",
+    "July"
+  ],
+  "venueStyles": [
+    "colonial",
+    "garden",
+    "rooftop"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 8000,
+      "max": 18000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 18000,
+      "max": 45000,
+      "guestCount": "around 40 to 90"
+    },
+    "large": {
+      "min": 40000,
+      "max": 85000,
+      "guestCount": "around 100 to 180"
+    }
+  },
+  "nearestAirport": {
+    "code": "HAN",
+    "name": "Noi Bai International Airport",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Ho Chi Minh City",
+      "Da Nang",
+      "Phu Quoc"
+    ],
+    "transferTime": "About 45 to 70 minutes to the Old Quarter, depending on the time of day."
+  },
+  "guestExperiences": [
+    {
+      "title": "Hoan Kiem at first light",
+      "description": "The lake is the city’s living room. Early is when it feels like yours. Midday is traffic."
+    },
+    {
+      "title": "Water puppets",
+      "description": "An hour, distinctly Hanoi, and easy to offer as an optional evening rather than a compulsory cultural lesson."
+    },
+    {
+      "title": "Egg coffee, then a wander",
+      "description": "Better than an over-programmed afternoon. Give guests a short list and a meeting time for dinner."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Hanoi a strange place for a destination wedding?",
+      "answer": "Only if your picture of Vietnam is exclusively a beach. For a winter city wedding, or a family who wants museums and walking, it is one of the most convincing places in the country."
+    },
+    {
+      "question": "Can we combine it with Ha Long Bay?",
+      "answer": "Yes, with a gap. The bay is not a quick evening. Either marry in Hanoi and send guests on a cruise afterwards, or marry on the bay and use Hanoi as the arrival city. Doing both at full scale in three days exhausts everyone."
+    },
+    {
+      "question": "What is winter actually like?",
+      "answer": "Cool, misty and sometimes wet. Hotels are warm. Outdoor photographs want a backup porch. It can be beautiful. It is not a day for a linen suit and bare feet."
+    }
+  ],
+  "coordinates": {
+    "lat": 21.0285,
+    "lng": 105.8542
+  }
+}

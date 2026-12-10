@@ -1,0 +1,99 @@
+{
+  "name": "Sapa",
+  "slug": "sapa",
+  "region": "north",
+  "tagline": "Rice terraces in the mountains, for guests who will make the journey.",
+  "description": "Sapa is a highland town in Lao Cai province, near the Chinese border. The Muong Hoa valley below it is cut into rice terraces. It is cool, often misty, and a long way from Hanoi. A wedding here is a small one, planned around weather and permission, not a ballroom with a view.",
+  "heroImage": "sapa.jpg",
+  "heroAlt": "Rice terraces and scattered houses in the valley at Sapa",
+  "whyMarryHere": [
+    {
+      "title": "The terraces",
+      "description": "In the right weeks the valley is green with young rice or gold before harvest. Those weeks are not a secret, and they move a little each year with the farming calendar."
+    },
+    {
+      "title": "Cool air",
+      "description": "You will not be wiping sweat off a vow book. You might be standing in cloud. Both are part of the place."
+    },
+    {
+      "title": "A real filter on the guest list",
+      "description": "The journey puts some people off. The people who come have chosen it."
+    }
+  ],
+  "bestMonths": [
+    "March",
+    "April",
+    "May",
+    "September",
+    "October"
+  ],
+  "weatherNote": "March to May is a strong window: terraces are being planted or are freshly green, and the rain is not yet constant. June to August is the wettest, with landslides possible on mountain roads. September and October often bring ripe rice and clearer days. November can be lovely and cold at night. December to February is winter: fog, chill, occasionally frost. Ask locally which week the rice is likely to turn, and do not print a harvest date on an invitation a year out.",
+  "peakSeason": "September and October for the rice, March to May for greener terraces and easier roads",
+  "shoulderSeason": "November and a dry August week",
+  "avoidMonths": [
+    "July"
+  ],
+  "venueStyles": [
+    "rice-terrace",
+    "countryside",
+    "resort"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 8000,
+      "max": 18000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 16000,
+      "max": 38000,
+      "guestCount": "around 30 to 50"
+    },
+    "large": {
+      "min": 32000,
+      "max": 65000,
+      "guestCount": "uncommon, and hard on rooms"
+    }
+  },
+  "nearestAirport": {
+    "code": "HAN",
+    "name": "Noi Bai International Airport, Hanoi",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Then onward by road or train"
+    ],
+    "transferTime": "No commercial airport in Sapa. From Hanoi, allow about five to six hours by road, or an overnight train to Lao Cai plus a transfer of about an hour."
+  },
+  "guestExperiences": [
+    {
+      "title": "A valley walk, not a trek",
+      "description": "Most guests want an hour among the terraces with a guide from the village, not a summit day. Fansipan is optional and a separate project."
+    },
+    {
+      "title": "The market",
+      "description": "Sapa’s market is worth a morning in town. Go with someone who can explain what you are looking at, and buy something if you photograph someone."
+    },
+    {
+      "title": "A fireplace in the evening",
+      "description": "Nights are cold for much of the year. The wedding dinner should be indoors, with heat, even if the promises were said outside."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can the ceremony be on a terrace?",
+      "answer": "Only with the family’s permission, a dry place to stand, and a same-day backup in a hotel or covered restaurant. Terraces are farmland. Fog can remove the view in twenty minutes. A good plan treats the outdoors as a bonus."
+    },
+    {
+      "question": "Is the journey too much?",
+      "answer": "For a long weekend tagged onto a city break, often yes. For a week in the north, no. Tell guests the travel time in the first message, not the last."
+    },
+    {
+      "question": "What do we owe the villages?",
+      "answer": "A guide who is from the area, a fee paid to the family whose land you use, and a photographer who asks before taking close portraits. Your planner should treat this as normal, not as a nice extra."
+    }
+  ],
+  "coordinates": {
+    "lat": 22.3364,
+    "lng": 103.8438
+  }
+}

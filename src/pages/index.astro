@@ -1,0 +1,421 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DestinationCard from '../components/DestinationCard.astro';
+import Map from '../components/Map.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { DESTINATION_REGIONS } from '../config';
+import { getDestinations, getPublishedPosts, formatDate } from '../lib/content';
+import { getImage, imageForPost } from '../lib/images';
+
+const destinations = await getDestinations();
+const posts = (await getPublishedPosts()).slice(0, 3);
+const featuredSlugs = ['hoi-an', 'da-nang', 'phu-quoc', 'ha-long-bay', 'ninh-binh', 'da-lat'];
+const featured = featuredSlugs
+  .map((slug) => destinations.find((destination) => destination.data.slug === slug))
+  .filter((destination) => destination !== undefined);
+
+const pins = destinations.map((destination) => ({
+  slug: destination.data.slug,
+  name: destination.data.name,
+  tagline: destination.data.tagline,
+  region: DESTINATION_REGIONS[destination.data.region].name,
+  lat: destination.data.coordinates.lat,
+  lng: destination.data.coordinates.lng,
+}));
+
+const hero = getImage('ha-long.jpg');
+const bridge = getImage('golden-bridge.jpg');
+const destinationBySlug = Object.fromEntries(destinations.map((destination) => [destination.data.slug, destination]));
+
+const faq = [
+  {
+    question: 'Do you plan the wedding yourselves?',
+    answer: 'No. We introduce you to an English-speaking wedding planner who lives and works in Vietnam. You plan the day with them, directly.',
+  },
+  {
+    question: 'Do couples have to be from a particular country?',
+    answer: 'No. The introduction is for couples travelling from anywhere. Tell us where you live so the planner knows which flights, time zones and paperwork to expect.',
+  },
+  {
+    question: 'Is there a fee for the introduction?',
+    answer: 'No. There is nothing to pay us to be put in touch, and you are not obliged to continue if the fit is wrong.',
+  },
+  {
+    question: 'Will the ceremony be legally binding?',
+    answer: 'Sometimes, and often not. Many couples hold a symbolic ceremony in Vietnam and register the marriage at home. A legal marriage in Vietnam is possible for some nationalities, with documents that vary. It is not something to assume. Read the legal guide, then confirm the current rules with your embassy and the planner.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title="Destination weddings in Vietnam"
+  description="Marry in Vietnam, from wherever you live. We introduce couples to English-speaking wedding planners across the country, from Hoi An and Phu Quoc to Ha Long Bay and the highlands."
+  image="/og.jpg"
+  imageAlt="Limestone islands in Ha Long Bay, Vietnam"
+  jsonLd={faqJsonLd}
+>
+  <section class="hero hero-full">
+    {hero && (
+      <div class="hero-image">
+        <Image
+          src={hero}
+          alt="Limestone islands and boats on Ha Long Bay"
+          widths={[800, 1280, 1800]}
+          sizes="100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    )}
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="eyebrow">Weddings in Vietnam</p>
+      <h1>Marry in Vietnam. Plan it with someone who is already there.</h1>
+      <p class="lead">
+        Couples come from everywhere. We introduce you to an English-speaking wedding planner on the ground, so the coast, the paperwork and the weather are handled by a person who lives with them.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="/enquire">Be contacted by a planner</a>
+        <a class="btn btn-outline btn-lg hero-secondary" href="/calculator">Estimate a budget</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container intro-grid">
+      <div>
+        <p class="eyebrow">How the introduction works</p>
+        <h2>One conversation, then a planner who fits the place.</h2>
+      </div>
+      <div class="intro-copy">
+        <p>
+          Vows in Vietnam is not a venue directory and not a package factory. You tell us the shape of the wedding — where you are travelling from, how many people, the time of year, the feeling you want — and we introduce you to a planner who already works in that part of the country.
+        </p>
+        <p>
+          You then plan directly with them. We stay out of the creative work, and we do not name a roster of companies on this site. The point is a calm, useful first step.
+        </p>
+        <p><a class="text-link" href="/how-it-works">Read how it works</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-cream">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Sixteen places</p>
+        <h2>A coast, a city, or a terrace of rice.</h2>
+        <p class="lead">The right Vietnam wedding depends on the month, the guest list and how far people can travel. Start with a place, or with the map.</p>
+      </div>
+      <div class="grid grid-3">
+        {featured.map((destination) => (
+          <DestinationCard
+            name={destination.data.name}
+            slug={destination.data.slug}
+            region={destination.data.region}
+            tagline={destination.data.tagline}
+            heroImage={destination.data.heroImage}
+            heroAlt={destination.data.heroAlt}
+          />
+        ))}
+      </div>
+      <p class="more-link"><a class="text-link" href="/destinations">All destinations</a></p>
+      <div class="home-map">
+        <Map pins={pins} compact label="Map of Vietnam wedding destinations" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container steps">
+      <p class="eyebrow">Three steps</p>
+      <h2>From a note to a planner.</h2>
+      <ol class="step-list">
+        <li>
+          <span>01</span>
+          <h3>Tell us the outline</h3>
+          <p>Guest count, a season or a date, a budget range if you have one, and the places you are drawn to. Not sure yet is a fine answer.</p>
+        </li>
+        <li>
+          <span>02</span>
+          <h3>We make an introduction</h3>
+          <p>An English-speaking planner in Vietnam writes to you. They should know the destination you asked about, not just the country in general.</p>
+        </li>
+        <li>
+          <span>03</span>
+          <h3>You plan with them</h3>
+          <p>Venues, vendors, timing and the legal path are their work with you. If the fit is wrong, say so. There is no lock-in.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  {bridge && (
+    <section class="split">
+      <Image
+        src={bridge}
+        alt="The Golden Bridge held by stone hands at Ba Na Hills, above Da Nang"
+        widths={[700, 1100, 1600]}
+        sizes="(min-width: 900px) 50vw, 100vw"
+      />
+      <div class="split-copy">
+        <p class="eyebrow">Not one kind of wedding</p>
+        <h2>Beach at dusk, a garden in Hue, a boat in the bay.</h2>
+        <p>
+          Vietnam is long enough to hold several climates. A dry-season weekend on Phu Quoc has almost nothing in common with October in Sapa, or with a ballroom in Ho Chi Minh City when the afternoon rain arrives. The calculator is a way to see how guest count, season and setting move the budget. The planner is how you find out what is actually possible on your dates.
+        </p>
+        <a class="btn btn-primary" href="/calculator">Try the calculator</a>
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section class="section bg-cream">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Journal</p>
+          <h2>Notes before you enquire.</h2>
+        </div>
+        <div class="grid grid-3">
+          {posts.map((post) => {
+            const destination = post.data.destination ? destinationBySlug[post.data.destination] : undefined;
+            const image = imageForPost({
+              heroImage: post.data.heroImage,
+              heroAlt: post.data.heroAlt,
+              title: post.data.title,
+              category: post.data.category,
+              destinationImage: destination?.data.heroImage,
+              destinationAlt: destination?.data.heroAlt,
+            });
+            return (
+              <a class="post-card" href={`/blog/${post.id}`}>
+                <Image src={image.src} alt={image.alt} widths={[480, 720]} sizes="(min-width: 1024px) 30vw, 100vw" class="post-card-image" />
+                <div>
+                  <p class="eyebrow">{post.data.category}</p>
+                  <h3>{post.data.title}</h3>
+                  <p>{post.data.description}</p>
+                  <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+        <p class="more-link"><a class="text-link" href="/blog">All guides</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container faq-wrap">
+      <div>
+        <p class="eyebrow">Questions</p>
+        <h2>Before you write.</h2>
+        <p><a class="text-link" href="/faq">The full FAQ</a></p>
+      </div>
+      <div class="faq-list">
+        {faq.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+  }
+
+  .hero-secondary {
+    color: white;
+    border-color: white;
+  }
+
+  .hero-secondary:hover {
+    background: white;
+    color: var(--color-primary-dark);
+  }
+
+  .intro-grid,
+  .faq-wrap {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 860px) {
+    .intro-grid,
+    .faq-wrap {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 3rem;
+      align-items: start;
+    }
+  }
+
+  .intro-copy p,
+  .section-head .lead {
+    color: var(--color-text-muted);
+  }
+
+  .section-head {
+    max-width: 40rem;
+    margin-bottom: 2rem;
+  }
+
+  .section-head h2,
+  .steps h2 {
+    margin: 0.35rem 0 0.75rem;
+  }
+
+  .text-link {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .more-link {
+    margin-top: 1.5rem;
+  }
+
+  .home-map {
+    margin-top: 2.5rem;
+  }
+
+  .step-list {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (min-width: 800px) {
+    .step-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .step-list li {
+    background: var(--color-cream);
+    border-radius: 1rem;
+    padding: 1.5rem;
+  }
+
+  .step-list span {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    color: var(--color-accent-dark);
+  }
+
+  .step-list h3 {
+    font-size: 1.7rem;
+    margin: 0.4rem 0 0.5rem;
+  }
+
+  .split {
+    display: grid;
+  }
+
+  @media (min-width: 900px) {
+    .split {
+      grid-template-columns: 1.1fr 0.9fr;
+      min-height: 520px;
+    }
+  }
+
+  .split :global(img) {
+    width: 100%;
+    height: 100%;
+    max-height: 640px;
+    object-fit: cover;
+  }
+
+  .split-copy {
+    background: var(--color-primary);
+    color: white;
+    padding: 3rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  @media (min-width: 900px) {
+    .split-copy {
+      padding: 4rem;
+    }
+  }
+
+  .split-copy h2 {
+    color: white;
+    margin: 0;
+  }
+
+  .split-copy p {
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .post-card {
+    background: white;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .post-card-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+
+  .post-card div {
+    padding: 1.25rem 1.35rem 1.5rem;
+  }
+
+  .post-card h3 {
+    font-size: 1.55rem;
+    margin: 0.3rem 0 0.45rem;
+  }
+
+  .post-card p,
+  .post-card time {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  .faq-list details {
+    border-top: 1px solid var(--color-gray-200);
+    padding: 0.9rem 0;
+  }
+
+  .faq-list summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .faq-list p {
+    margin: 0.6rem 0 0;
+    color: var(--color-text-muted);
+  }
+</style>

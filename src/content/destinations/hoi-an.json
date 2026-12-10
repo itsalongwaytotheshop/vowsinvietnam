@@ -1,0 +1,102 @@
+{
+  "name": "Hoi An",
+  "slug": "hoi-an",
+  "region": "central",
+  "tagline": "Lanterns, a river, and the beach a short drive away.",
+  "description": "Hoi An is the town most couples picture first: ochre shop-houses, a river that fills with lanterns on the lunar calendar, and An Bang beach about twenty minutes away. It suits a wedding that wants atmosphere more than a big resort campus.",
+  "heroImage": "hoi-an.jpg",
+  "heroAlt": "Silk lanterns and traditional dress in a Hoi An shop",
+  "whyMarryHere": [
+    {
+      "title": "A town that already looks dressed",
+      "description": "The old streets do a lot of the styling for you. A ceremony can sit in a garden or on the beach, then the evening can simply be a walk through town."
+    },
+    {
+      "title": "Small enough to feel gathered",
+      "description": "Guests can stay in walking distance of dinner, tailors and the river. You spend less of the week in a coach."
+    },
+    {
+      "title": "Beach or old town, or both",
+      "description": "An Bang and the quieter stretches towards the river mouth take barefoot ceremonies. Courtyard houses in town take dinners that feel closer to a family table."
+    }
+  ],
+  "bestMonths": [
+    "February",
+    "March",
+    "April",
+    "May"
+  ],
+  "weatherNote": "February to May is warm and mostly dry, which is why those months book first. June to August stays dry but turns very hot. From September the rain builds, and October and November can bring prolonged wet weather and the odd typhoon. December is a gamble: some weeks are fine, some are grey.",
+  "peakSeason": "February to May",
+  "shoulderSeason": "June to August, and a dry December",
+  "avoidMonths": [
+    "October",
+    "November"
+  ],
+  "venueStyles": [
+    "beach",
+    "heritage",
+    "garden",
+    "villa",
+    "resort"
+  ],
+  "costRange": {
+    "intimate": {
+      "min": 8000,
+      "max": 16000,
+      "guestCount": "up to about 20"
+    },
+    "midSize": {
+      "min": 18000,
+      "max": 40000,
+      "guestCount": "around 40 to 70"
+    },
+    "large": {
+      "min": 35000,
+      "max": 70000,
+      "guestCount": "around 80 to 120"
+    }
+  },
+  "nearestAirport": {
+    "code": "DAD",
+    "name": "Da Nang International Airport",
+    "internationalFlights": true,
+    "domesticFrom": [
+      "Hanoi",
+      "Ho Chi Minh City"
+    ],
+    "transferTime": "About 30 to 45 minutes by car to Hoi An."
+  },
+  "guestExperiences": [
+    {
+      "title": "Lantern night",
+      "description": "On the 14th day of the lunar month the old town switches off much of its electric light and the river fills with lanterns. It is busy, and it is worth planning around if your dates allow."
+    },
+    {
+      "title": "A morning at An Bang",
+      "description": "The beach is a relaxed counterweight to the old town. Good for a welcome swim, less good as a surprise ceremony site in the wet months."
+    },
+    {
+      "title": "A cooking morning",
+      "description": "Market-to-table classes are easy to arrange for a small group and make a gentle day before the wedding."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can we marry in the old town itself?",
+      "answer": "A full reception in a public street is not realistic. Couples use private houses, gardens, restaurants and beach venues, then let guests wander the town afterwards. Ancient-town rules are strict about noise and access, so your planner should confirm the address before you fall in love with it."
+    },
+    {
+      "question": "Is Hoi An practical for a large guest list?",
+      "answer": "Yes, up to a point. Bigger numbers usually mean a resort or a beach venue rather than a townhouse, and room blocks spread between Hoi An and the coast. Over about 100 guests, Da Nang’s larger hotels are often easier."
+    },
+    {
+      "question": "What if it rains?",
+      "answer": "In the dry months, a covered terrace or a tent is usually enough. In October and November you want a proper indoor room, not a sail over the beach."
+    }
+  ],
+  "coordinates": {
+    "lat": 15.8801,
+    "lng": 108.338
+  }
+}

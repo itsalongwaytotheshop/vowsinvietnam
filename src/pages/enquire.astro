@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import EnquireForm from '../components/EnquireForm.astro';
+import { SITE } from '../config';
+import { getDestinations } from '../lib/content';
+
+const destinations = await getDestinations();
+---
+
+<BaseLayout
+  title="Enquire"
+  description="Ask to be contacted by an English-speaking wedding planner in Vietnam. Tell us where you are travelling from, the guest count, and the places you are considering."
+>
+  <PageHero
+    eyebrow="Enquire"
+    title="Be contacted by an English-speaking planner."
+    lede="Tell us a little about the wedding. We will introduce you to a planner who works in Vietnam and can talk to you in English. There is no fee for the introduction, and no obligation to go ahead."
+  />
+  <section class="section">
+    <div class="container enquire-layout">
+      <div>
+        <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Enquire', href: '/enquire' }]} />
+        <EnquireForm destinations={destinations.map((destination) => ({ slug: destination.data.slug, name: destination.data.name }))} />
+      </div>
+      <aside class="aside">
+        <h2>What happens next</h2>
+        <p>A planner writes to you, usually by email. If you left a phone number, they may use WhatsApp. You can ask anything before you commit to a date.</p>
+        <p>If you would rather write directly, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+        <h2>Worth having nearby</h2>
+        <ul>
+          <li>The country you are travelling from</li>
+          <li>A month, even if the date moves</li>
+          <li>A rough guest count</li>
+          <li>Whether you want a legal marriage or a symbolic ceremony</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .enquire-layout {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 980px) {
+    .enquire-layout {
+      grid-template-columns: 1.4fr 0.6fr;
+    }
+  }
+
+  .aside {
+    background: var(--color-cream);
+    border-radius: 1rem;
+    padding: 1.5rem;
+  }
+
+  .aside h2 {
+    font-size: 1.7rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .aside a {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .aside ul {
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+
+  .aside li {
+    margin: 0.35rem 0;
+  }
+</style>

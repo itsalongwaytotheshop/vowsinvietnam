@@ -1,0 +1,61 @@
+---
+interface Props {
+  title?: string;
+  text?: string;
+  href?: string;
+  label?: string;
+}
+
+const {
+  title = 'Ask a planner to contact you',
+  text = 'Tell us where you are thinking of marrying, and roughly when. We will introduce you to an English-speaking wedding planner in Vietnam. The introduction is free, and you are not obliged to go ahead.',
+  href = '/enquire',
+  label = 'Start an enquiry',
+} = Astro.props;
+---
+
+<section class="cta-band">
+  <div class="container cta-inner">
+    <div>
+      <h2>{title}</h2>
+      <p>{text}</p>
+    </div>
+    <a class="btn btn-primary" href={href}>{label}</a>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    background: var(--color-primary-dark);
+    color: white;
+    padding: 4.5rem 0;
+  }
+
+  .cta-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .cta-band h2 {
+    color: white;
+    margin-bottom: 0.75rem;
+    max-width: 16ch;
+  }
+
+  .cta-band p {
+    max-width: 40rem;
+    color: rgba(255, 255, 255, 0.82);
+    margin: 0;
+  }
+
+  @media (min-width: 800px) {
+    .cta-inner {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 3rem;
+    }
+  }
+</style>
