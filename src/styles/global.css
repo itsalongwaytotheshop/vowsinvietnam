@@ -753,14 +753,7 @@ a:focus-visible {
   height: 400px;
 }
 
-/* Leaflet customisation */
-.leaflet-popup-content-wrapper {
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-}
-
-.leaflet-popup-content {
-  margin: var(--space-4);
+.maplibregl-popup-content {
   font-family: var(--font-sans);
 }
 

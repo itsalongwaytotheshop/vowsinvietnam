@@ -15,12 +15,16 @@ interface Props {
 }
 
 const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' } = Astro.props;
+
+const attribution =
+  'OpenFreeMap © OpenMapTiles, data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 ---
 
 <div
   class:list={['vn-map', compact && 'vn-map-compact']}
   data-map
   data-pins={JSON.stringify(pins)}
+  data-attribution={attribution}
   role="region"
   aria-label={label}
 ></div>
@@ -30,6 +34,7 @@ const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' 
 
 <style is:global>
   .vn-map {
+    position: relative;
     width: 100%;
     max-width: 100%;
     height: 560px;
@@ -53,13 +58,26 @@ const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' 
     }
   }
 
-  .vn-map .leaflet-control-attribution {
+  .vn-map .maplibregl-ctrl-attrib {
     font-size: 11px;
+    background: rgba(255, 255, 255, 0.86);
+  }
+
+  .vn-map .maplibregl-ctrl-attrib a {
+    color: inherit;
   }
 
   .vn-pin {
-    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
   }
 
   .vn-pin-dot {
@@ -72,13 +90,24 @@ const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' 
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   }
 
-  .leaflet-marker-icon.vn-pin {
-    /* keep the hit target honest */
+  .vn-pin:focus-visible {
+    outline: 2px solid #1a4a4f;
+    outline-offset: 2px;
   }
 
-  .vn-popup {
+  .vn-map .maplibregl-popup-content {
+    border-radius: 0.75rem;
+    padding: 0.9rem 1rem 1rem;
     font-family: Inter, system-ui, sans-serif;
-    min-width: 180px;
+    box-shadow: 0 8px 24px rgba(15, 46, 49, 0.16);
+  }
+
+  .vn-map .maplibregl-popup-close-button {
+    width: 44px;
+    height: 44px;
+    font-size: 1.35rem;
+    line-height: 44px;
+    color: #3d3b38;
   }
 
   .vn-popup p {
@@ -109,8 +138,10 @@ const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' 
   }
 
   .vn-popup a {
-    display: inline-block;
-    margin-top: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.35rem;
     color: #1a4a4f;
     font-weight: 600;
     font-size: 0.85rem;
@@ -118,8 +149,14 @@ const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' 
 </style>
 
 <script>
-  import 'leaflet/dist/leaflet.css';
-  import L from 'leaflet';
+  type Pin = {
+    slug: string;
+    name: string;
+    tagline: string;
+    region: string;
+    lat: number;
+    lng: number;
+  };
 
   function escapeHtml(value: string) {
     return value.replace(/[&<>"']/g, (char) => {
@@ -134,41 +171,58 @@ const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' 
     });
   }
 
-  function createMap(el: HTMLElement) {
-    const pins = JSON.parse(el.dataset.pins || '[]') as Array<{
-      slug: string;
-      name: string;
-      tagline: string;
-      region: string;
-      lat: number;
-      lng: number;
-    }>;
+  async function createMap(el: HTMLElement) {
+    const maplibregl = await import('maplibre-gl');
+    const workerMod = await import('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url');
+    await import('maplibre-gl/dist/maplibre-gl.css');
+    maplibregl.setWorkerUrl(workerMod.default);
 
-    const map = L.map(el, {
-      scrollWheelZoom: false,
-      attributionControl: true,
+    const pins = JSON.parse(el.dataset.pins || '[]') as Pin[];
+    const credit = el.dataset.attribution || '';
+
+    const map = new maplibregl.Map({
+      container: el,
+      style: 'https://tiles.openfreemap.org/styles/positron',
+      center: [108.3, 16],
+      zoom: 5,
+      attributionControl: {
+        compact: false,
+        customAttribution: credit,
+      },
+      cooperativeGestures: true,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
+      maxPitch: 0,
+      failIfMajorPerformanceCaveat: false,
+      locale: {
+        'CooperativeGesturesHandler.MobileHelpText': 'Use two fingers to move the map',
+        'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl and scroll to zoom the map',
+        'CooperativeGesturesHandler.MacHelpText': 'Use ⌘ and scroll to zoom the map',
+      },
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
-      maxZoom: 18,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    }).addTo(map);
+    map.touchZoomRotate.disableRotation();
 
-    const icon = L.divIcon({
-      className: 'vn-pin',
-      html: '<span class="vn-pin-dot"></span>',
-      iconSize: [16, 16],
-      iconAnchor: [8, 8],
-      popupAnchor: [0, -10],
-    });
+    const paintCredit = () => {
+      const inner = el.querySelector('.maplibregl-ctrl-attrib-inner');
+      if (inner && credit && inner.innerHTML !== credit) inner.innerHTML = credit;
+    };
 
-    const bounds: L.LatLngExpression[] = [];
+    map.on('idle', paintCredit);
 
     pins.forEach((pin) => {
-      const marker = L.marker([pin.lat, pin.lng], { icon, title: pin.name, alt: pin.name });
-      marker.bindPopup(
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'vn-pin';
+      button.setAttribute('aria-label', pin.name);
+      button.innerHTML = '<span class="vn-pin-dot" aria-hidden="true"></span>';
+
+      const popup = new maplibregl.Popup({
+        offset: 18,
+        maxWidth: '220px',
+        focusAfterOpen: false,
+      }).setHTML(
         `<div class="vn-popup">
           <p class="vn-popup-kicker">${escapeHtml(pin.region)}</p>
           <strong>${escapeHtml(pin.name)}</strong>
@@ -176,15 +230,48 @@ const { pins, compact = false, label = 'Map of wedding destinations in Vietnam' 
           <a href="/destinations/${encodeURIComponent(pin.slug)}">See this destination</a>
         </div>`,
       );
-      marker.addTo(map);
-      bounds.push([pin.lat, pin.lng]);
+
+      new maplibregl.Marker({ element: button, anchor: 'center' })
+        .setLngLat([pin.lng, pin.lat])
+        .setPopup(popup)
+        .addTo(map);
+
+      const clampPopup = (tries = 0) => {
+        if (!popup.isOpen()) return;
+        const container = popup.getElement();
+        if (!container || container.dataset.clamped === '1') return;
+        const box = container.getBoundingClientRect();
+        if (box.width < 20 && tries < 6) {
+          window.setTimeout(() => clampPopup(tries + 1), 16);
+          return;
+        }
+        const mapBox = el.getBoundingClientRect();
+        const pad = 8;
+        let dx = 0;
+        let dy = 0;
+        if (box.left < mapBox.left + pad) dx = mapBox.left + pad - box.left;
+        else if (box.right > mapBox.right - pad) dx = mapBox.right - pad - box.right;
+        if (box.top < mapBox.top + pad) dy = mapBox.top + pad - box.top;
+        else if (box.bottom > mapBox.bottom - pad) dy = mapBox.bottom - pad - box.bottom;
+        container.dataset.clamped = '1';
+        if (!dx && !dy) return;
+        container.style.transform = `${container.style.transform} translate(${dx}px, ${dy}px)`;
+      };
+
+      popup.on('open', () => window.setTimeout(() => clampPopup(), 32));
+      popup.on('close', () => {
+        const container = popup.getElement();
+        if (container) delete container.dataset.clamped;
+      });
     });
 
-    if (bounds.length) {
-      map.fitBounds(bounds, { padding: [28, 28] });
+    if (pins.length) {
+      const bounds = new maplibregl.LngLatBounds();
+      pins.forEach((pin) => bounds.extend([pin.lng, pin.lat]));
+      map.fitBounds(bounds, { padding: 36, maxZoom: 6, duration: 0 });
     }
 
-    window.setTimeout(() => map.invalidateSize(), 150);
+    window.setTimeout(() => map.resize(), 150);
   }
 
   function boot() {
