@@ -7,6 +7,7 @@ import { isPrivatePath } from './src/lib/private-routes.mjs';
 export default defineConfig({
   site: 'https://vowsinvietnam.com',
   output: 'static',
+  // Pages stay prerendered. A route opts into the server with `prerender = false`.
   adapter: vercel(),
   integrations: [
     sitemap({

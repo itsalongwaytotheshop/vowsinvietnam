@@ -2,7 +2,7 @@
 
 A static site for couples anywhere in the world who want to marry in Vietnam. It introduces them to an English-speaking wedding planner. It does not name planner companies.
 
-Built with [Astro](https://astro.build). Public pages stay prerendered (`output: 'static'`). The member directory and sign-in routes are server-rendered with the official Vercel adapter. Only those routes set `export const prerender = false`.
+Built with [Astro](https://astro.build). Public pages stay prerendered (`output: 'static'`). The `@astrojs/vercel` adapter serves routes that set `export const prerender = false`: the member directory and sign-in pages, and `POST /api/calculator-lead`.
 
 ## Develop
 
@@ -97,6 +97,19 @@ CSV uses a header row with the same field names.
 
 ## Calculator
 
-Figures are estimates in US dollars, shown in USD by default and in AUD, GBP, EUR and SGD at fixed approximate rates noted on the page. They are not quotes.
+The page at `/calculator` builds a tight range (about plus or minus 20% around one Budget, Mid or Premium point). Figures are estimates, not quotes. Each line is badged. Flights are not an input and are not in the total. Guest hotel rooms are not in the total.
 
-Photographs and licences are listed in `CREDITS.md`.
+The range stays hidden until the visitor submits an email. The browser posts to `/api/calculator-lead`, which inserts a row into Supabase `public.calculator_leads`.
+
+Server-only environment variables, set on Vercel for Production and Preview:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+Do not prefix either with `PUBLIC_`. If either is missing, the endpoint returns 503 and the page keeps the estimate hidden. The visitor’s choices stay on the page.
+
+The production table already exists. `supabase/migrations/20261210200000_calculator_leads.sql` creates it only if it is missing, with row level security on and no policies. The service role is the writer.
+
+Price book, exchange rates and the research notes are in `src/data/` and `docs/calculator-research/`.
+
+Style presets use photographs already stored for this site. Each one shows a place in Vietnam. Credits are in `CREDITS.md`.
