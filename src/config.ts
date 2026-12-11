@@ -23,6 +23,19 @@ export const FORM_ENDPOINT =
 export const FORM_ENDPOINT_IS_PLACEHOLDER = FORM_ENDPOINT.includes('YOUR_FORM_ID');
 
 /**
+ * WhatsApp click-to-chat. Empty until PUBLIC_WHATSAPP_NUMBER is set at build
+ * time, which is what hides the button.
+ */
+const whatsappRaw =
+  typeof publicEnv.PUBLIC_WHATSAPP_NUMBER === 'string' ? publicEnv.PUBLIC_WHATSAPP_NUMBER : '';
+export const WHATSAPP_NUMBER = whatsappRaw.replace(/\D/g, '');
+export const WHATSAPP_PREFILL =
+  "Hi, we're planning a wedding in Vietnam and found you on vowsinvietnam.com.";
+export const WHATSAPP_LINK = WHATSAPP_NUMBER
+  ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_PREFILL)}`
+  : '';
+
+/**
  * Currency configuration for the calculator
  * Rates are approximate and noted as such to users
  */
