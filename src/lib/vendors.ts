@@ -1,5 +1,41 @@
 export const PAGE_SIZE = 24;
 
+/**
+ * Columns members may read. `source_urls` and `source_notes` stay in the
+ * table for the local import script and are never selected here.
+ */
+export const PUBLIC_VENDOR_COLUMNS = [
+  'id',
+  'name',
+  'slug',
+  'category',
+  'subcategory',
+  'city',
+  'region',
+  'province',
+  'country',
+  'description',
+  'services',
+  'languages',
+  'english_speaking',
+  'price_tier',
+  'price_notes',
+  'website',
+  'email',
+  'phone',
+  'whatsapp',
+  'instagram',
+  'facebook',
+  'address',
+  'lat',
+  'lng',
+  'verified',
+  'last_checked',
+  'tags',
+  'created_at',
+  'updated_at',
+].join(',');
+
 export interface Vendor {
   id: string;
   name: string;
@@ -25,8 +61,6 @@ export interface Vendor {
   address: string | null;
   lat: number | null;
   lng: number | null;
-  source_urls: string[] | null;
-  source_notes: string | null;
   verified: boolean | null;
   last_checked: string | null;
   tags: string[] | null;

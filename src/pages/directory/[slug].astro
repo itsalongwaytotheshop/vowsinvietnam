@@ -8,6 +8,7 @@ import {
   externalHref,
   formatDate,
   formatDateTime,
+  PUBLIC_VENDOR_COLUMNS,
   mailtoHref,
   mapHref,
   placeLine,
@@ -27,7 +28,7 @@ if (!Astro.locals.supabase || !Astro.locals.user || !slug || slug.length > 200) 
 } else {
   const { data, error } = await Astro.locals.supabase
     .from('vendors')
-    .select('*')
+    .select(PUBLIC_VENDOR_COLUMNS)
     .eq('slug', slug)
     .maybeSingle();
   if (error) {
@@ -45,7 +46,6 @@ if (!loadError && !vendor) {
 const services = textList(vendor?.services);
 const languages = textList(vendor?.languages);
 const tags = textList(vendor?.tags);
-const sources = textList(vendor?.source_urls);
 const website = externalHref(vendor?.website ?? null);
 const email = mailtoHref(vendor?.email ?? null);
 const phone = telHref(vendor?.phone ?? null);
@@ -163,35 +163,6 @@ const place = vendor ? placeLine(vendor) : '';
               <dt>Facebook</dt>
               <dd>{facebook ? <a href={facebook} target="_blank" rel="noopener noreferrer">{vendor.facebook}</a> : (vendor.facebook || 'Not listed')}</dd>
             </div>
-          </dl>
-
-          <h2>Sources</h2>
-          <dl class="detail-list">
-            <div>
-              <dt>Source links</dt>
-              <dd>
-                {sources.length === 0 && 'Not listed'}
-                {sources.length > 0 && (
-                  <ul>
-                    {sources.map((source) => {
-                      const href = externalHref(source);
-                      return (
-                        <li>
-                          {href ? (
-                            <a href={href} target="_blank" rel="nofollow noopener noreferrer">{source}</a>
-                          ) : (
-                            source
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </dd>
-            </div>
-            <div><dt>Source notes</dt><dd>{vendor.source_notes || 'Not listed'}</dd></div>
-            <div><dt>Verified</dt><dd>{vendor.verified ? 'Yes' : 'No'}</dd></div>
-            <div><dt>Last checked</dt><dd>{checked || 'Not listed'}</dd></div>
           </dl>
 
           <h2>Record</h2>

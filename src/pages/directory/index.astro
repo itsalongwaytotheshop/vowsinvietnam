@@ -7,6 +7,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Disclaimer from '../../components/directory/Disclaimer.astro';
 import {
   PAGE_SIZE,
+  PUBLIC_VENDOR_COLUMNS,
   blankFilters,
   directoryHref,
   excerpt,
@@ -40,7 +41,7 @@ if (!supabase || !Astro.locals.user) {
     };
   }
 
-  let query = supabase.from('vendors').select('*', { count: 'exact' });
+  let query = supabase.from('vendors').select(PUBLIC_VENDOR_COLUMNS, { count: 'exact' });
   const term = ilikeTerm(filters.q);
   if (term) {
     query = query.or(`name.ilike."%${term}%",description.ilike."%${term}%"`);

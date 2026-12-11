@@ -54,7 +54,7 @@ heroAlt: "A shaded alley in the ancient town of Hội An"
 
 ## Vendor directory
 
-The directory at `/directory` is for invited members. There is no public sign-up. Supabase Auth stores the session in cookies, and Row Level Security applies to reads. The service role key is not used by the website.
+The directory at `/directory` is for invited members. There is no public sign-up. Supabase Auth stores the session in cookies, and Row Level Security applies to reads. The service role key is not used by the website. Member queries select public vendor columns only. `source_urls` and `source_notes` stay in the table for the import script and are never returned to the directory.
 
 Before a password reset email will return to this site, add these redirect URLs in the Supabase project (Authentication → URL configuration):
 
