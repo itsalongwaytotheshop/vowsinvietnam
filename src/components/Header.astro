@@ -1,6 +1,7 @@
 ---
-import { SITE, DESTINATION_REGIONS } from '../config';
+import { DESTINATION_REGIONS } from '../config';
 import { getCollection } from 'astro:content';
+import BrandLockup from './BrandLockup.astro';
 
 const destinations = await getCollection('destinations');
 
@@ -19,8 +20,8 @@ const destinationsByRegion = {
 
 <header class="header">
   <div class="header-inner container-wide">
-    <a href="/" class="logo" aria-label="Vows in Vietnam - Home">
-      <span class="logo-text">{SITE.name}</span>
+    <a href="/" class="logo">
+      <BrandLockup />
     </a>
     
     <nav class="nav" aria-label="Main navigation">
@@ -174,35 +175,26 @@ const destinationsByRegion = {
     position: sticky;
     top: 0;
     z-index: var(--z-sticky);
-    background-color: var(--color-white);
-    border-bottom: 1px solid var(--color-gray-100);
+    background-color: var(--color-bg);
+    border-bottom: 1px solid rgba(184, 150, 74, 0.55);
   }
   
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 72px;
+    height: var(--header-height);
     gap: var(--space-6);
     width: 100%;
-  }
-
-  @media (max-width: 1023px) {
-    .header-inner {
-      padding-inline: var(--gutter);
-    }
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
   
   .logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
     text-decoration: none;
-  }
-  
-  .logo-text {
-    font-family: var(--font-serif);
-    font-size: var(--text-xl);
-    font-weight: 500;
-    color: var(--color-primary-dark);
-    letter-spacing: var(--tracking-tight);
   }
   
   /* Desktop Navigation */
@@ -237,7 +229,8 @@ const destinationsByRegion = {
   }
   
   .nav-link:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-dark);
+    box-shadow: inset 0 -1px 0 var(--color-accent);
   }
   
   .nav-chevron {
@@ -254,8 +247,8 @@ const destinationsByRegion = {
     top: 100%;
     left: 0;
     right: 0;
-    background-color: var(--color-white);
-    border-top: 1px solid var(--color-gray-100);
+    background-color: var(--color-bg);
+    border-top: 1px solid rgba(184, 150, 74, 0.45);
     box-shadow: var(--shadow-xl);
     opacity: 0;
     visibility: hidden;
@@ -272,7 +265,8 @@ const destinationsByRegion = {
   }
   
   .mega-menu-inner {
-    padding: var(--space-8) var(--space-6);
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter);
   }
   
   .mega-menu-grid {
@@ -306,7 +300,9 @@ const destinationsByRegion = {
   }
   
   .mega-menu-link:hover {
-    color: var(--color-accent);
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   
   .mega-menu-cta {
@@ -380,11 +376,11 @@ const destinationsByRegion = {
   .mobile-menu {
     display: none;
     position: fixed;
-    top: 72px;
+    top: var(--header-height);
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: var(--color-white);
+    background-color: var(--color-bg);
     overflow-y: auto;
     z-index: var(--z-fixed);
   }

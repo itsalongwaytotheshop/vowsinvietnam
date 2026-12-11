@@ -1,6 +1,7 @@
 ---
 import { SITE, DESTINATION_REGIONS } from '../config';
 import { getCollection } from 'astro:content';
+import BrandLockup from './BrandLockup.astro';
 
 const destinations = await getCollection('destinations');
 const currentYear = new Date().getFullYear();
@@ -24,7 +25,7 @@ const destinationsByRegion = {
       <!-- Brand Column -->
       <div class="footer-brand">
         <a href="/" class="footer-logo">
-          <span class="logo-text">{SITE.name}</span>
+          <BrandLockup onDark />
         </a>
         <p class="footer-tagline">
           Connecting international couples with experienced, English-speaking wedding planners across Vietnam.
@@ -109,7 +110,8 @@ const destinationsByRegion = {
 <style>
   .footer {
     background-color: var(--color-primary-dark);
-    color: var(--color-white);
+    color: #F5EFE6;
+    border-top: 1px solid rgba(196, 162, 87, 0.45);
   }
   
   .footer-main {
@@ -139,28 +141,21 @@ const destinationsByRegion = {
     margin-bottom: var(--space-4);
   }
   
-  .footer-logo .logo-text {
-    font-family: var(--font-serif);
-    font-size: var(--text-xl);
-    font-weight: 500;
-    color: var(--color-white);
-  }
-  
   .footer-tagline {
     font-size: var(--text-sm);
-    color: rgba(255, 255, 255, 0.7);
+    color: #E7E0D4;
     line-height: var(--leading-relaxed);
     margin-bottom: var(--space-4);
   }
   
   .footer-email {
     font-size: var(--text-sm);
-    color: var(--color-accent-light);
+    color: var(--color-accent);
     transition: color var(--transition-fast);
   }
   
   .footer-email:hover {
-    color: var(--color-accent);
+    color: var(--color-accent-light);
   }
   
   .footer-heading {
@@ -169,7 +164,7 @@ const destinationsByRegion = {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: var(--tracking-widest);
-    color: #d5e2e3;
+    color: var(--color-accent);
     margin-bottom: var(--space-4);
   }
   
@@ -188,7 +183,7 @@ const destinationsByRegion = {
     font-family: var(--font-sans);
     font-size: var(--text-xs);
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.78);
+    color: #E8D5A3;
     margin-bottom: var(--space-2);
   }
   
@@ -201,13 +196,13 @@ const destinationsByRegion = {
   .footer-region a,
   .footer-links a {
     font-size: var(--text-sm);
-    color: rgba(255, 255, 255, 0.8);
+    color: #F5EFE6;
     transition: color var(--transition-fast);
   }
   
   .footer-region a:hover,
   .footer-links a:hover {
-    color: var(--color-white);
+    color: #FAF6F0;
   }
   
   .footer-links {
@@ -221,22 +216,22 @@ const destinationsByRegion = {
     margin-top: var(--space-4);
     font-size: var(--text-sm);
     font-weight: 500;
-    color: var(--color-accent-light);
+    color: var(--color-accent);
     transition: color var(--transition-fast);
   }
   
   .footer-view-all:hover {
-    color: var(--color-accent);
+    color: var(--color-accent-light);
   }
   
   .footer-cta p {
     font-size: var(--text-sm);
-    color: rgba(255, 255, 255, 0.7);
+    color: #E7E0D4;
     margin-bottom: var(--space-4);
   }
   
   .footer-bottom {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(196, 162, 87, 0.35);
     padding-block: var(--space-6);
     padding-inline: var(--gutter);
   }
@@ -258,12 +253,12 @@ const destinationsByRegion = {
   
   .footer-copyright {
     font-size: var(--text-sm);
-    color: #d5e2e3;
+    color: #E7E0D4;
   }
   
   .footer-note {
     font-size: var(--text-xs);
-    color: #d5e2e3;
+    color: #D9D0C3;
   }
 
   @media (max-width: 767px) {

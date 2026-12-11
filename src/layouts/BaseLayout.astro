@@ -45,6 +45,7 @@ const baseJsonLd = [
     url: SITE.url,
     email: SITE.email,
     description: SITE.description,
+    logo: new URL('/images/brand/vows-in-vietnam-logo.jpg', SITE.url).toString(),
   },
   {
     '@context': 'https://schema.org',
@@ -83,7 +84,9 @@ const allJsonLd = jsonLd
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content={type} />
@@ -92,6 +95,12 @@ const allJsonLd = jsonLd
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:alt" content={imageAlt} />
+    {image === '/og.jpg' && (
+      <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+      </>
+    )}
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="en_AU" />
     
@@ -113,7 +122,7 @@ const allJsonLd = jsonLd
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
     
-    <meta name="theme-color" content="#1a4a4f" />
+    <meta name="theme-color" content="#143B2B" />
 
     <!-- JSON-LD Structured Data -->
     {allJsonLd.map((item) => (

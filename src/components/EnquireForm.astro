@@ -188,7 +188,8 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
 <style>
   .enquire-form,
   .thanks {
-    background: white;
+    background: var(--color-surface);
+    border: 1px solid rgba(184, 150, 74, 0.4);
     border-radius: 1rem;
     padding: 1.5rem;
     box-shadow: var(--shadow-md);
@@ -213,7 +214,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
   }
 
   .form-banner {
-    background: #f8f1dc;
+    background: #F3E6C8;
     border-radius: 0.5rem;
     padding: 0.85rem 1rem;
     margin-bottom: 1.25rem;
@@ -239,7 +240,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     max-height: 280px;
     overflow: auto;
     padding: 0.75rem;
-    border: 1px solid var(--color-gray-200);
+    border: 1px solid var(--color-border);
     border-radius: 0.75rem;
     background: var(--color-cream);
   }
