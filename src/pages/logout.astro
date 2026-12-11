@@ -1,0 +1,68 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { isSameOriginPost } from '../lib/http.mjs';
+
+if (Astro.request.method === 'POST') {
+  if (!isSameOriginPost(Astro.request)) {
+    return new Response('This form can only be sent from the site.', {
+      status: 403,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store' },
+    });
+  }
+  if (Astro.locals.supabase) {
+    await Astro.locals.supabase.auth.signOut();
+  }
+  return Astro.redirect('/');
+}
+---
+
+<BaseLayout title="Sign out" description="Sign out of the vendor directory." noindex>
+  <section class="auth-wrap">
+    <div class="auth-card">
+      <h1>Sign out</h1>
+      {Astro.locals.user ? (
+        <form method="post">
+          <p>Sign out of the directory on this browser.</p>
+          <button class="btn btn-primary" type="submit">Sign out</button>
+        </form>
+      ) : (
+        <p>You are already signed out. <a href="/">Back to the homepage</a>.</p>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .auth-wrap {
+    background: var(--color-cream);
+    padding: var(--space-10) var(--gutter) var(--space-16);
+    overflow-x: clip;
+  }
+
+  .auth-card {
+    max-width: 32rem;
+    margin: 0 auto;
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8) var(--space-6);
+    box-shadow: var(--shadow-md);
+  }
+
+  .auth-card h1 {
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    margin-bottom: var(--space-4);
+  }
+
+  .auth-card a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .auth-card .btn {
+    min-height: 44px;
+    margin-top: var(--space-4);
+  }
+</style>

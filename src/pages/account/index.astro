@@ -1,0 +1,79 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { formatDateTime } from '../../lib/vendors';
+import { TERMS_PATH, TERMS_VERSION } from '../../lib/terms';
+
+let acceptedLabel = '';
+if (Astro.locals.supabase && Astro.locals.user) {
+  const { data } = await Astro.locals.supabase
+    .from('terms_acceptances')
+    .select('terms_version, accepted_at')
+    .eq('user_id', Astro.locals.user.id)
+    .order('accepted_at', { ascending: false })
+    .limit(1);
+  const row = data?.[0];
+  if (row?.accepted_at) {
+    acceptedLabel = `${row.terms_version} on ${formatDateTime(row.accepted_at)} (Sydney time)`;
+  }
+}
+---
+
+<BaseLayout title="Your account" description="Your vendor directory account." noindex>
+  <section class="section account-page">
+    <div class="container account-card">
+      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Account', href: '/account' }]} />
+      <p class="eyebrow">Members</p>
+      <h1>Your account</h1>
+      <p>Signed in as <strong>{Astro.locals.user?.email || 'a member'}</strong>.</p>
+      <p>
+        {acceptedLabel
+          ? `You accepted directory terms version ${acceptedLabel}.`
+          : `Directory terms version ${TERMS_VERSION} applies to this account.`}
+      </p>
+      <p>
+        <a href="/directory">Open the directory</a>
+        <span aria-hidden="true"> · </span>
+        <a href={TERMS_PATH}>Read the directory terms</a>
+      </p>
+      <form method="post" action="/logout">
+        <button class="btn btn-outline" type="submit">Sign out</button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .account-page {
+    overflow-x: clip;
+  }
+
+  .account-card {
+    max-width: 40rem;
+  }
+
+  .account-card h1 {
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    margin: 0.35rem 0 0.75rem;
+  }
+
+  .account-card a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .account-card .btn {
+    min-height: 44px;
+    margin-top: var(--space-4);
+  }
+
+  .account-card strong {
+    overflow-wrap: anywhere;
+  }
+</style>

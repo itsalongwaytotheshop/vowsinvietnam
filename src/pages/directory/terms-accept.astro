@@ -1,0 +1,138 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Disclaimer from '../../components/directory/Disclaimer.astro';
+import { isSameOriginPost, safeNext } from '../../lib/http.mjs';
+import {
+  TERMS_ACCEPT_PATH,
+  TERMS_CHECKBOX_LABEL,
+  TERMS_EFFECTIVE,
+  TERMS_PATH,
+  TERMS_TITLE,
+  TERMS_VERSION,
+} from '../../lib/terms';
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+let errorMessage = '';
+
+if (!Astro.locals.supabase || !Astro.locals.user) {
+  errorMessage = 'Sign in again before accepting the terms.';
+} else if (Astro.request.method === 'POST') {
+  if (!isSameOriginPost(Astro.request)) {
+    return new Response('This form can only be sent from the site.', {
+      status: 403,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store' },
+    });
+  }
+
+  const form = await Astro.request.formData();
+  const destination = safeNext(String(form.get('next') ?? '') || next);
+  if (form.get('agree') !== 'yes') {
+    errorMessage = 'Tick the box to confirm you agree.';
+  } else {
+    const userId = Astro.locals.user.id;
+    const existing = await Astro.locals.supabase
+      .from('terms_acceptances')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('terms_version', TERMS_VERSION)
+      .limit(1);
+    if (existing.error) {
+      console.error('terms acceptance lookup failed');
+      errorMessage = 'We could not save your acceptance. Please try again.';
+    } else if ((existing.data?.length ?? 0) > 0) {
+      return Astro.redirect(destination);
+    } else {
+      const userAgent = (Astro.request.headers.get('user-agent') ?? '').slice(0, 500);
+      const { error } = await Astro.locals.supabase.from('terms_acceptances').insert({
+        user_id: userId,
+        terms_version: TERMS_VERSION,
+        accepted_at: new Date().toISOString(),
+        user_agent: userAgent || null,
+      });
+      if (error) {
+        console.error('terms acceptance insert failed');
+        errorMessage = 'We could not save your acceptance. Please try again.';
+      } else {
+        return Astro.redirect(destination);
+      }
+    }
+  }
+}
+---
+
+<BaseLayout
+  title="Accept the directory terms"
+  description="Accept the directory terms before using the vendor listings."
+  noindex
+>
+  <Disclaimer />
+  <section class="section accept-page">
+    <div class="container accept-card">
+      <p class="eyebrow">Members</p>
+      <h1>Accept the terms to continue.</h1>
+      <p>
+        The directory is an information service. Read the <a href={TERMS_PATH}>{TERMS_TITLE}</a>
+        (version {TERMS_VERSION}, effective {TERMS_EFFECTIVE}) before you use the listings.
+      </p>
+      {errorMessage && <p class="form-alert" role="alert">{errorMessage}</p>}
+      <form method="post" action={TERMS_ACCEPT_PATH} data-once>
+        <input type="hidden" name="next" value={next} />
+        <label class="form-checkbox-group terms-check">
+          <input class="form-checkbox" type="checkbox" name="agree" value="yes" required />
+          <span>{TERMS_CHECKBOX_LABEL}</span>
+        </label>
+        <button class="btn btn-primary" type="submit">Continue</button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll('form[data-once]').forEach((form) => {
+    form.addEventListener('submit', () => {
+      const button = form.querySelector('[type="submit"]');
+      if (button instanceof HTMLButtonElement) button.disabled = true;
+    });
+  });
+</script>
+
+<style>
+  .accept-page {
+    overflow-x: clip;
+  }
+
+  .accept-card {
+    max-width: 40rem;
+  }
+
+  .accept-card h1 {
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    margin: 0.35rem 0 0.75rem;
+  }
+
+  .accept-card a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .form-alert {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: #f8e8e8;
+    color: var(--color-error);
+    margin: var(--space-4) 0;
+  }
+
+  .terms-check {
+    min-height: 44px;
+    align-items: center;
+    margin: var(--space-6) 0;
+  }
+
+  .accept-card .btn {
+    min-height: 44px;
+  }
+</style>

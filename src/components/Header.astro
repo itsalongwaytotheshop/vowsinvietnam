@@ -107,6 +107,14 @@ const destinationsByRegion = {
         <li class="nav-item">
           <a href="/our-story" class="nav-link">Our Story</a>
         </li>
+        <li class="nav-item" data-auth="in" hidden>
+          <a href="/directory" class="nav-link">Directory</a>
+        </li>
+        <li class="nav-item" data-auth="in" hidden>
+          <form method="post" action="/logout" class="nav-auth-form">
+            <button type="submit" class="nav-link nav-button">Sign out</button>
+          </form>
+        </li>
       </ul>
     </nav>
     
@@ -164,6 +172,10 @@ const destinationsByRegion = {
       <a href="/blog" class="mobile-nav-link">Blog</a>
       <a href="/how-it-works" class="mobile-nav-link">How It Works</a>
       <a href="/our-story" class="mobile-nav-link">Our Story</a>
+      <a href="/directory" class="mobile-nav-link" data-auth="in" hidden>Directory</a>
+      <form method="post" action="/logout" class="nav-auth-form" data-auth="in" hidden>
+        <button type="submit" class="mobile-nav-link nav-button">Sign out</button>
+      </form>
       <a href="/about" class="mobile-nav-link">About</a>
       <a href="/faq" class="mobile-nav-link">FAQ</a>
       
@@ -175,6 +187,10 @@ const destinationsByRegion = {
 </header>
 
 <style>
+  [hidden] {
+    display: none !important;
+  }
+
   .header {
     position: sticky;
     top: 0;
@@ -243,6 +259,25 @@ const destinationsByRegion = {
   
   .nav-link:hover {
     color: var(--color-primary);
+  }
+
+  .nav-item[data-auth='in'] .nav-link,
+  .mobile-nav-link[data-auth='in'],
+  form[data-auth='in'] .nav-button {
+    min-height: 44px;
+  }
+
+  .nav-auth-form {
+    margin: 0;
+  }
+
+  .nav-button {
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
   }
   
   .nav-chevron {
@@ -494,6 +529,37 @@ const destinationsByRegion = {
 </style>
 
 <script>
+  // Signed-in links stay hidden until this sees the Supabase auth cookie.
+  // Prerendered pages do not call Supabase. The server still checks getUser().
+  const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || 'https://xfskibaipxvjtyjlkmex.supabase.co';
+
+  function memberCookiePresent() {
+    if (!supabaseUrl) return false;
+    let ref = '';
+    try {
+      ref = new URL(supabaseUrl).hostname.split('.')[0] ?? '';
+    } catch {
+      return false;
+    }
+    if (!ref) return false;
+    const exact = `sb-${ref}-auth-token`;
+    return document.cookie.split(';').some((part) => {
+      const name = part.trim().split('=')[0] ?? '';
+      if (name === exact) return true;
+      if (!name.startsWith(`${exact}.`)) return false;
+      return /^\d+$/.test(name.slice(exact.length + 1));
+    });
+  }
+
+  if (memberCookiePresent()) {
+    document.querySelectorAll('[data-auth="in"]').forEach((element) => {
+      element.removeAttribute('hidden');
+    });
+    document.querySelectorAll('[data-auth="out"]').forEach((element) => {
+      element.setAttribute('hidden', '');
+    });
+  }
+
   // Desktop dropdown
   const dropdownTriggers = document.querySelectorAll('.nav-dropdown-trigger');
   
