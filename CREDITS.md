@@ -114,6 +114,16 @@ The cost calculator reuses photographs already credited above. Each one was take
 | Heritage and city | `hue.jpg` |
 | Intimate escape | `sapa.jpg` |
 
+## Our story
+
+The Our Story page (`/our-story`) and the homepage teaser use an existing journal photograph as a placeholder until a photo from our own wedding is ready. It is the same file as the Sa Pa post, credited in the blog table above, and repeated here so the page has its own credit line.
+
+| File | Shows | Creator | Licence | Source |
+| --- | --- | --- | --- | --- |
+| `blog-sapa-rice-terrace-wedding.jpg` | Rice terraces at Sa Pa | Ekrem Canli | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Sa_Pa_Rice_Terrace_IV.jpg |
+
+TODO: replace this photograph with one from our own wedding, and update this credit.
+
 ## Map tiles
 
 Destination maps use the OpenFreeMap Positron style, drawn with MapLibre GL. OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors. The attribution is shown on the map. No API key is used.
