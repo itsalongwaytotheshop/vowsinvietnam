@@ -4,9 +4,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import DestinationCard from '../components/DestinationCard.astro';
 import Map from '../components/Map.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { DESTINATION_REGIONS } from '../config';
 import { getDestinations, getPublishedPosts, formatDate } from '../lib/content';
 import { getImage, imageForPost } from '../lib/images';
+import { absoluteUrl, faqPageJsonLd } from '../lib/seo';
+import { HOME_FAQS, IN_SHORT, keyPage } from '../lib/site-facts';
+import { DESTINATION_REGIONS } from '../config';
 
 const destinations = await getDestinations();
 const posts = (await getPublishedPosts()).slice(0, 3);
@@ -28,42 +30,15 @@ const hero = getImage('ha-long.jpg');
 const bridge = getImage('golden-bridge.jpg');
 const destinationBySlug = Object.fromEntries(destinations.map((destination) => [destination.data.slug, destination]));
 
-const faq = [
-  {
-    question: 'Do you plan the wedding yourselves?',
-    answer: 'No. We introduce you to an English-speaking wedding planner who lives and works in Vietnam. You plan the day with them, directly.',
-  },
-  {
-    question: 'Do couples have to be from a particular country?',
-    answer: 'No. The introduction is for couples travelling from anywhere. Tell us where you live so the planner knows which flights, time zones and paperwork to expect.',
-  },
-  {
-    question: 'Is there a fee for the introduction?',
-    answer: 'No. There is nothing to pay us to be put in touch, and you are not obliged to continue if the fit is wrong.',
-  },
-  {
-    question: 'Will the ceremony be legally binding?',
-    answer: 'Sometimes, and often not. Many couples hold a symbolic ceremony in Vietnam and register the marriage at home. A legal marriage in Vietnam is possible for some nationalities, with documents that vary. It is not something to assume. Read the legal guide, then confirm the current rules with your embassy and the planner.',
-  },
-];
-
-const faqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faq.map((item) => ({
-    '@type': 'Question',
-    name: item.question,
-    acceptedAnswer: { '@type': 'Answer', text: item.answer },
-  })),
-};
+const page = keyPage('/');
 ---
 
 <BaseLayout
-  title="Destination weddings in Vietnam"
-  description="Marry in Vietnam, from wherever you live. We introduce couples to English-speaking wedding planners across the country, from Hoi An and Phu Quoc to Ha Long Bay and the highlands."
+  title={page.documentTitle}
+  description={page.description}
   image="/og.jpg"
   imageAlt="Limestone islands in Ha Long Bay, Vietnam"
-  jsonLd={faqJsonLd}
+  jsonLd={faqPageJsonLd(HOME_FAQS, absoluteUrl('/'))}
 >
   <section class="hero hero-full">
     {hero && (
@@ -105,6 +80,12 @@ const faqJsonLd = {
         <p>
           You then plan directly with them. We stay out of the creative work, and we do not name a roster of companies on this site. The point is a calm, useful first step.
         </p>
+        <div class="in-short">
+          <h3>In short</h3>
+          <ul class="facts">
+            {IN_SHORT.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
         <p><a class="text-link" href="/how-it-works">Read how it works</a></p>
       </div>
     </div>
@@ -222,8 +203,8 @@ const faqJsonLd = {
         <h2>Before you write.</h2>
         <p><a class="text-link" href="/faq">The full FAQ</a></p>
       </div>
-      <div class="faq-list">
-        {faq.map((item) => (
+      <div class="faq-list" id="faq">
+        {HOME_FAQS.map((item) => (
           <details>
             <summary>{item.question}</summary>
             <p>{item.answer}</p>
@@ -270,8 +251,28 @@ const faqJsonLd = {
   }
 
   .intro-copy p,
-  .section-head .lead {
+  .section-head .lead,
+  .facts {
     color: var(--color-text-muted);
+  }
+
+  .in-short {
+    margin: 1.25rem 0;
+  }
+
+  .in-short h3 {
+    font-size: 1.7rem;
+    margin: 0 0 0.45rem;
+  }
+
+  .facts {
+    list-style: disc;
+    padding-left: 1.2rem;
+    margin: 0;
+  }
+
+  .facts li {
+    margin: 0.35rem 0;
   }
 
   .section-head {

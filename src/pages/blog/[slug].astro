@@ -3,10 +3,20 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AnswerBlock from '../../components/AnswerBlock.astro';
+import FaqBlock from '../../components/FaqBlock.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { SITE } from '../../config';
 import { categorySlug, formatDate, getDestinations, getPublishedPosts, isPublished } from '../../lib/content';
 import { imageForPost } from '../../lib/images';
+import {
+  absoluteUrl,
+  blogPostingJsonLd,
+  countWords,
+  extractFaqs,
+  faqPageJsonLd,
+  keywordList,
+  readEntryBody,
+} from '../../lib/seo';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -35,31 +45,48 @@ const image = imageForPost({
   destinationAlt: destination?.data.heroAlt,
 });
 
-const url = new URL(`/blog/${post.id}`, SITE.url).toString();
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: post.data.title,
-  description: post.data.description,
-  datePublished: post.data.pubDate.toISOString(),
-  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
-  author: { '@type': 'Organization', name: post.data.author },
-  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-  mainEntityOfPage: url,
-  articleSection: post.data.category,
-  keywords: post.data.tags.join(', '),
-};
+const body = readEntryBody(post);
+const words = countWords(body);
+const frontmatterFaqs = post.data.faqs ?? [];
+const schemaFaqs = frontmatterFaqs.length > 0 ? frontmatterFaqs : extractFaqs(body);
+const url = absoluteUrl(`/blog/${post.id}`);
+const published = post.data.pubDate.toISOString();
+const modified = (post.data.updatedDate ?? post.data.pubDate).toISOString();
+const keywords = keywordList(post.data.tags, post.data.targetKeyword);
+const jsonLd = [
+  blogPostingJsonLd({
+    title: post.data.title,
+    description: post.data.description,
+    summary: post.data.summary,
+    url,
+    datePublished: published,
+    dateModified: modified,
+    author: post.data.author,
+    image: absoluteUrl(image.src.src),
+    imageAlt: image.alt,
+    imageWidth: image.src.width,
+    imageHeight: image.src.height,
+    tags: post.data.tags,
+    targetKeyword: post.data.targetKeyword,
+    category: post.data.category,
+    wordCount: words,
+  }),
+  ...(schemaFaqs.length > 0 ? [faqPageJsonLd(schemaFaqs, url)] : []),
+];
 ---
 
 <BaseLayout
   title={post.data.title}
   description={post.data.description}
   type="article"
-  publishedTime={post.data.pubDate.toISOString()}
-  modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
+  publishedTime={published}
+  modifiedTime={modified}
   author={post.data.author}
+  tags={keywords}
   image={image.src.src}
   imageAlt={image.alt}
+  imageWidth={image.src.width}
+  imageHeight={image.src.height}
   jsonLd={jsonLd}
 >
   <article>
@@ -90,9 +117,11 @@ const jsonLd = {
             Place: <a href={`/destinations/${destination.data.slug}`}>{destination.data.name}</a>
           </p>
         )}
+        <AnswerBlock summary={post.data.summary} takeaways={post.data.keyTakeaways} />
         <div class="prose">
           <Content />
         </div>
+        <FaqBlock faqs={frontmatterFaqs} />
       </div>
     </div>
   </article>

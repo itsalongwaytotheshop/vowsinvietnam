@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://vowsinvietnam.com/sitemap-index.xml

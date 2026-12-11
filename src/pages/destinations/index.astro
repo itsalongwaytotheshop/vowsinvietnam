@@ -7,6 +7,8 @@ import CtaBand from '../../components/CtaBand.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { DESTINATION_REGIONS } from '../../config';
 import { getDestinations } from '../../lib/content';
+import { absoluteUrl } from '../../lib/seo';
+import { keyPage } from '../../lib/site-facts';
 
 const destinations = await getDestinations();
 const regions = (['central', 'south', 'north'] as const).map((key) => ({
@@ -26,22 +28,25 @@ const pins = destinations.map((destination) => ({
   lng: destination.data.coordinates.lng,
 }));
 
+const page = keyPage('/destinations');
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: 'Vietnam wedding destinations',
+  url: absoluteUrl('/destinations'),
+  inLanguage: 'en-AU',
   itemListElement: destinations.map((destination, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     name: destination.data.name,
-    url: `https://vowsinvietnam.com/destinations/${destination.data.slug}`,
+    url: absoluteUrl(`/destinations/${destination.data.slug}`),
   })),
 };
 ---
 
 <BaseLayout
-  title="Wedding destinations in Vietnam"
-  description="Where to marry in Vietnam: Hoi An, Da Nang, Hue, Phu Quoc, Ha Long Bay, Sapa, Da Lat and ten more. Weather, airports, venue styles and indicative costs."
+  title={page.documentTitle}
+  description={page.description}
   jsonLd={jsonLd}
 >
   <PageHero

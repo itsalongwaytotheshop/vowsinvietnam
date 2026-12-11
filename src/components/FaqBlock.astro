@@ -1,0 +1,48 @@
+---
+import type { Faq } from '../lib/site-facts';
+
+interface Props {
+  faqs: Faq[];
+  heading?: string;
+}
+
+const { faqs, heading = 'Questions' } = Astro.props;
+---
+
+{faqs.length > 0 && (
+  <section class="faq-block" id="faqs" aria-labelledby="post-faq-heading">
+    <h2 id="post-faq-heading">{heading}</h2>
+    {faqs.map((faq) => (
+      <details open>
+        <summary>{faq.question}</summary>
+        <p>{faq.answer}</p>
+      </details>
+    ))}
+  </section>
+)}
+
+<style>
+  .faq-block {
+    margin-top: 2.5rem;
+  }
+
+  .faq-block h2 {
+    font-size: 1.8rem;
+    margin: 0 0 0.5rem;
+  }
+
+  details {
+    border-top: 1px solid var(--color-gray-200);
+    padding: 0.9rem 0;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  details p {
+    margin: 0.55rem 0 0;
+    color: var(--color-text-muted);
+  }
+</style>

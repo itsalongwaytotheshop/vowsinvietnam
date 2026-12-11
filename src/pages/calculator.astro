@@ -4,6 +4,8 @@ import PageHero from '../components/PageHero.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { CURRENCIES, DESTINATION_REGIONS } from '../config';
 import { getDestinations } from '../lib/content';
+import { calculatorJsonLd } from '../lib/seo';
+import { keyPage } from '../lib/site-facts';
 
 const destinations = await getDestinations();
 const grouped = (['central', 'south', 'north'] as const).map((key) => ({
@@ -13,6 +15,7 @@ const grouped = (['central', 'south', 'north'] as const).map((key) => ({
     .filter((item) => item !== undefined),
 }));
 
+const page = keyPage('/calculator');
 const rates = (Object.keys(CURRENCIES) as Array<keyof typeof CURRENCIES>)
   .filter((code) => code !== 'USD')
   .map((code) => `1 USD ≈ ${CURRENCIES[code].rate} ${code}`)
@@ -20,8 +23,9 @@ const rates = (Object.keys(CURRENCIES) as Array<keyof typeof CURRENCIES>)
 ---
 
 <BaseLayout
-  title="Wedding budget calculator"
-  description="Estimate a Vietnam destination wedding budget. Adjust guests, destination, season, venue style and what you want included. Figures are estimates in USD, with AUD, GBP, EUR and SGD for comparison."
+  title={page.documentTitle}
+  description={page.description}
+  jsonLd={calculatorJsonLd()}
 >
   <PageHero
     eyebrow="Budget"

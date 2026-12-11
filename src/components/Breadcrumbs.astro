@@ -1,5 +1,5 @@
 ---
-import { SITE } from '../config';
+import { jsonLdScript, absoluteUrl } from '../lib/seo';
 
 interface Crumb {
   name: string;
@@ -19,7 +19,7 @@ const jsonLd = {
     '@type': 'ListItem',
     position: index + 1,
     name: crumb.name,
-    item: new URL(crumb.href, SITE.url).toString(),
+    item: absoluteUrl(crumb.href),
   })),
 };
 ---
@@ -37,7 +37,7 @@ const jsonLd = {
     ))}
   </ol>
 </nav>
-<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<script type="application/ld+json" set:html={jsonLdScript(jsonLd)} />
 
 <style>
   .crumbs ol {
