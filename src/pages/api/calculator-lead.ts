@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { validateLead } from '../../lib/calculator-lead';
+import { leadProfileClient, upsertWeddingLeadProfile } from '../../lib/lead-profile';
 
 export const prerender = false;
 
@@ -124,5 +125,41 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ ok: false, error: 'unavailable' }, 502);
   }
 
+  // Unified couple profile for planner handoff. Fail-soft: never breaks the calculator response.
+  try {
+    const totals = lead.row.estimate.totals;
+    const usd = (value: number) => `US${Math.round(value).toLocaleString('en-US')}`;
+    const result = await upsertWeddingLeadProfile(leadProfileClient(serverEnv), {
+      source_channel: 'calculator',
+      email: lead.row.email,
+      couple_names: lead.row.name,
+      preferred_destination: destinationName(lead.row.destination),
+      approximate_date: lead.row.month,
+      guest_count: lead.row.guests,
+      budget_range: `${usd(totals.lowUsd)}–${usd(totals.highUsd)} (calculator estimate)`,
+      currency: totals.currency,
+      profile_json: {
+        calculator: {
+          destination_slug: lead.row.destination,
+          month: lead.row.month,
+          guests: lead.row.guests,
+          estimate: lead.row.estimate,
+          marketing_opt_in: lead.row.marketing_opt_in,
+          submitted_at: new Date().toISOString(),
+        },
+      },
+    });
+    if (!result.ok) console.error('lead profile upsert failed', result.error);
+  } catch (error) {
+    console.error('lead profile upsert failed', error instanceof Error ? error.name : 'unknown');
+  }
+
   return json({ ok: true }, 200);
 };
+
+function destinationName(slug: string): string {
+  return slug
+    .split('-')
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
+    .join(' ');
+}

@@ -11,7 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test src/lib/whatsapp/*.test.ts"
+    "test": "node --test src/lib/whatsapp/*.test.ts src/lib/lead-profile.test.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

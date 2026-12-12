@@ -3,6 +3,47 @@ import { Resend } from 'resend';
 import { isSameOriginPost } from '../../lib/http.mjs';
 import { serverEnv } from '../../lib/server-env';
 import { validatePublicEnquiry, type PublicEnquiryRow } from '../../lib/public-enquiry';
+import { leadProfileClient, normalizePlanningMode, upsertWeddingLeadProfile, type PlanningMode } from '../../lib/lead-profile';
+
+const PLANNING_LABELS: Record<PlanningMode, string> = {
+  full_planner: 'Full wedding planner',
+  diy_self_book: 'Build it ourselves & book our own vendors',
+  hybrid: 'Mix of both',
+  undecided: 'Not sure yet',
+};
+
+/** Fail-soft: the couple's unified profile must never break the form response. */
+async function saveLeadProfile(id: string, row: PublicEnquiryRow, planning: PlanningMode | null) {
+  const names = [row.name, row.partner_name].filter(Boolean).join(' & ');
+  const result = await upsertWeddingLeadProfile(leadProfileClient(serverEnv), {
+    source_channel: 'web_enquire',
+    email: row.email,
+    phone: row.phone,
+    couple_names: names,
+    origin_country: row.country,
+    preferred_destination: row.destinations.join(', ') || null,
+    approximate_date: row.wedding_date,
+    guest_count: row.guests,
+    budget_range: row.budget,
+    currency: row.budget && /usd/i.test(row.budget) ? 'USD' : null,
+    planning_mode: planning,
+    ceremony_type: row.ceremony_style,
+    notes: row.message,
+    profile_json: {
+      web_enquire: {
+        enquiry_id: id || null,
+        partner_name: row.partner_name,
+        guests: row.guests,
+        budget: row.budget,
+        planning_style: planning,
+        calculator_summary: row.calculator_summary,
+        source_url: row.source_url,
+        submitted_at: new Date().toISOString(),
+      },
+    },
+  });
+  if (!result.ok) console.error('lead profile upsert failed', result.error);
+}
 
 export const prerender = false;
 
@@ -53,7 +94,7 @@ function isTestSubmission(row: PublicEnquiryRow) {
 }
 
 /** Internal heads-up to our own inbox only (HANDOFF_EMAIL). Never emails a vendor or planner. Fail-soft. */
-async function notifyInbox(id: string, row: PublicEnquiryRow) {
+async function notifyInbox(id: string, row: PublicEnquiryRow, planning: PlanningMode | null) {
   const apiKey = serverEnv('RESEND_API_KEY');
   const to = serverEnv('HANDOFF_EMAIL');
   if (!apiKey || !to || isTestSubmission(row)) return;
@@ -68,6 +109,7 @@ async function notifyInbox(id: string, row: PublicEnquiryRow) {
     ['Guests', row.guests],
     ['Budget', row.budget],
     ['Ceremony', row.ceremony_style],
+    ['Planning style', planning ? PLANNING_LABELS[planning] : null],
     ['Calculator', row.calculator_summary],
     ['Message', row.message],
   ];
@@ -169,6 +211,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     id = '';
   }
 
-  await notifyInbox(id, row);
+  const planning = normalizePlanningMode((body as Record<string, unknown>).planning_style);
+  await Promise.all([
+    saveLeadProfile(id, row, planning).catch((error: unknown) => {
+      console.error('lead profile upsert failed', error instanceof Error ? error.name : 'unknown');
+    }),
+    notifyInbox(id, row, planning),
+  ]);
   return json({ ok: true, id }, 200);
 };
