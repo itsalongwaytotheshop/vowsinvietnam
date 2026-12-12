@@ -1,3 +1,32 @@
+/**
+ * The /enquire destination dropdown submits option values (destination slugs, "not-sure", "other").
+ * Store the human-readable label instead. Anything else (e.g. older submissions sending names) is kept as-is.
+ */
+const DESTINATION_LABELS: Record<string, string> = {
+  'hoi-an': 'Hoi An',
+  'da-nang': 'Da Nang',
+  hue: 'Hue',
+  'quy-nhon': 'Quy Nhon',
+  'nha-trang': 'Nha Trang',
+  'cam-ranh': 'Cam Ranh',
+  'da-lat': 'Da Lat',
+  'phu-quoc': 'Phu Quoc',
+  'mui-ne': 'Mui Ne',
+  'ho-tram': 'Ho Tram',
+  'con-dao': 'Con Dao',
+  'ho-chi-minh-city': 'Ho Chi Minh City',
+  hanoi: 'Hanoi',
+  'ha-long-bay': 'Ha Long Bay',
+  'ninh-binh': 'Ninh Binh',
+  sapa: 'Sapa',
+  'not-sure': 'Not sure yet',
+  other: 'Multiple destinations / Other',
+};
+
+function destinationLabel(value: string): string {
+  return DESTINATION_LABELS[value.trim().toLowerCase()] ?? value;
+}
+
 export const ENQUIRY_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export interface PublicEnquiryRow {
@@ -64,6 +93,7 @@ export function validatePublicEnquiry(body: unknown): PublicEnquiryResult {
   const destinations = rawDestinations
     .map((value) => text(value, 80))
     .filter((value): value is string => Boolean(value))
+    .map(destinationLabel)
     .slice(0, 30);
 
   return {
