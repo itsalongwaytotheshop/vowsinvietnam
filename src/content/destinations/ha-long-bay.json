@@ -38,18 +38,18 @@
   ],
   "costRange": {
     "intimate": {
-      "min": 14000,
-      "max": 30000,
+      "min": 8000,
+      "max": 12000,
       "guestCount": "up to about 20"
     },
     "midSize": {
-      "min": 28000,
-      "max": 65000,
+      "min": 22500,
+      "max": 33500,
       "guestCount": "around 30 to 60"
     },
     "large": {
-      "min": 55000,
-      "max": 110000,
+      "min": 31000,
+      "max": 46500,
       "guestCount": "only with a vessel that can take them"
     }
   },

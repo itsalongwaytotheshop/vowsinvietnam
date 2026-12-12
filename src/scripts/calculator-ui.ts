@@ -5,8 +5,6 @@ import type { DestinationSlug } from '../config';
 import {
   GUEST_MAX,
   GUEST_MIN,
-  NIGHTS_MAX,
-  NIGHTS_MIN,
   RANGE_FRACTION,
   decodeItems,
   encodeItems,
@@ -62,7 +60,6 @@ export interface CalculatorHooks {
 
 export function mountCalculator(hooks: CalculatorHooks = {}) {
   const guests = must<HTMLInputElement>('guests');
-  const nights = must<HTMLInputElement>('nights');
   const destination = must<HTMLSelectElement>('destination');
   const month = must<HTMLSelectElement>('month');
   const tax = must<HTMLInputElement>('include-tax');
@@ -118,7 +115,6 @@ export function mountCalculator(hooks: CalculatorHooks = {}) {
       guests: clamp(Math.round(Number(guests.value) || GUEST_MIN), GUEST_MIN, GUEST_MAX),
       destination: destination.value as DestinationSlug,
       month: clamp(Number(month.value) || 3, 1, 12),
-      nights: clamp(Math.round(Number(nights.value) || 0), NIGHTS_MIN, NIGHTS_MAX),
       preset,
       currency,
       includeTax: tax.checked,
@@ -208,7 +204,6 @@ export function mountCalculator(hooks: CalculatorHooks = {}) {
       preset: input.preset,
       currency: input.currency,
       tax: input.includeTax ? '1' : '0',
-      nights: String(input.nights),
       items: encodeItems(input.lines),
     });
     const mode = new URLSearchParams(location.search).get('mode');
@@ -229,9 +224,6 @@ export function mountCalculator(hooks: CalculatorHooks = {}) {
     if (dest && [...destination.options].some((option) => option.value === dest)) destination.value = dest;
     const monthValue = Number(params.get('month'));
     if (monthValue >= 1 && monthValue <= 12) month.value = String(monthValue);
-    if (params.has('nights')) {
-      nights.value = String(clamp(Math.round(Number(params.get('nights')) || 0), NIGHTS_MIN, NIGHTS_MAX));
-    }
     if (params.get('tax') === '1') tax.checked = true;
     if (params.get('tax') === '0') tax.checked = false;
     const requested = params.get('currency');
@@ -315,7 +307,7 @@ export function mountCalculator(hooks: CalculatorHooks = {}) {
     } else {
       third.push({
         amount: taxAmount,
-        text: `Adding tax and service (about 15% on hotel lines) would add about ${formatMoney(taxAmount, currency)}.`,
+        text: `Adding tax and service (about 15% on venue and meal lines) would add about ${formatMoney(taxAmount, currency)}.`,
       });
     }
     if (placeAmount >= 100) {
@@ -386,7 +378,6 @@ export function mountCalculator(hooks: CalculatorHooks = {}) {
 
   function render() {
     guests.value = String(clamp(Math.round(Number(guests.value) || GUEST_MIN), GUEST_MIN, GUEST_MAX));
-    nights.value = String(clamp(Math.round(Number(nights.value) || 0), NIGHTS_MIN, NIGHTS_MAX));
     setLineEnabledState();
     setCurrencyPressed();
     const input = readInput();
@@ -435,7 +426,6 @@ export function mountCalculator(hooks: CalculatorHooks = {}) {
           destination: input.destination,
           guests: input.guests,
           month: input.month,
-          nights: input.nights,
           preset: input.preset,
           currency: input.currency,
           includeTax: input.includeTax,
@@ -494,14 +484,6 @@ export function mountCalculator(hooks: CalculatorHooks = {}) {
   });
   must<HTMLButtonElement>('guests-inc').addEventListener('click', () => {
     guests.value = String(clamp(Number(guests.value) + 1, GUEST_MIN, GUEST_MAX));
-    render();
-  });
-  must<HTMLButtonElement>('nights-dec').addEventListener('click', () => {
-    nights.value = String(clamp(Number(nights.value) - 1, NIGHTS_MIN, NIGHTS_MAX));
-    render();
-  });
-  must<HTMLButtonElement>('nights-inc').addEventListener('click', () => {
-    nights.value = String(clamp(Number(nights.value) + 1, NIGHTS_MIN, NIGHTS_MAX));
     render();
   });
 

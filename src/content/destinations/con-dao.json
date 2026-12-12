@@ -39,18 +39,18 @@
   ],
   "costRange": {
     "intimate": {
-      "min": 12000,
-      "max": 28000,
+      "min": 8000,
+      "max": 12000,
       "guestCount": "up to about 20"
     },
     "midSize": {
-      "min": 28000,
-      "max": 60000,
+      "min": 22000,
+      "max": 32500,
       "guestCount": "around 30 to 50"
     },
     "large": {
-      "min": 50000,
-      "max": 100000,
+      "min": 32000,
+      "max": 48000,
       "guestCount": "only if rooms can be found"
     }
   },
