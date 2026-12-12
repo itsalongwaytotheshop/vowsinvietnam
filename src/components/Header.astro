@@ -112,7 +112,16 @@ const destinationsByRegion = {
           <a href="/directory" class="nav-link">Directory</a>
         </li>
         <li class="nav-item" data-auth="in" hidden>
+          <a href="/brief" class="nav-link">Wedding brief</a>
+        </li>
+        <li class="nav-item" data-auth="in" hidden>
           <a href="/inbox" class="nav-link">Inbox</a>
+        </li>
+        <li class="nav-item" data-auth="in" hidden>
+          <a href="/account" class="nav-link">Account</a>
+        </li>
+        <li class="nav-item" data-auth="out">
+          <a href="/login" class="nav-link">Sign in</a>
         </li>
         <li class="nav-item" data-auth="in" hidden>
           <form method="post" action="/logout" class="nav-auth-form">
@@ -179,6 +188,8 @@ const destinationsByRegion = {
       <a href="/directory" class="mobile-nav-link" data-auth="in" hidden>Directory</a>
       <a href="/brief" class="mobile-nav-link" data-auth="in" hidden>Wedding brief</a>
       <a href="/inbox" class="mobile-nav-link" data-auth="in" hidden>Enquiry inbox</a>
+      <a href="/account" class="mobile-nav-link" data-auth="in" hidden>Account</a>
+      <a href="/login" class="mobile-nav-link" data-auth="out">Sign in</a>
       <form method="post" action="/logout" class="nav-auth-form" data-auth="in" hidden>
         <button type="submit" class="mobile-nav-link nav-button">Sign out</button>
       </form>
@@ -575,6 +586,18 @@ const destinationsByRegion = {
     });
   });
   
+  // Escape closes an open dropdown and returns focus to its trigger
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    dropdownTriggers.forEach((trigger) => {
+      if (trigger.getAttribute('aria-expanded') !== 'true') return;
+      trigger.setAttribute('aria-expanded', 'false');
+      const menu = trigger.nextElementSibling as HTMLElement;
+      if (menu) menu.setAttribute('aria-hidden', 'true');
+      (trigger as HTMLElement).focus();
+    });
+  });
+
   // Close dropdown when clicking outside
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;

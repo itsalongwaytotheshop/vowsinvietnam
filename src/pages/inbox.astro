@@ -31,6 +31,7 @@ let selected: EnquiryThread | null = null;
 
 const vendorParam = Astro.url.searchParams.get('vendor') ?? '';
 const threadParam = Astro.url.searchParams.get('thread') ?? '';
+const savedDraft = Astro.url.searchParams.get('saved') === 'draft';
 
 if (!supabase || !user) {
   loadError = true;
@@ -85,6 +86,9 @@ const returnTo = '/inbox' + (vendorParam ? '?vendor=' + encodeURIComponent(vendo
       <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Inbox', href: '/inbox' }]} />
       <MemberNav current="inbox" />
 
+      {savedDraft && !loadError && (
+        <p class="saved-banner" role="status">Your draft enquiry has been saved to your inbox.</p>
+      )}
       {loadError && <p class="form-alert" role="alert">Your inbox could not be loaded. Please refresh the page.</p>}
       {vendorParam && !composeVendor && !loadError && (
         <p class="form-alert" role="alert">That vendor could not be found. Pick one from the <a href="/directory">directory</a>.</p>
@@ -232,6 +236,10 @@ const returnTo = '/inbox' + (vendorParam ? '?vendor=' + encodeURIComponent(vendo
 
 <style>
   .inbox-page { overflow-x: clip; }
+  .saved-banner {
+    margin: var(--space-4) 0 0; padding: var(--space-4); border-radius: var(--radius-md);
+    background: #FBF8F1; border: 1px solid #1F5C4A; border-left-width: 4px; color: #1F5C4A; font-weight: 600; font-size: var(--text-sm);
+  }
   .notice {
     margin: var(--space-4) 0 0; padding: var(--space-4); border-radius: var(--radius-md);
     background: var(--color-surface); border-left: 3px solid var(--color-accent); font-size: var(--text-sm);

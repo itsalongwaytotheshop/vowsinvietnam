@@ -168,7 +168,7 @@ const copy = STATE_COPY[claim.state];
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="core-website">Website</label>
-                  <input class="form-input" id="core-website" name="website" inputmode="url" maxlength="500" value={vendor.website ?? ''} />
+                  <input class="form-input" id="core-website" name="website" inputmode="url" maxlength="500" placeholder="https://yourbusiness.com" value={vendor.website ?? ''} />
                 </div>
               </div>
             </fieldset>
@@ -235,6 +235,8 @@ const copy = STATE_COPY[claim.state];
 </BaseLayout>
 
 <script>
+  import { normalizeWebsite } from '../../lib/website-url';
+
   type Json = { [key: string]: unknown };
 
   function visible(el: Element): boolean {
@@ -312,6 +314,17 @@ const copy = STATE_COPY[claim.state];
         if (v !== undefined && wrap.dataset.field) attributes[wrap.dataset.field] = v;
       });
 
+      const websiteInput = form.elements.namedItem('website') as HTMLInputElement | null;
+      const website = normalizeWebsite(value('website'));
+      if (!website.ok) {
+        websiteInput?.setAttribute('aria-invalid', 'true');
+        websiteInput?.focus();
+        showError(website.error);
+        return;
+      }
+      websiteInput?.removeAttribute('aria-invalid');
+      if (websiteInput && website.value) websiteInput.value = website.value;
+
       const payload = {
         category_key: categorySelect.value,
         core: {
@@ -323,7 +336,7 @@ const copy = STATE_COPY[claim.state];
           phone: value('phone'),
           instagram: value('instagram'),
           facebook: value('facebook'),
-          website: value('website'),
+          website: website.value ?? '',
           english_fluency: value('english_fluency'),
           base_city: value('base_city'),
           cities_served: (Array.from(form.querySelectorAll('input[name=cities_served]:checked')) as HTMLInputElement[]).map((i) => i.value),

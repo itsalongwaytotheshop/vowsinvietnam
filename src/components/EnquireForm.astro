@@ -2,8 +2,6 @@
 import {
   BUDGET_RANGES,
   CEREMONY_STYLES,
-  FORM_ENDPOINT,
-  FORM_ENDPOINT_IS_PLACEHOLDER,
   GUEST_COUNTS,
   SITE,
 } from '../config';
@@ -25,9 +23,8 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
   id="enquire-form"
   class="enquire-form"
   method="POST"
-  action={FORM_ENDPOINT}
-  data-endpoint={FORM_ENDPOINT}
-  data-placeholder={FORM_ENDPOINT_IS_PLACEHOLDER ? 'true' : 'false'}
+  action="/api/enquire-lead"
+  data-endpoint="/api/enquire-lead"
   data-email={SITE.email}
   novalidate
 >
@@ -38,13 +35,6 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
 
   <input type="hidden" name="_subject" value="Wedding enquiry — Vows in Vietnam" />
   <input type="hidden" name="calculator_estimate" id="calculator_estimate" value="" />
-
-  {FORM_ENDPOINT_IS_PLACEHOLDER && (
-    <p class="form-banner" role="note">
-      TODO: this preview is not connected to a live inbox yet. Until the form endpoint is set, please email
-      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
-    </p>
-  )}
 
   <div class="form-grid">
     <div class="form-group">
@@ -60,7 +50,8 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
   <div class="form-grid">
     <div class="form-group">
       <label class="form-label form-label-required" for="email">Email</label>
-      <input class="form-input" id="email" name="email" type="email" autocomplete="email" required />
+      <input class="form-input" id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" />
+      <p class="form-error" id="email-error" hidden></p>
     </div>
     <div class="form-group">
       <label class="form-label" for="phone">Phone or WhatsApp</label>
@@ -173,7 +164,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     <p class="form-error" id="form-error" hidden></p>
   </div>
 
-  <button class="btn btn-primary btn-lg" type="submit">Send enquiry</button>
+  <button class="btn btn-primary btn-lg" type="submit" id="enquire-submit">Send enquiry</button>
   <p class="form-hint">We read every note. You will not be added to a mailing list.</p>
 </form>
 
@@ -213,17 +204,8 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     }
   }
 
-  .form-banner {
-    background: #F3E6C8;
-    border-radius: 0.5rem;
-    padding: 0.85rem 1rem;
-    margin-bottom: 1.25rem;
-    font-size: 0.95rem;
-  }
-
-  .form-banner a {
-    color: var(--color-primary);
-    font-weight: 600;
+  .form-input[aria-invalid='true'] {
+    border-color: #b3261e;
   }
 
   .dest-fieldset {
@@ -388,10 +370,36 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
 
   applyQuery();
 
+  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const emailInput = document.getElementById('email') as HTMLInputElement | null;
+  const emailError = document.getElementById('email-error');
+
+  function setEmailError(message: string) {
+    if (!emailInput || !emailError) return;
+    if (message) {
+      emailError.hidden = false;
+      emailError.textContent = message;
+      emailInput.setAttribute('aria-invalid', 'true');
+    } else {
+      emailError.hidden = true;
+      emailError.textContent = '';
+      emailInput.removeAttribute('aria-invalid');
+    }
+  }
+
+  emailInput?.addEventListener('input', () => {
+    if (emailInput.getAttribute('aria-invalid') === 'true' && EMAIL_PATTERN.test(emailInput.value.trim())) setEmailError('');
+  });
+
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const error = document.getElementById('form-error');
-    if (error) error.hidden = true;
+    const submit = document.getElementById('enquire-submit') as HTMLButtonElement | null;
+    if (error) {
+      error.hidden = true;
+      error.textContent = '';
+    }
+    setEmailError('');
 
     const data = new FormData(form);
     const honeypot = String(data.get('_gotcha') || '');
@@ -399,6 +407,12 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     const email = String(data.get('email') || '').trim();
     const country = String(data.get('country') || '').trim();
     const consent = data.get('consent');
+
+    if (email && !EMAIL_PATTERN.test(email)) {
+      setEmailError('Please enter a valid email address, like name@example.com.');
+      emailInput?.focus();
+      return;
+    }
 
     if (!name || !email || !country || !consent) {
       if (error) {
@@ -408,13 +422,14 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
       return;
     }
 
+    const destinations = selectedDestinations();
     const summary = [
       `Name: ${name}`,
       data.get('partner_name') ? `Partner: ${data.get('partner_name')}` : '',
       `Email: ${email}`,
       data.get('phone') ? `Phone: ${data.get('phone')}` : '',
       `Travelling from: ${country}`,
-      `Destinations: ${selectedDestinations().join(', ') || 'Not specified'}`,
+      `Destinations: ${destinations.join(', ') || 'Not specified'}`,
       data.get('wedding_date') ? `When: ${data.get('wedding_date')}` : '',
       data.get('guests') ? `Guests: ${data.get('guests')}` : '',
       data.get('budget') ? `Budget: ${data.get('budget')}` : '',
@@ -425,8 +440,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
       .filter(Boolean)
       .join('\n');
 
-    const endpoint = form.dataset.endpoint || '';
-    const placeholder = form.dataset.placeholder === 'true';
+    const endpoint = form.dataset.endpoint || '/api/enquire-lead';
     const siteEmail = form.dataset.email || 'hello@vowsinvietnam.com';
     const mailto = `mailto:${siteEmail}?subject=${encodeURIComponent('Wedding enquiry')}&body=${encodeURIComponent(summary)}`;
 
@@ -435,26 +449,50 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
       return;
     }
 
-    if (placeholder) {
-      showThanks(
-        'Thank you — please email this across',
-        'The enquiry form is not connected to a live inbox yet, so this note has not been delivered. Email hello@vowsinvietnam.com with the details below and we will introduce you to an English-speaking planner.',
-        summary,
-        mailto,
-      );
-      return;
+    const payload = {
+      name,
+      partner_name: String(data.get('partner_name') || ''),
+      email,
+      phone: String(data.get('phone') || ''),
+      country,
+      destinations,
+      wedding_date: String(data.get('wedding_date') || ''),
+      guests: String(data.get('guests') || ''),
+      budget: String(data.get('budget') || ''),
+      ceremony_style: String(data.get('ceremony_style') || ''),
+      message: String(data.get('message') || ''),
+      calculator_estimate: String(data.get('calculator_estimate') || ''),
+      consent: true,
+      source_url: window.location.href,
+    };
+
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
     }
 
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
-        body: data,
-        headers: { Accept: 'application/json' },
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       });
-      if (!response.ok) throw new Error('Request failed');
+      const result = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string };
+      if (response.status === 422 || response.status === 400) {
+        const message = result.error || 'Please check the form and try again.';
+        if (result.field === 'email') {
+          setEmailError(message);
+          emailInput?.focus();
+        } else if (error) {
+          error.hidden = false;
+          error.textContent = message;
+        }
+        return;
+      }
+      if (!response.ok || !result.ok) throw new Error('Request failed');
       showThanks(
-        'Thank you',
-        'Your enquiry is with us. An English-speaking wedding planner in Vietnam will be in touch. There is nothing to pay for the introduction, and no obligation to continue.',
+        'Thank you — your enquiry has been received',
+        'We will introduce you to an English-speaking wedding planner in Vietnam, who will be in touch by email (or WhatsApp if you left a number). There is nothing to pay for the introduction, and no obligation to continue.',
         '',
         mailto,
       );
@@ -465,6 +503,11 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
         summary,
         mailto,
       );
+    } finally {
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = 'Send enquiry';
+      }
     }
   });
 </script>
