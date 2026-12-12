@@ -22,3 +22,17 @@ export function ensureWhatsappAddress(value: string): string {
 export function hashPhone(e164: string): string {
   return createHash('sha256').update(e164).digest('hex');
 }
+
+export type MessageChannel = 'whatsapp' | 'sms';
+
+/** Twilio prefixes WhatsApp addresses with `whatsapp:`. Plain SMS arrives as bare E.164. */
+export function channelFromAddress(value: string): MessageChannel {
+  return /^\s*whatsapp:/i.test(value) ? 'whatsapp' : 'sms';
+}
+
+/** Address Twilio expects for this channel: `whatsapp:+E.164` or `+E.164`. */
+export function addressForChannel(value: string, channel: MessageChannel): string {
+  const number = e164FromWhatsapp(value);
+  if (!number) return value.trim();
+  return channel === 'whatsapp' ? `whatsapp:${number}` : number;
+}

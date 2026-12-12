@@ -3,19 +3,21 @@ import personaText from '../../../lib/assistant/persona.md?raw';
 import { defer } from '../../../lib/whatsapp/background';
 import { serverEnv } from '../../../lib/whatsapp/env';
 import { notifyHandoff } from '../../../lib/whatsapp/handoff';
-import { e164FromWhatsapp, hashPhone } from '../../../lib/whatsapp/phone';
+import { channelFromAddress, e164FromWhatsapp, hashPhone, type MessageChannel } from '../../../lib/whatsapp/phone';
 import {
   FALLBACK_REPLY,
   FREE_LIMIT_REPLY,
+  SMS_REPLY_LIMIT,
   buildChatMessages,
   emptyTurn,
   isOverFreeLimit,
   parseFreeMessageLimit,
+  trimReply,
   type AssistantTurn,
   type HistoryMessage,
 } from '../../../lib/whatsapp/prompt';
 import { completeWithGrok } from '../../../lib/whatsapp/grok';
-import { sendWhatsappMessage } from '../../../lib/whatsapp/send';
+import { sendChannelMessage } from '../../../lib/whatsapp/send';
 import { formParams, isValidTwilioSignature, twilioWebhookUrl } from '../../../lib/whatsapp/signature';
 import {
   countInbound,
@@ -94,8 +96,10 @@ export const POST: APIRoute = async ({ request }) => {
   const numMedia = Number(params.NumMedia || 0);
   const body = inbound || (numMedia > 0 ? '[attachment]' : '[empty]');
   const profileName = (params.ProfileName || '').replace(/\u0000/g, '').trim().slice(0, 120);
+  // WhatsApp senders arrive as `whatsapp:+E.164`; plain SMS arrives as `+E.164`.
+  const channel = channelFromAddress(from);
 
-  const work = replyToInbound({ messageSid, from, body, profileName }).catch((error: unknown): ReplyResult => {
+  const work = replyToInbound({ messageSid, from, body, profileName, channel }).catch((error: unknown): ReplyResult => {
     console.error('whatsapp reply failed', error instanceof Error ? error.message : 'error');
     return { kind: 'message', text: FALLBACK_REPLY };
   });
@@ -111,7 +115,7 @@ export const POST: APIRoute = async ({ request }) => {
     defer(
       work.then(async (result) => {
         if (result.kind !== 'message') return;
-        await sendWhatsappMessage({ to: from, body: result.text });
+        await sendChannelMessage({ to: from, body: result.text, channel });
       }),
     );
     return xmlResponse(emptyTwiml());
@@ -126,6 +130,7 @@ async function replyToInbound(input: {
   from: string;
   body: string;
   profileName: string;
+  channel: MessageChannel;
 }): Promise<ReplyResult> {
   const phone = e164FromWhatsapp(input.from);
   const contact = phone
@@ -133,6 +138,7 @@ async function replyToInbound(input: {
         phoneHash: hashPhone(phone),
         phone,
         profileName: input.profileName,
+        channel: input.channel,
       })
     : null;
 
@@ -141,6 +147,7 @@ async function replyToInbound(input: {
       contactId: contact.id,
       body: input.body,
       twilioSid: input.messageSid,
+      channel: input.channel,
     });
     if (inserted === 'duplicate') return { kind: 'silent' };
   }
@@ -159,7 +166,9 @@ async function replyToInbound(input: {
   }
 
   const over = isOverFreeLimit(inboundCount, limit);
-  const turn = over ? emptyTurn(FREE_LIMIT_REPLY) : await answer(history, contact, input.profileName);
+  const answered = over ? emptyTurn(FREE_LIMIT_REPLY) : await answer(history, contact, input.profileName, input.channel);
+  const turn =
+    input.channel === 'sms' ? { ...answered, reply: trimReply(answered.reply, SMS_REPLY_LIMIT) } : answered;
 
   if (contact) {
     const status = turn.handoff || contact.handoff ? 'handed_off' : over ? 'limited' : 'chatting';
@@ -183,7 +192,7 @@ async function replyToInbound(input: {
         console.error('whatsapp handoff failed', error instanceof Error ? error.message : 'error');
       }
     }
-    await insertOutbound(contact.id, turn.reply);
+    await insertOutbound(contact.id, turn.reply, input.channel);
   }
 
   return { kind: 'message', text: turn.reply };
@@ -193,6 +202,7 @@ async function answer(
   history: HistoryMessage[],
   contact: WhatsappContact | null,
   profileName: string,
+  channel: MessageChannel,
 ): Promise<AssistantTurn> {
   try {
     return await completeWithGrok(

@@ -1,5 +1,5 @@
 import { serverEnv } from './env';
-import type { AssistantTurn, HistoryMessage } from './prompt';
+import type { AssistantTurn, HistoryMessage, MessageChannel } from './prompt';
 
 export interface WhatsappContact {
   id: string;
@@ -49,11 +49,13 @@ export async function upsertContact(input: {
   phoneHash: string;
   phone: string;
   profileName: string;
+  channel: MessageChannel;
 }): Promise<WhatsappContact | null> {
   if (!config()) return null;
   const body: Record<string, string> = {
     phone_hash: input.phoneHash,
     phone: input.phone,
+    channel: input.channel,
     updated_at: new Date().toISOString(),
   };
   if (input.profileName) body.profile_name = input.profileName;
@@ -80,6 +82,7 @@ export async function insertInbound(input: {
   contactId: string;
   body: string;
   twilioSid: string;
+  channel: MessageChannel;
 }): Promise<'ok' | 'duplicate' | 'failed'> {
   if (!config() || !UUID.test(input.contactId)) return 'failed';
   try {
@@ -91,6 +94,7 @@ export async function insertInbound(input: {
         direction: 'in',
         body: input.body,
         twilio_sid: input.twilioSid,
+        channel: input.channel,
       }),
     });
     if (response.status === 409) return 'duplicate';
@@ -178,7 +182,7 @@ export async function saveLead(
   }
 }
 
-export async function insertOutbound(contactId: string, body: string): Promise<void> {
+export async function insertOutbound(contactId: string, body: string, channel: MessageChannel = 'whatsapp'): Promise<void> {
   if (!config() || !UUID.test(contactId)) return;
   try {
     const response = await rest('whatsapp_messages', {
@@ -188,6 +192,7 @@ export async function insertOutbound(contactId: string, body: string): Promise<v
         contact_id: contactId,
         direction: 'out',
         body,
+        channel,
       }),
     });
     if (!response.ok) console.error('whatsapp outbound insert failed', response.status);

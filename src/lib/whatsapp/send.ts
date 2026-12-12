@@ -1,12 +1,24 @@
 import { serverEnv } from './env';
-import { ensureWhatsappAddress } from './phone';
+import { addressForChannel, type MessageChannel } from './phone';
 
-export async function sendWhatsappMessage(input: { to: string; body: string }): Promise<boolean> {
+/**
+ * Send a reply over the same channel the couple wrote on.
+ * WhatsApp uses the `whatsapp:` prefix on both ends; SMS uses bare E.164.
+ * The business number is the same Twilio number for both.
+ */
+export async function sendChannelMessage(input: {
+  to: string;
+  body: string;
+  channel: MessageChannel;
+}): Promise<boolean> {
   const accountSid = serverEnv('TWILIO_ACCOUNT_SID');
   const authToken = serverEnv('TWILIO_AUTH_TOKEN');
-  const from = serverEnv('TWILIO_WHATSAPP_FROM');
+  const from =
+    input.channel === 'sms'
+      ? serverEnv('TWILIO_SMS_FROM') || serverEnv('TWILIO_WHATSAPP_FROM')
+      : serverEnv('TWILIO_WHATSAPP_FROM');
   if (!accountSid || !authToken || !from) {
-    console.error('whatsapp rest send skipped, missing Twilio sender env');
+    console.error('twilio rest send skipped, missing Twilio sender env', input.channel);
     return false;
   }
 
@@ -19,16 +31,21 @@ export async function sendWhatsappMessage(input: { to: string; body: string }): 
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: new URLSearchParams({
-        From: ensureWhatsappAddress(from),
-        To: ensureWhatsappAddress(input.to),
+        From: addressForChannel(from, input.channel),
+        To: addressForChannel(input.to, input.channel),
         Body: input.body,
       }),
     },
   );
 
   if (!response.ok) {
-    console.error('whatsapp rest send failed', response.status);
+    console.error('twilio rest send failed', input.channel, response.status);
     return false;
   }
   return true;
+}
+
+/** Kept for callers that only send WhatsApp. */
+export async function sendWhatsappMessage(input: { to: string; body: string }): Promise<boolean> {
+  return sendChannelMessage({ ...input, channel: 'whatsapp' });
 }
