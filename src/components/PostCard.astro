@@ -34,12 +34,17 @@ const image = imageForPost({
   .post-card {
     display: flex;
     flex-direction: column;
-    background: white;
+    background: var(--color-surface);
+    border: 1px solid rgba(184, 150, 74, 0.4);
     border-radius: 1rem;
     overflow: hidden;
     box-shadow: var(--shadow-md);
     color: inherit;
     height: 100%;
+  }
+
+  :global(.bg-cream) .post-card {
+    background: var(--color-bg);
   }
 
   .post-card-image {

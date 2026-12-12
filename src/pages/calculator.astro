@@ -296,8 +296,8 @@ const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
   }
 
   .calc-page .stepper button {
-    border: 1px solid var(--color-gray-200);
-    background: white;
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
     border-radius: var(--radius-md);
     font-size: 1.25rem;
     cursor: pointer;
@@ -309,13 +309,15 @@ const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
     min-height: 44px;
     text-align: center;
     font-size: 16px;
-    border: 1px solid var(--color-gray-200);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     color: var(--color-text);
+    background: var(--color-white);
   }
 
   .calc-page .season-readout {
-    background: white;
+    background: var(--color-surface);
+    border: 1px solid rgba(184, 150, 74, 0.4);
     border-radius: var(--radius-lg);
     padding: 1rem 1.1rem;
     box-shadow: var(--shadow-sm);
@@ -335,7 +337,8 @@ const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
   .calc-page .calc-gate,
   .calc-page .breakdown-card,
   .calc-page .pin-card {
-    background: white;
+    background: var(--color-surface);
+    border: 1px solid rgba(184, 150, 74, 0.4);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
   }
@@ -346,7 +349,7 @@ const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
     overflow: hidden;
     position: relative;
     cursor: pointer;
-    border: 2px solid transparent;
+    border: 2px solid rgba(184, 150, 74, 0.4);
     min-height: 44px;
   }
 
@@ -436,7 +439,7 @@ const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
 
   .calc-page .badge {
     display: inline-block;
-    border: 1px solid var(--color-gray-300);
+    border: 1px solid rgba(184, 150, 74, 0.7);
     border-radius: 999px;
     padding: 0.2rem 0.55rem;
     font-size: 0.75rem;
@@ -459,9 +462,9 @@ const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--color-gray-200);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: white;
+    background: var(--color-white);
     font-size: 0.95rem;
   }
 
@@ -496,8 +499,8 @@ const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
   }
 
   .calc-page .currency {
-    border: 1px solid var(--color-gray-200);
-    background: white;
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
     border-radius: 999px;
     padding: 0.35rem 0.9rem;
     cursor: pointer;
@@ -614,8 +617,8 @@ const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
       z-index: 250;
       padding: 0.65rem var(--gutter);
       padding-bottom: calc(0.65rem + env(safe-area-inset-bottom));
-      background: white;
-      border-top: 1px solid var(--color-gray-200);
+      background: var(--color-bg);
+      border-top: 1px solid rgba(184, 150, 74, 0.55);
       box-shadow: var(--shadow-lg);
     }
 

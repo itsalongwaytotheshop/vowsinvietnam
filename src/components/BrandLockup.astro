@@ -1,0 +1,35 @@
+---
+interface Props {
+  /** Ivory wordmark for the emerald footer. The lotus stays gold. */
+  onDark?: boolean;
+}
+
+const { onDark = false } = Astro.props;
+const src = onDark ? '/images/brand/lockup-on-dark.svg' : '/images/brand/lockup.svg';
+---
+
+<img
+  class:list={['brand-lockup', onDark && 'brand-lockup-footer']}
+  src={src}
+  alt="Vows in Vietnam"
+  width={onDark ? 138 : 111}
+  height={onDark ? 52 : 42}
+/>
+
+<style>
+  .brand-lockup {
+    display: block;
+    width: auto;
+    height: 42px;
+  }
+
+  .brand-lockup-footer {
+    height: 52px;
+  }
+
+  @media (max-width: 380px) {
+    .brand-lockup:not(.brand-lockup-footer) {
+      height: 36px;
+    }
+  }
+</style>
