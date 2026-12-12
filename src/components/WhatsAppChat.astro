@@ -10,7 +10,7 @@ const { variant = 'inline' } = Astro.props;
 
 {WHATSAPP_LINK && (
   <div class:list={['wa', { floating: variant === 'floating', inline: variant === 'inline' }]}>
-    <a class="wa-button" href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp with Linh, our AI assistant">
+    <a class="wa-button" href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path
           fill="currentColor"
@@ -20,7 +20,7 @@ const { variant = 'inline' } = Astro.props;
       <span class="wa-label">Chat on WhatsApp</span>
     </a>
     <p class="wa-note">
-      Linh is an AI assistant. Chats are stored so we can reply.
+      Feel free to reach out to us on WhatsApp.
       <a href="/privacy">Privacy</a>
     </p>
   </div>

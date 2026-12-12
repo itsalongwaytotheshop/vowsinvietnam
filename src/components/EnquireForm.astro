@@ -188,6 +188,18 @@ const years = Array.from({ length: 5 }, (_, index) => startYear + index);
   </div>
 
   <div class="form-group">
+    <label class="form-label" for="planning_style">How would you like to plan? (optional)</label>
+    <select class="form-select" id="planning_style" name="planning_style" aria-describedby="planning-style-hint">
+      <option value="">Select an option</option>
+      <option value="full_planner">Full wedding planner — they handle everything</option>
+      <option value="diy_self_book">Build it ourselves &amp; book our own vendors</option>
+      <option value="hybrid">Mix of both</option>
+      <option value="undecided">Not sure yet</option>
+    </select>
+    <p class="form-hint" id="planning-style-hint">Either way is fine. It just helps us point you in the right direction.</p>
+  </div>
+
+  <div class="form-group">
     <label class="form-label" for="message">Message</label>
     <textarea class="form-textarea" id="message" name="message" rows="5" placeholder="Anything a planner should know: families travelling together, a must-have, a worry."></textarea>
   </div>
@@ -331,6 +343,11 @@ const years = Array.from({ length: 5 }, (_, index) => startYear + index);
 
   function destinationSelect() {
     return document.getElementById('destination') as HTMLSelectElement | null;
+  }
+
+  function planningLabel(value: string) {
+    const option = document.querySelector<HTMLOptionElement>(`#planning_style option[value="${CSS.escape(value)}"]`);
+    return option?.textContent?.trim() || value;
   }
 
   function selectedDestinations() {
@@ -557,6 +574,7 @@ const years = Array.from({ length: 5 }, (_, index) => startYear + index);
       data.get('guests') ? `Guests: ${data.get('guests')}` : '',
       data.get('budget') ? `Budget: ${data.get('budget')}` : '',
       data.get('ceremony_style') ? `Ceremony: ${data.get('ceremony_style')}` : '',
+      data.get('planning_style') ? `Planning style: ${planningLabel(String(data.get('planning_style')))}` : '',
       data.get('calculator_estimate') ? String(data.get('calculator_estimate')) : '',
       data.get('message') ? `Message: ${data.get('message')}` : '',
     ]
@@ -583,6 +601,7 @@ const years = Array.from({ length: 5 }, (_, index) => startYear + index);
       guests: String(data.get('guests') || ''),
       budget: String(data.get('budget') || ''),
       ceremony_style: String(data.get('ceremony_style') || ''),
+      planning_style: String(data.get('planning_style') || ''),
       message: String(data.get('message') || ''),
       calculator_estimate: String(data.get('calculator_estimate') || ''),
       consent: true,

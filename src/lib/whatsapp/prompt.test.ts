@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
+  HUMAN_DELAY_CAP_MS,
   REPLY_LIMIT,
   REPLY_TOOL_NAME,
   buildChatMessages,
+  humanReplyDelayMs,
   isOverFreeLimit,
+  missingBasics,
   parseAssistantTurn,
   parseFreeMessageLimit,
   replyTool,
@@ -114,14 +117,80 @@ describe('prompt building', () => {
 describe('persona file', () => {
   const persona = readFileSync(new URL('../assistant/persona.md', import.meta.url), 'utf8');
 
-  it('introduces Linh as an AI assistant and refuses invented vendors', () => {
+  it('keeps Linh casual, only discloses AI when asked, and refuses invented vendors', () => {
     assert.match(persona, /Linh/);
-    assert.match(persona, /AI assistant/);
+    assert.doesNotMatch(persona, /You are an AI assistant/);
+    assert.match(persona, /Never bring up that you're an AI/);
+    assert.match(persona, /Only if they directly ask whether you're an AI/);
+    assert.match(persona, /pass on to the owner so they can get in touch/);
+    assert.match(persona, /Never claim to be human/);
+    assert.match(persona, /Mind if I grab a few quick details/);
+    assert.match(persona, /book(ing)? their own vendors/);
+    assert.match(persona, /No bullet points/);
     assert.match(persona, /Do not invent vendor/);
     assert.match(persona, /estimates/);
     assert.match(persona, /official/);
     assert.match(persona, /Hội An|Hoi An/);
     assert.match(persona, /Australia/);
     assert.match(persona, /handoff|person/i);
+  });
+});
+
+describe('short-form basics and lead fields', () => {
+  it('records origin, planning style, notes and summary from the tool call', () => {
+    const turn = parseAssistantTurn(JSON.stringify({
+      reply: 'Lovely, thanks!',
+      handoff: false,
+      origin_country: 'Sydney, Australia',
+      planning_style: 'diy_self_book',
+      notes: 'Wants a lantern ceremony',
+      planner_summary: 'Sam & Alex, Sydney, Hoi An March 2027.',
+    }));
+    assert.equal(turn?.originCountry, 'Sydney, Australia');
+    assert.equal(turn?.planningMode, 'diy_self_book');
+    assert.equal(turn?.notes, 'Wants a lantern ceremony');
+    assert.match(turn?.plannerSummary ?? '', /Hoi An/);
+  });
+
+  it('drops an unknown planning style', () => {
+    const turn = parseAssistantTurn('{"reply":"Hi","handoff":false,"planning_style":"whatever"}');
+    assert.equal(turn?.planningMode, '');
+  });
+
+  it('exposes planning_style as an enum on the tool', () => {
+    const props = replyTool().function.parameters.properties as Record<string, { enum?: string[] }>;
+    assert.deepEqual(props.planning_style.enum, ['full_planner', 'diy_self_book', 'hybrid', 'undecided']);
+    assert.ok(props.origin_country && props.planner_summary && props.notes);
+  });
+
+  it('lists only what is still missing, including planner vs DIY', () => {
+    assert.equal(missingBasics(undefined).length, 8);
+    const left = missingBasics({
+      name: 'Sam', originCountry: 'Australia', destination: 'Hoi An', weddingDate: 'March 2027',
+      guestCount: '40', budget: 'A$30k', email: 'sam@test.dev',
+    });
+    assert.equal(left.length, 1);
+    assert.match(left[0], /own vendors/);
+    assert.equal(missingBasics({
+      name: 'Sam', originCountry: 'Australia', destination: 'Hoi An', weddingDate: 'March 2027',
+      guestCount: '40', budget: 'A$30k', email: 'sam@test.dev', planningMode: 'hybrid',
+    }).length, 0);
+    const system = buildChatMessages({ persona: 'P', history: [{ direction: 'in', body: 'Hi' }] })[0].content;
+    assert.match(system, /Still missing/);
+    assert.match(system, /introduce yourself as Linh/);
+  });
+});
+
+describe('human reply cadence', () => {
+  it('waits roughly 5-9 seconds, longer for longer replies, never past the cap', () => {
+    const short = humanReplyDelayMs('Hi!', () => 0);
+    const long = humanReplyDelayMs('x'.repeat(400), () => 0);
+    assert.ok(short >= 4_800 && short < 5_000);
+    assert.ok(long > short);
+    assert.ok(humanReplyDelayMs('x'.repeat(5000), () => 1) <= HUMAN_DELAY_CAP_MS);
+    assert.ok(HUMAN_DELAY_CAP_MS < 15_000);
+    const a = humanReplyDelayMs('Hello there', () => 0.1);
+    const b = humanReplyDelayMs('Hello there', () => 0.9);
+    assert.ok(b - a >= 1_000);
   });
 });
