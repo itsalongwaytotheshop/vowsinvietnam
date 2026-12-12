@@ -137,6 +137,10 @@ const place = vendor ? placeLine(vendor) : '';
             <div><dt>Tags</dt><dd>{tags.length ? tags.join(', ') : 'Not listed'}</dd></div>
           </dl>
 
+          <p class="enquire-row">
+            <a class="btn btn-primary" href={`/inbox?vendor=${encodeURIComponent(vendor.id)}`}>Enquire through Vows in Vietnam</a>
+          </p>
+
           <h2>Contact</h2>
           <dl class="detail-list">
             <div>

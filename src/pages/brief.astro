@@ -1,0 +1,264 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import MemberNav from '../components/MemberNav.astro';
+import {
+  CATEGORY_OPTIONS,
+  CEREMONY_OPTIONS,
+  COUPLE_PROFILE_COLUMNS,
+  FLEXIBILITY_OPTIONS,
+  REGION_OPTIONS,
+  SEASON_OPTIONS,
+  STYLE_OPTIONS,
+  type CoupleProfile,
+} from '../lib/couple';
+import { safeNext } from '../lib/http.mjs';
+import { formatDateTime } from '../lib/vendors';
+
+let brief: CoupleProfile | null = null;
+let loadError = false;
+const { supabase, user } = Astro.locals;
+if (!supabase || !user) {
+  loadError = true;
+} else {
+  const { data, error } = await supabase.from('couple_profiles').select(COUPLE_PROFILE_COLUMNS).eq('user_id', user.id).maybeSingle();
+  if (error) loadError = true;
+  else brief = (data as unknown as CoupleProfile | null) ?? null;
+}
+const nextRaw = Astro.url.searchParams.get('next');
+const next = nextRaw ? safeNext(nextRaw, '/inbox') : '';
+const b: Partial<CoupleProfile> = brief ?? {};
+const has = (list: string[] | null | undefined, value: string) => (list ?? []).includes(value);
+---
+
+<BaseLayout title="Your wedding brief" description="Tell vendors about your Vietnam wedding once." noindex>
+  <PageHero eyebrow="Members" title="Your wedding brief." lede="Fill this in once. When you enquire with a vendor, we send them a short summary so you don't have to repeat yourself." />
+  <section class="section brief-page">
+    <div class="container brief-wrap">
+      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Wedding brief', href: '/brief' }]} />
+      <MemberNav current="brief" />
+
+      {loadError && <p class="form-alert" role="alert">Your brief could not be loaded. Please refresh the page.</p>}
+      {next && !brief && <p class="info">Save your brief first, then we will take you straight back to your enquiry.</p>}
+      {brief?.updated_at && <p class="saved-at">Last saved {formatDateTime(brief.updated_at)} (Sydney time).</p>}
+
+      <form id="brief-form" class="brief-form" data-next={next} novalidate>
+        <fieldset class="panel">
+          <legend>About you</legend>
+          <div class="form-group">
+            <label class="form-label" for="partner_names">Your names</label>
+            <input class="form-input" id="partner_names" name="partner_names" maxlength="200" placeholder="e.g. Brooke & William" value={b.partner_names ?? ''} />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="contact_email">Contact email</label>
+              <input class="form-input" id="contact_email" name="contact_email" type="email" maxlength="254" value={b.contact_email ?? user?.email ?? ''} />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone (optional)</label>
+              <input class="form-input" id="phone" name="phone" type="tel" maxlength="60" value={b.phone ?? ''} />
+            </div>
+          </div>
+          <p class="form-hint">Vendors never see your email or phone. Their replies come to your inbox here.</p>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>When</legend>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="date_from">Earliest date</label>
+              <input class="form-input" id="date_from" name="date_from" type="date" value={b.date_from ?? ''} />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="date_to">Latest date</label>
+              <input class="form-input" id="date_to" name="date_to" type="date" value={b.date_to ?? ''} />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="date_flexibility">How flexible are you?</label>
+              <select class="form-select" id="date_flexibility" name="date_flexibility">
+                <option value="">Choose…</option>
+                {FLEXIBILITY_OPTIONS.map((o) => <option value={o.value} selected={b.date_flexibility === o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="season">Time of year</label>
+              <select class="form-select" id="season" name="season">
+                <option value="">Choose…</option>
+                {SEASON_OPTIONS.map((o) => <option value={o.value} selected={b.season === o.value}>{o.label}</option>)}
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Where</legend>
+          <div class="choice-grid">
+            {REGION_OPTIONS.map((o) => (
+              <label class="choice"><input type="checkbox" name="regions" value={o.value} checked={has(b.regions, o.value)} /><span>{o.label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Guests and budget</legend>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="guest_count">Guest count</label>
+              <input class="form-input" id="guest_count" name="guest_count" type="number" inputmode="numeric" min="0" max="5000" value={b.guest_count ?? ''} />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="guests_from_au">Guests travelling from Australia</label>
+              <input class="form-input" id="guests_from_au" name="guests_from_au" type="number" inputmode="numeric" min="0" max="5000" value={b.guests_from_au ?? ''} />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budget_aud_min">Budget from (AUD)</label>
+              <input class="form-input" id="budget_aud_min" name="budget_aud_min" type="number" inputmode="numeric" min="0" step="500" value={b.budget_aud_min ?? ''} />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="budget_aud_max">Budget up to (AUD)</label>
+              <input class="form-input" id="budget_aud_max" name="budget_aud_max" type="number" inputmode="numeric" min="0" step="500" value={b.budget_aud_max ?? ''} />
+            </div>
+          </div>
+          <p class="form-hint">Not sure? The <a href="/calculator">cost calculator</a> gives a realistic range.</p>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Ceremony and style</legend>
+          <div class="form-group">
+            <span class="form-label">Ceremony type</span>
+            {CEREMONY_OPTIONS.map((o) => (
+              <label class="form-checkbox-group"><input class="form-checkbox" type="radio" name="ceremony_type" value={o.value} checked={b.ceremony_type === o.value} /><span>{o.label}</span></label>
+            ))}
+          </div>
+          <span class="form-label">Style</span>
+          <div class="choice-grid">
+            {STYLE_OPTIONS.map((o) => (
+              <label class="choice"><input type="checkbox" name="style_tags" value={o.value} checked={has(b.style_tags, o.value)} /><span>{o.label}</span></label>
+            ))}
+          </div>
+          <div class="form-group notes">
+            <label class="form-label" for="notes">Anything else vendors should know?</label>
+            <textarea class="form-textarea" id="notes" name="notes" rows="4" maxlength="4000">{b.notes ?? ''}</textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Already booked</legend>
+          <div class="choice-grid">
+            {CATEGORY_OPTIONS.map((o) => (
+              <label class="choice"><input type="checkbox" name="booked_categories" value={o.value} checked={has(b.booked_categories, o.value)} /><span>{o.label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>Sharing</legend>
+          <label class="form-checkbox-group">
+            <input class="form-checkbox" type="checkbox" name="consent_share_brief" checked={b.consent_share_brief === true} />
+            <span>Include a summary of this brief (dates, places, guest numbers, budget, style and notes) when I enquire with a vendor. Your email and phone are never shared.</span>
+          </label>
+          <p id="brief-error" class="form-alert" role="alert" hidden></p>
+          <p id="brief-ok" class="form-ok" role="status" hidden>Saved.</p>
+          <button class="btn btn-primary" type="submit">{next ? 'Save and continue' : 'Save brief'}</button>
+        </fieldset>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = (document.querySelector('#brief-form') as HTMLFormElement | null);
+  if (form) {
+    const errorBox = (document.querySelector('#brief-error') as HTMLElement | null);
+    const okBox = (document.querySelector('#brief-ok') as HTMLElement | null);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (errorBox) errorBox.hidden = true;
+      if (okBox) okBox.hidden = true;
+      const val = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? '';
+      const list = (name: string) => (Array.from(form.querySelectorAll('input[name=' + name + ']:checked')) as HTMLInputElement[]).map((i) => i.value);
+      const ceremony = (form.querySelector('input[name=ceremony_type]:checked') as HTMLInputElement | null)?.value ?? '';
+      const payload = {
+        partner_names: val('partner_names'),
+        contact_email: val('contact_email'),
+        phone: val('phone'),
+        date_from: val('date_from'),
+        date_to: val('date_to'),
+        date_flexibility: val('date_flexibility'),
+        season: val('season'),
+        regions: list('regions'),
+        guest_count: val('guest_count'),
+        guests_from_au: val('guests_from_au'),
+        budget_aud_min: val('budget_aud_min'),
+        budget_aud_max: val('budget_aud_max'),
+        ceremony_type: ceremony,
+        style_tags: list('style_tags'),
+        notes: val('notes'),
+        booked_categories: list('booked_categories'),
+        consent_share_brief: (form.elements.namedItem('consent_share_brief') as HTMLInputElement | null)?.checked === true,
+      };
+      const button = (form.querySelector('button[type=submit]') as HTMLButtonElement | null);
+      if (button) button.disabled = true;
+      try {
+        const response = await fetch('/api/brief', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (response.ok && data.ok) {
+          const next = form.dataset.next;
+          if (next) {
+            window.location.assign(next);
+            return;
+          }
+          if (okBox) okBox.hidden = false;
+        } else if (errorBox) {
+          errorBox.textContent = data.error || 'Your brief could not be saved. Please try again.';
+          errorBox.hidden = false;
+        }
+      } catch {
+        if (errorBox) {
+          errorBox.textContent = 'We could not reach the server. Please try again.';
+          errorBox.hidden = false;
+        }
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .brief-page { overflow-x: clip; }
+  .brief-wrap { max-width: 46rem; }
+  .brief-form { margin-top: var(--space-6); }
+  .panel {
+    border: 1px solid rgba(196, 162, 87, 0.45);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    padding: var(--space-6) var(--space-5);
+    margin: 0 0 var(--space-6);
+    min-width: 0;
+  }
+  .panel > legend { font-family: var(--font-serif); font-size: var(--text-2xl); color: var(--color-primary); padding: 0 var(--space-2); }
+  .grid-2 { display: grid; gap: 0 var(--space-4); }
+  @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .choice-grid { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin-bottom: var(--space-4); }
+  .choice {
+    display: flex; gap: var(--space-2); align-items: center; min-height: 44px;
+    padding: 0.4rem 0.7rem; border: 1px solid var(--color-gray-200); border-radius: var(--radius-md);
+    background: var(--color-bg); font-size: var(--text-sm); cursor: pointer;
+  }
+  .choice:has(input:checked) { border-color: var(--color-primary); background: #fff; }
+  .form-checkbox-group { margin-bottom: var(--space-3); align-items: flex-start; min-height: 44px; }
+  .notes { margin-top: var(--space-4); }
+  .form-hint a { color: var(--color-primary); text-decoration: underline; }
+  .form-alert { padding: var(--space-4); border-radius: var(--radius-md); background: #f8e8e8; color: var(--color-error); margin: var(--space-4) 0; }
+  .form-ok { padding: var(--space-4); border-radius: var(--radius-md); background: #e7f3ec; color: var(--color-success); margin: var(--space-4) 0; }
+  .info, .saved-at { color: var(--color-text-muted); font-size: var(--text-sm); margin-top: var(--space-4); }
+  .btn { min-height: 44px; }
+</style>

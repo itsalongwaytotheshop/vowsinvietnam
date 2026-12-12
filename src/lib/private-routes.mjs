@@ -15,7 +15,17 @@ export function isPrivatePath(pathname) {
     pathname === '/account' ||
     pathname.startsWith('/account/') ||
     pathname === '/directory' ||
-    pathname.startsWith('/directory/')
+    pathname.startsWith('/directory/') ||
+    pathname === '/brief' ||
+    pathname.startsWith('/brief/') ||
+    pathname === '/inbox' ||
+    pathname.startsWith('/inbox/') ||
+    pathname === '/claim' ||
+    pathname.startsWith('/claim/') ||
+    // JSON routes that read the member session from locals. They answer 401 themselves.
+    pathname === '/api/brief' ||
+    pathname === '/api/enquiries' ||
+    pathname.startsWith('/api/enquiries/')
   );
 }
 
@@ -25,7 +35,11 @@ export function isProtectedPath(pathname) {
     pathname === '/account' ||
     pathname.startsWith('/account/') ||
     pathname === '/directory' ||
-    pathname.startsWith('/directory/')
+    pathname.startsWith('/directory/') ||
+    pathname === '/brief' ||
+    pathname.startsWith('/brief/') ||
+    pathname === '/inbox' ||
+    pathname.startsWith('/inbox/')
   );
 }
 
