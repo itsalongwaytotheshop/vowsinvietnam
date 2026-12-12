@@ -38,23 +38,6 @@
     "beach",
     "resort"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 7500,
-      "max": 11000,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 24000,
-      "max": 36000,
-      "guestCount": "around 40 to 80"
-    },
-    "large": {
-      "min": 38500,
-      "max": 57500,
-      "guestCount": "around 90 to 150"
-    }
-  },
   "nearestAirport": {
     "code": "SGN",
     "name": "Tan Son Nhat International Airport, Ho Chi Minh City",

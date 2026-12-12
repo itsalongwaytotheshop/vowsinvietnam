@@ -41,23 +41,6 @@
     "resort",
     "villa"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 7000,
-      "max": 10500,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 23500,
-      "max": 35000,
-      "guestCount": "around 40 to 80"
-    },
-    "large": {
-      "min": 36000,
-      "max": 54000,
-      "guestCount": "around 90 to 140"
-    }
-  },
   "nearestAirport": {
     "code": "CXR",
     "name": "Cam Ranh International Airport",

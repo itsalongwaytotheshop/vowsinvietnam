@@ -24,11 +24,10 @@ import {
 } from '../data/seasons';
 
 /**
- * Displayed band around a single Budget / Mid / Premium point.
- * high / low = 1.2 / 0.8 = 1.5. The old calculator mixed budget and luxury
- * in one result (about 2.5×). See docs/calculator-research/price-book-notes.md.
+ * Displayed band around a single Budget / Mid / Premium point: about plus or minus 15%.
+ * See docs/calculator-research/price-book-notes.md.
  */
-export const RANGE_FRACTION = 0.2;
+export const RANGE_FRACTION = 0.15;
 
 /** Shown wherever a wedding total appears. */
 export const EXCLUSIONS_NOTE = 'Event and vendor costs only. Excludes flights and accommodation.';
@@ -422,6 +421,69 @@ export function enquireSearch(estimate: Estimate, destinationName: string) {
 
 export { CURRENCY_CODES, monthName, seasonFor };
 
+/**
+ * The three reference tiers used on destination pages, in llms.txt and in
+ * the blog. Each one is a calculator preset, so the tables match /calculator.
+ */
+export const TIERS = [
+  { id: 'local', label: 'Budget / local', presetId: 'local' },
+  { id: 'resort', label: 'Mid / resort', presetId: 'resort' },
+  { id: 'luxury', label: 'Luxury / five-star', presetId: 'luxury' },
+] as const;
+export type TierId = (typeof TIERS)[number]['id'];
+export const TIER_GUESTS = [20, 40, 60, 100] as const;
+
+/** First shoulder month for a place, so reference tables use baseline prices. */
+export function referenceMonth(destination: DestinationSlug): number {
+  const index = SEASONS[destination].indexOf('shoulder');
+  return index >= 0 ? index + 1 : 6;
+}
+
+export interface TierCell {
+  tier: TierId;
+  presetId: string;
+  pointUsd: number;
+  lowUsd: number;
+  highUsd: number;
+  calculatorUrl: string;
+}
+
+export interface TierRow {
+  guests: number;
+  cells: TierCell[];
+}
+
+export function tierEstimate(
+  tier: TierId,
+  guests: number,
+  destination: DestinationSlug,
+  month: number = referenceMonth(destination),
+): TierCell {
+  const presetId = TIERS.find((item) => item.id === tier)!.presetId;
+  const estimate = estimateWedding({ guests, destination, month, preset: presetId, currency: 'USD', includeTax: false });
+  const params = new URLSearchParams({ destination, guests: String(guests), month: String(month), preset: presetId });
+  return {
+    tier,
+    presetId,
+    pointUsd: estimate.pointUsd,
+    lowUsd: estimate.lowUsd,
+    highUsd: estimate.highUsd,
+    calculatorUrl: '/calculator?' + params.toString(),
+  };
+}
+
+export function tierTable(destination: DestinationSlug, month: number = referenceMonth(destination)): TierRow[] {
+  return TIER_GUESTS.map((guests) => ({
+    guests,
+    cells: TIERS.map((tier) => tierEstimate(tier.id, guests, destination, month)),
+  }));
+}
+
+/** Rounded to the nearest 100, for prose such as Linh's guidance and FAQs. */
+export function roundHundred(amount: number) {
+  return Math.round(amount / 100) * 100;
+}
+
 function assertCalculatorData() {
   const ids = PRICE_BOOK.map((line) => line.id);
   if (new Set(ids).size !== ids.length) throw new Error('Duplicate price-book id');
@@ -432,6 +494,10 @@ function assertCalculatorData() {
     }
   }
   for (const preset of PRESETS) {
+    // Welcome dinner and farewell brunch are optional add-ons, never on by default.
+    if (preset.lines.welcome?.enabled || preset.lines.brunch?.enabled) {
+      throw new Error(preset.id + ' must leave the welcome dinner and farewell brunch off by default');
+    }
     for (const id of ids) {
       if (!preset.lines[id]) throw new Error(`${preset.id} is missing ${id}`);
     }
@@ -442,6 +508,7 @@ function assertCalculatorData() {
   for (const slug of DESTINATION_SLUGS) {
     if (SEASONS[slug]?.length !== 12) throw new Error(`Season map for ${slug} is incomplete`);
     if (typeof DESTINATION_FACTOR[slug] !== 'number') throw new Error(`Missing destination factor for ${slug}`);
+    if (!SEASONS[slug].includes('shoulder')) throw new Error('No shoulder month for ' + slug);
   }
 }
 

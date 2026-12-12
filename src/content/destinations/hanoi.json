@@ -37,23 +37,6 @@
     "garden",
     "rooftop"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 7000,
-      "max": 10000,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 23000,
-      "max": 34500,
-      "guestCount": "around 40 to 90"
-    },
-    "large": {
-      "min": 39000,
-      "max": 58500,
-      "guestCount": "around 100 to 180"
-    }
-  },
   "nearestAirport": {
     "code": "HAN",
     "name": "Noi Bai International Airport",

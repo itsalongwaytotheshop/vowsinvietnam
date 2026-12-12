@@ -1,7 +1,8 @@
 ---
 title: "How much does a destination wedding in Vietnam cost?"
-description: "What a Vietnam destination wedding really costs in late 2026: per-guest pricing, planner fees, photography, flowers, and the hidden extras couples forget."
+description: "What a Vietnam destination wedding really costs, recalibrated in December 2026 against published venue packages: tiers for 20 to 100 guests, per-guest pricing, photography, planners and the extras couples forget."
 pubDate: 2026-10-14
+updatedDate: 2026-12-13
 category: "Budget & Costs"
 tags: ["cost", "budget", "pricing", "wedding packages"]
 author: "Vows in Vietnam"
@@ -10,37 +11,69 @@ heroAlt: "The clock tower of Bến Thành Market in Ho Chi Minh City"
 ---
 ## The honest answer: it depends on four things
 
-Couples often hear that Vietnam is "cheap", and compared with a wedding of the same size in Sydney, London or New York, many things do cost less. But a polished destination wedding at a good resort isn't a bargain-basement event. What you pay mostly comes down to:
+Couples often hear that Vietnam is "cheap", and compared with a wedding of the same size in Sydney, London or New York, many things do cost less. In our calculator, a 40-guest resort wedding in Hoi An comes to about USD 10,100 (about A$15,300) for the wedding itself, and a simple local celebration for the same group about USD 4,300 (about A$6,600). A five-star resort is a different market, at about USD 26,400 (about A$40,100). What you pay mostly comes down to:
 
 1. Guest count. Food, drink and transport scale with every person.
 2. Venue tier. A five-star resort costs several times what a smaller boutique hotel does.
 3. Imported versus local. Imported flowers, wines and décor push costs up quickly.
 4. Season. Peak dry-season dates at popular resorts are in demand.
 
-All figures in this article are indicative only, as of late 2026, in US dollars because that's how many resorts quote international couples. They cover the wedding itself (event and vendor costs) and **exclude flights and accommodation**, for the couple and the guests. Prices move with exchange rates, taxes and demand. Always get written quotes.
+All figures in this article are indicative only, recalibrated on 13 December 2026, in US dollars because that's how many resorts quote international couples. They cover the wedding itself (event and vendor costs) and **exclude flights and accommodation**, for the couple and the guests. Prices move with exchange rates, taxes and demand. Always get written quotes.
+
+## What a Vietnam wedding costs at a glance
+
+These are our calculator's figures for the wedding itself in Hoi An in a shoulder month: event and vendor costs only, excluding flights and accommodation. Budget / local is a restaurant, garden or beach club with local vendors and the venue's own coordinator. Mid / resort is a typical resort wedding with dinner, a three-hour drinks package, photographer, celebrant, music, transfers and an independent planner. Luxury is a five-star resort with premium menus, a full creative team and a planner.
+
+| Guests | Budget / local | Mid / resort | Luxury / five-star |
+|---|---|---|---|
+| 20 | USD 3,420 (about A$5,200) | USD 8,200 (about A$12,400) | USD 22,400 (about A$34,000) |
+| 40 | USD 4,320 (about A$6,600) | USD 10,080 (about A$15,300) | USD 26,400 (about A$40,100) |
+| 60 | USD 5,300 (about A$8,000) | USD 12,180 (about A$18,500) | USD 31,090 (about A$47,200) |
+| 100 | USD 7,410 (about A$11,200) | USD 16,890 (about A$25,600) | USD 41,980 (about A$63,700) |
+
+A welcome dinner for 40 adds about USD 1,000 (so a 40-guest resort weekend is about USD 11,100, or A$16,800). Peak months add about 5% overall. Phu Quoc, Con Dao and Ha Long Bay run about 15–25% higher; Hue, Quy Nhon, Mui Ne, Ninh Binh and Da Lat a little lower. Every [destination page](/destinations) has the same table for that place, and the [calculator](/calculator) lets you change any line.
+
+## How Vietnam compares with Bali, Thailand and Fiji
+
+My Overseas Wedding, a destination-wedding marketplace, lists a price for a basic wedding (ceremony, reception, food and alcoholic drinks, no accommodation) supplied by each venue. In December 2026, for 40 guests, the median across priced venues was:
+
+| Destination | Priced venues | Median basic package, 40 guests (USD) |
+|---|---|---|
+| Vietnam | 69 | about 8,000 |
+| Fiji | 8 | about 9,150 |
+| Thailand | 199 | about 10,100 |
+| Bali | 169 | about 10,750 |
+| Philippines | 6 | about 12,500 |
+
+Vietnam had the lowest median of the five. These are venue base packages, so photography, a celebrant, music and a planner are on top, and the Fiji and Philippines figures rest on only a handful of venues. In Hoi An, the same 40-guest basic packages ranged from about USD 2,800 to USD 23,100, with a median of about USD 7,300.
 
 ## What published packages look like
 
 A few resorts publish their wedding packages, which gives a useful reference point. At the time of writing:
 
-- Bliss Hoi An Beach Resort lists destination wedding packages from about USD 247 to USD 266 per guest, with minimum guest numbers of 20 or 40 depending on the package, including service charge and VAT.
+- Bliss Hoi An Beach Resort lists destination wedding packages from about USD 247 to USD 266 per guest, with minimum guest numbers of 20 or 40 depending on the package, including service charge and VAT. For 40 guests its all-inclusive beach package is about VND 259 million, roughly USD 9,850, covering the marquee, decor, dinner and canapés, free-flow drinks, sound and lighting and a coordinator.
 - Four Seasons Resort The Nam Hai in Hoi An lists a ceremony package starting at about USD 6,418 for up to 50 guests, which covers the ceremony setup, a celebrant, a bouquet and two nights in a villa for the couple (the villa nights are accommodation, so set them aside when comparing with the wedding-only figures on this site), but not guest dining, and is subject to a 15.5% service charge and VAT.
 
 These two examples show how differently venues price things. One bundles dinner per head; the other sells a ceremony package and quotes dinner separately. Compare like with like.
 
 ## Typical cost categories
 
-| Item | What drives the price | Indicative range (late 2026, USD) |
+These are the Budget, Mid and Premium points our calculator uses for Hoi An, before season and destination adjustments. Most come from published resort menus and packages in Vietnam and from local vendors' own price lists.
+
+| Item | What drives the price | Budget / Mid / Premium (USD) |
 |---|---|---|
-| Venue and catering | Venue tier, menu, guest count | Roughly 80 to 300+ per guest for dinner and basic setup |
-| Drinks | Free-flow package or by consumption; imported wine and spirits are heavily taxed | Often 30 to 100+ per guest for a free-flow package |
-| Planner | Flat fee or percentage; scope | Several thousand dollars for full planning; less for on-the-day coordination |
-| Photography and video | Hours, travel, second shooter, imported team | Local teams usually cost less than flying one in |
-| Flowers and styling | Local blooms vs imported; scale | Very wide; see our [florals guide](/blog/wedding-flowers-vietnam) |
-| Celebrant | English-speaking, travel | A few hundred to over a thousand |
-| Hair and makeup | Number of people, trials | Usually modest by Western standards |
-| Transport | Coaches, distances, hours | Depends on number of transfers |
-| Entertainment | DJ, band, traditional music | See [wedding entertainment](/blog/wedding-entertainment-vietnam) |
+| Venue and ceremony setup | Venue tier; often includes basic decor, sound and the venue's coordinator | 1,200 / 2,800 / 9,000 |
+| Dinner | Menu, buffet or set menu, venue tier | 25 / 50 / 100 per guest |
+| Drinks | Free-flow package length; imported wine and spirits are heavily taxed | 17 / 38 / 85 per guest |
+| Photography and film | Hours, second shooter, film | 400 / 700 / 2,200 |
+| Flowers and extra styling | Beyond what the venue includes; local vs imported | 150 / 500 / 1,500 |
+| Music and entertainment | Sound and playlist, DJ, live band | 250 / 450 / 1,500 |
+| English-speaking celebrant | Symbolic ceremony, travel | 420 / 420 / 800 |
+| Hair and makeup | Bride or couple, trials | 100 / 245 / 400 |
+| Guest transfers on the wedding day | Vans or coaches, distance | 3 / 6 / 15 per guest |
+| Independent planner | Resorts usually include their own coordinator; an independent planner is extra | 0 / 1,200 / 3,000 (our estimate) |
+| Welcome dinner (optional) | Venue and menu | 15 / 25 / 45 per guest |
+| Farewell brunch (optional) | Venue and menu | 10 / 18 / 35 per guest (our estimate) |
 
 These are broad planning ranges, not quotes, and they exclude flights and accommodation. A planner can narrow them quickly once they know your date, place and numbers.
 
@@ -75,7 +108,7 @@ A planner will usually ask for this information in the first call, so having it 
 
 ## Paying across currencies
 
-Most international couples earn in AUD, GBP, USD, EUR or SGD and pay suppliers in USD or VND. A 5% swing in the exchange rate between booking and final payment can add or remove thousands from a mid-sized wedding. Some couples pay larger invoices early when the rate is favourable, or use a specialist transfer service rather than a bank's standard rate. Ask each supplier how they want to be paid and whether card payments carry a surcharge before you budget.
+Most international couples earn in AUD, GBP, USD, EUR or SGD and pay suppliers in USD or VND. A 5% swing in the exchange rate between booking and final payment can add or remove several hundred dollars from a mid-sized wedding. Some couples pay larger invoices early when the rate is favourable, or use a specialist transfer service rather than a bank's standard rate. Ask each supplier how they want to be paid and whether card payments carry a surcharge before you budget.
 
 ## Where the money tends to go
 
@@ -84,7 +117,7 @@ For a typical resort wedding with guests, food and drink are usually the largest
 ## FAQ
 
 **Is Vietnam cheaper than Bali or Thailand?**
-Sometimes, but resort pricing at the top end is comparable across Southeast Asia. Your guest count and venue tier matter more than the country.
+Often, yes. On My Overseas Wedding in December 2026, the median basic venue package for 40 guests was about USD 8,000 in Vietnam, against about USD 10,100 in Thailand and USD 10,750 in Bali. Top-end resorts are priced internationally everywhere, so your guest count and venue tier still matter more than the country.
 
 **Do we pay in dong or dollars?**
 Resorts often quote in USD or VND; many Vietnamese suppliers prefer VND. Your contract should say which currency applies.

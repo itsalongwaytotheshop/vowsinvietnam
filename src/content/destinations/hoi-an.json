@@ -40,23 +40,6 @@
     "villa",
     "resort"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 6500,
-      "max": 10000,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 20500,
-      "max": 31000,
-      "guestCount": "around 40 to 70"
-    },
-    "large": {
-      "min": 30000,
-      "max": 45000,
-      "guestCount": "around 80 to 120"
-    }
-  },
   "nearestAirport": {
     "code": "DAD",
     "name": "Da Nang International Airport",

@@ -1,4 +1,20 @@
 import { SITE } from '../config';
+import { convertFromUsd, referenceMonth, roundHundred, tierEstimate, type TierId } from './calculator';
+
+/** Hoi An, shoulder month, straight from the calculator, so the FAQ always matches /calculator. */
+function costPhrase(tier: TierId, guests: number, extraUsd = 0) {
+  const point = tierEstimate(tier, guests, 'hoi-an', referenceMonth('hoi-an')).pointUsd + extraUsd;
+  return 'about USD ' + roundHundred(point).toLocaleString('en-US') + ' (A$' + roundHundred(convertFromUsd(point, 'AUD')).toLocaleString('en-US') + ')';
+}
+
+export const COST_ANSWER =
+  'For the wedding itself (event and vendor costs only, excluding flights and accommodation), our calculator puts a 40-guest wedding in Hoi An at ' +
+  costPhrase('local', 40) + ' for a simple local celebration, ' + costPhrase('resort', 40) + ' at a mid-range resort and ' + costPhrase('luxury', 40) + ' at a five-star resort. ' +
+  'For 20 guests, a resort wedding is ' + costPhrase('resort', 20) + '; for 100 guests, ' + costPhrase('resort', 100) + '. ' +
+  'Peak months, the islands and Ha Long Bay sit a little higher, and a welcome dinner or farewell brunch is extra. ' +
+  'For comparison, on the venue marketplace My Overseas Wedding the median basic package for 40 guests in December 2026 was about USD 8,000 in Vietnam, against about USD 9,150 in Fiji, USD 10,100 in Thailand and USD 10,750 in Bali. ' +
+  'Use the calculator for your own setup, then ask a planner for a written breakdown. Nothing on this site is a quote.';
+
 
 export interface Faq {
   question: string;
@@ -182,7 +198,7 @@ export const SITE_FAQS: Faq[] = [
   {
     question: 'How much does a wedding in Vietnam cost?',
     answer:
-      'For the wedding itself, a small celebration of about 20 guests is often discussed in the region of USD 7,000 to 10,000, and a resort wedding for around 60 to 80 guests around USD 22,000 to 38,000. These exclude flights and accommodation. Luxury and remote islands go higher. Use the calculator for a range, then ask a planner for a written breakdown. Nothing on this site is a quote.',
+      COST_ANSWER,
   },
   {
     question: 'When should we start?',
@@ -212,7 +228,7 @@ export const SITE_FAQS: Faq[] = [
   {
     question: 'What does the budget calculator include?',
     answer:
-      'The lines you leave on: venue, dinner, drinks, photography, flowers, music, a celebrant, hair and makeup, a welcome or brunch, guest transfers, and an estimated planner fee. Flights and accommodation are not included, for the couple or the guests. The total stays hidden until you leave an email. Figures are estimates, shown in a few currencies at fixed rates. It is not a supplier quote.',
+      'The lines you leave on: venue and setup, dinner, drinks, photography, extra flowers and styling, music, a celebrant, hair and makeup, guest transfers, and an optional independent planner (a resort’s own coordinator is usually included). A welcome dinner and a farewell brunch are optional add-ons, off by default. Prices were recalibrated on 13 December 2026 against published Vietnam venue packages and local vendor rates. Flights and accommodation are not included, for the couple or the guests. The total stays hidden until you leave an email. Figures are estimates, shown in a few currencies at fixed rates. It is not a supplier quote.',
   },
   {
     question: 'How do we get in touch?',

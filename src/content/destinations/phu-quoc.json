@@ -40,23 +40,6 @@
     "resort",
     "villa"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 7500,
-      "max": 11500,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 25000,
-      "max": 37000,
-      "guestCount": "around 40 to 80"
-    },
-    "large": {
-      "min": 38500,
-      "max": 57500,
-      "guestCount": "around 90 to 140"
-    }
-  },
   "nearestAirport": {
     "code": "PQC",
     "name": "Phu Quoc International Airport",

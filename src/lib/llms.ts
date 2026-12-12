@@ -1,4 +1,7 @@
 import { DESTINATION_REGIONS } from '../config';
+import type { DestinationSlug } from '../config';
+import { TIERS, convertFromUsd, referenceMonth, tierTable } from './calculator';
+import { monthName } from '../data/seasons';
 import { formatDate, getDestinations, getPublishedPosts, type BlogEntry, type DestinationEntry } from './content';
 import { absoluteMarkdownLinks, absoluteUrl, demoteHeadings, oneLine, readEntryBody } from './seo';
 import {
@@ -89,8 +92,15 @@ function money(amount: number): string {
   return `USD ${amount.toLocaleString('en-US')}`;
 }
 
-function costLine(label: string, range: { min: number; max: number; guestCount: string }): string {
-  return `- ${label} (${range.guestCount}): ${money(range.min)} – ${money(range.max)}`;
+function tierLines(slug: DestinationSlug): string[] {
+  const month = referenceMonth(slug);
+  return tierTable(slug, month).map(
+    (row) =>
+      '- ' + row.guests + ' guests: ' +
+      row.cells
+        .map((cell, index) => TIERS[index].label + ' ' + money(convertFromUsd(cell.pointUsd, 'USD')) + ' (about A$' + convertFromUsd(cell.pointUsd, 'AUD').toLocaleString('en-US') + ')')
+        .join('; '),
+  );
 }
 
 const SUMMARY = [
@@ -242,12 +252,10 @@ function destinationDocument(destination: DestinationEntry): string {
     '',
     '#### Indicative wedding budgets (USD, not quotes, excludes flights and accommodation)',
     '',
-    'Ranges for the wedding itself (event and vendor costs only): a place to gather, food and drink, styling, photography, a celebrant, music and a local planner. They exclude flights and accommodation.',
+    'Calculator estimates for the wedding itself (event and vendor costs only): venue and setup, dinner and drinks, photography, styling, a celebrant, music, hair and makeup, wedding-day transfers and, at Mid and Luxury, an independent planner. Priced for a shoulder month (' + monthName(referenceMonth(data.slug)) + '). They exclude flights and accommodation. A welcome dinner or farewell brunch is an optional extra.',
     '',
-    costLine('Intimate', data.costRange.intimate),
-    costLine('Mid-size', data.costRange.midSize),
+    ...tierLines(data.slug),
   );
-  if (data.costRange.large) lines.push(costLine('Larger', data.costRange.large));
   lines.push(
     '',
     '#### Getting there',

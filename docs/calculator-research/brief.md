@@ -15,7 +15,7 @@ This is the working brief for the rebuild of `/calculator`. It was written up fr
 One page, four short sections.
 
 1. Basics. Guest-count stepper, destination (the existing destination list), month. Season is derived from the month and the destination. It is not a separate control.
-2. Five style presets, each with a Vietnam photograph: beach, resort weekend, garden and villa, heritage and city, intimate.
+2. Seven style presets, each with a Vietnam photograph: local and simple, beach, resort wedding, garden and villa, heritage and city, five-star resort, intimate. Welcome dinner and farewell brunch are optional add-ons, off by default.
 3. Line items. Each line can be switched off, set to Budget, Mid or Premium, or replaced with an “I have a quote” total.
 4. Result. Hidden until an email is stored.
 

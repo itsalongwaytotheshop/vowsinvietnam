@@ -41,23 +41,6 @@
     "beach",
     "resort"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 7000,
-      "max": 10500,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 22500,
-      "max": 33500,
-      "guestCount": "around 40 to 80"
-    },
-    "large": {
-      "min": 34500,
-      "max": 52000,
-      "guestCount": "around 90 to 140"
-    }
-  },
   "nearestAirport": {
     "code": "CXR",
     "name": "Cam Ranh International Airport",
