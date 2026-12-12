@@ -36,23 +36,6 @@
     "countryside",
     "colonial"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 6500,
-      "max": 9500,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 19000,
-      "max": 28500,
-      "guestCount": "around 40 to 70"
-    },
-    "large": {
-      "min": 27000,
-      "max": 40500,
-      "guestCount": "around 80 to 110"
-    }
-  },
   "nearestAirport": {
     "code": "DLI",
     "name": "Lien Khuong Airport",

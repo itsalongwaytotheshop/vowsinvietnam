@@ -37,23 +37,6 @@
     "beach",
     "resort"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 8000,
-      "max": 12000,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 22000,
-      "max": 32500,
-      "guestCount": "around 30 to 50"
-    },
-    "large": {
-      "min": 32000,
-      "max": 48000,
-      "guestCount": "only if rooms can be found"
-    }
-  },
   "nearestAirport": {
     "code": "VCS",
     "name": "Con Dao Airport",

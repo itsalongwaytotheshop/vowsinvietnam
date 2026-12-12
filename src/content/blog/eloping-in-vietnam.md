@@ -85,9 +85,9 @@ Our [best time to get married](/blog/best-time-to-get-married-in-vietnam) guide 
 
 ## What it costs
 
-Elopements are much cheaper than weddings with guests, because there are no meals and drinks to cover for a group. Indicative costs, as of late 2026:
+Elopements are much cheaper than weddings with guests, because there are no meals and drinks to cover for a group. Our calculator's elopement for two in Hoi An comes to roughly USD 2,400 to 3,200 for the wedding itself, excluding flights and accommodation. Indicative costs:
 
-- Photographer: varies widely, depending on hours and whether they're local or travelling in.
+- Photographer: local photographers in Hoi An publish rates from about USD 390 for three hours to about USD 690 for six; more if they travel in.
 - Celebrant, flowers, hair and makeup: often a few hundred to a couple of thousand dollars combined.
 - Planner or elopement package: varies by what's included.
 - Your accommodation and travel: not part of the wedding costs above or in our calculator, but often the biggest cost of the trip, so budget for it separately.

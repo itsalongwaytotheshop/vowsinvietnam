@@ -8,6 +8,8 @@ import { DESTINATION_REGIONS } from '../../config';
 import { getDestinations, getPublishedPosts, postsForDestination, formatDate } from '../../lib/content';
 import { imageForDestination, imageForPost } from '../../lib/images';
 import { absoluteUrl, faqPageJsonLd } from '../../lib/seo';
+import { TIERS, convertFromUsd, referenceMonth, tierTable } from '../../lib/calculator';
+import { monthName } from '../../data/seasons';
 
 export async function getStaticPaths() {
   const destinations = await getDestinations();
@@ -39,7 +41,10 @@ const styleLabels: Record<string, string> = {
   colonial: 'Colonial architecture',
 };
 
-const money = (n: number) => `USD ${n.toLocaleString('en-US')}`;
+const usd = (n: number) => 'USD ' + convertFromUsd(n, 'USD').toLocaleString('en-US');
+const aud = (n: number) => 'A$' + convertFromUsd(n, 'AUD').toLocaleString('en-US');
+const tableMonth = referenceMonth(data.slug);
+const tiers = tierTable(data.slug, tableMonth);
 const url = absoluteUrl(`/destinations/${data.slug}`);
 
 const jsonLd = [
@@ -122,39 +127,34 @@ const jsonLd = [
 
       <h2>What it tends to cost</h2>
       <p>
-        The figures below are indicative ranges in US dollars for the wedding itself, meaning event and vendor costs only: venue and setup, food and drink, styling, photography, a celebrant, music and a local planner. They are not quotes. They exclude flights and accommodation, both the couple’s and the guests’. Luxury multi-day events, exclusive use and private boats can sit well above the top number. A planner’s written breakdown is the figure to trust.
+        These are indicative figures for the wedding itself, meaning event and vendor costs only: venue and setup, dinner and drinks, photography, styling, a celebrant, music, hair and makeup, wedding-day transfers and, at Mid and Luxury, an independent planner. They are not quotes. They exclude flights and accommodation, both the couple’s and the guests’. A welcome dinner or farewell brunch is an optional extra on top. A planner’s written breakdown is the figure to trust.
       </p>
-      <table>
-        <caption>Indicative wedding budgets in {data.name} (excludes flights and accommodation)</caption>
-        <thead>
-          <tr>
-            <th scope="col">Scale</th>
-            <th scope="col">Guests</th>
-            <th scope="col">Wedding estimate (USD)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Intimate</th>
-            <td>{data.costRange.intimate.guestCount}</td>
-            <td>{money(data.costRange.intimate.min)} – {money(data.costRange.intimate.max)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Mid-size</th>
-            <td>{data.costRange.midSize.guestCount}</td>
-            <td>{money(data.costRange.midSize.min)} – {money(data.costRange.midSize.max)}</td>
-          </tr>
-          {data.costRange.large && (
+      <div class="table-scroll">
+        <table class="tier-table">
+          <caption>Indicative wedding budgets in {data.name} (event and vendor costs only, excludes flights and accommodation)</caption>
+          <thead>
             <tr>
-              <th scope="row">Larger</th>
-              <td>{data.costRange.large.guestCount}</td>
-              <td>{money(data.costRange.large.min)} – {money(data.costRange.large.max)}</td>
+              <th scope="col">Guests</th>
+              {TIERS.map((tier) => <th scope="col">{tier.label}</th>)}
             </tr>
-          )}
-        </tbody>
-      </table>
-      <p class="form-hint">Excludes flights and accommodation. These ranges follow the calculator’s default setup for each size.</p>
-      <p><a href={`/calculator?destination=${data.slug}`}>Build a rough budget in the calculator</a></p>
+          </thead>
+          <tbody>
+            {tiers.map((row) => (
+              <tr>
+                <th scope="row">{row.guests} guests</th>
+                {row.cells.map((cell) => (
+                  <td>
+                    <a href={cell.calculatorUrl}>{usd(cell.pointUsd)}</a>
+                    <span class="tier-aud">about {aud(cell.pointUsd)}</span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="form-hint">Excludes flights and accommodation. Each figure is the calculator’s own estimate for that setup in {data.name}, priced for a shoulder month ({monthName(tableMonth)}), the middle of a band of about plus or minus 15%. Peak months add about 8% to the venue, food and drink lines. Select a figure to open it in the calculator. Prices recalibrated 13 December 2026 against published Vietnam venue packages and local vendor rates.</p>
+      <p><a href={`/calculator?destination=${data.slug}`}>Build your own budget in the calculator</a></p>
 
       <h2>Getting there</h2>
       <p>
@@ -248,6 +248,9 @@ const jsonLd = [
 </BaseLayout>
 
 <style>
+  .table-scroll { overflow-x: auto; }
+  .tier-table td a { font-weight: 600; }
+  .tier-aud { display: block; font-size: 0.8rem; color: var(--color-text-muted); }
   .narrow {
     max-width: 760px;
   }

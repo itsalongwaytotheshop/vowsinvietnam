@@ -36,23 +36,6 @@
     "colonial",
     "resort"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 7000,
-      "max": 10500,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 25000,
-      "max": 37000,
-      "guestCount": "around 40 to 100"
-    },
-    "large": {
-      "min": 45000,
-      "max": 67500,
-      "guestCount": "around 120 to 200"
-    }
-  },
   "nearestAirport": {
     "code": "SGN",
     "name": "Tan Son Nhat International Airport",

@@ -251,7 +251,7 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
                   </div>
                   <p class="line-desc">{line.description}</p>
                   {line.plannerNote && (
-                    <p class="form-hint">An estimate only. The real fee comes from the planner.</p>
+                    <p class="form-hint">Resorts usually include their own wedding coordinator. This is an allowance for an independent planner; the real fee comes from the planner.</p>
                   )}
                   <div class="levels" role="radiogroup" aria-label={`Level for ${line.label}`}>
                     {(['budget', 'mid', 'premium'] as const).map((level) => (

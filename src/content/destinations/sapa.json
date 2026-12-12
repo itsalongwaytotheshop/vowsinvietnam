@@ -38,23 +38,6 @@
     "countryside",
     "resort"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 6500,
-      "max": 9500,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 17000,
-      "max": 26000,
-      "guestCount": "around 30 to 50"
-    },
-    "large": {
-      "min": 23000,
-      "max": 34000,
-      "guestCount": "uncommon, and hard on rooms"
-    }
-  },
   "nearestAirport": {
     "code": "HAN",
     "name": "Noi Bai International Airport, Hanoi",

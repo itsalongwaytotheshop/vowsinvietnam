@@ -78,25 +78,6 @@ const destinations = defineCollection({
         'colonial',
       ]),
     ),
-    costRange: z.object({
-      intimate: z.object({
-        min: z.number(),
-        max: z.number(),
-        guestCount: z.string(),
-      }),
-      midSize: z.object({
-        min: z.number(),
-        max: z.number(),
-        guestCount: z.string(),
-      }),
-      large: z
-        .object({
-          min: z.number(),
-          max: z.number(),
-          guestCount: z.string(),
-        })
-        .optional(),
-    }),
     nearestAirport: z.object({
       code: z.string(),
       name: z.string(),

@@ -38,23 +38,6 @@
     "beach",
     "resort"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 6000,
-      "max": 9000,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 18500,
-      "max": 27500,
-      "guestCount": "around 40 to 70"
-    },
-    "large": {
-      "min": 26000,
-      "max": 39000,
-      "guestCount": "around 80 to 110"
-    }
-  },
   "nearestAirport": {
     "code": "CXR",
     "name": "Cam Ranh International, or Tan Son Nhat in Ho Chi Minh City",

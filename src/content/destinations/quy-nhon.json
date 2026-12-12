@@ -39,23 +39,6 @@
     "beach",
     "resort"
   ],
-  "costRange": {
-    "intimate": {
-      "min": 6000,
-      "max": 9500,
-      "guestCount": "up to about 20"
-    },
-    "midSize": {
-      "min": 19000,
-      "max": 28000,
-      "guestCount": "around 40 to 70"
-    },
-    "large": {
-      "min": 26500,
-      "max": 39500,
-      "guestCount": "around 80 to 110"
-    }
-  },
   "nearestAirport": {
     "code": "UIH",
     "name": "Phu Cat Airport",

@@ -45,7 +45,7 @@ A micro-wedding can be organised in three to six months, though a year gives you
 
 ## What it costs
 
-Indicative only, as of late 2026: a micro-wedding for 20 guests at a mid-range resort or villa might land somewhere between the elopement and 40-guest examples in our [sample budgets](/blog/vietnam-wedding-sample-budgets). Those figures exclude flights and accommodation. Per-guest costs can be higher than at a large wedding, because many costs (photographer, planner, celebrant, styling) are fixed regardless of numbers. Use our [calculator](/calculator) to model it.
+Indicative only: in our calculator, a micro-wedding for 20 guests comes to about USD 3,400 (about A$5,200) as a simple local celebration and about USD 8,200 (about A$12,400) at a mid-range resort, for the wedding itself and excluding flights and accommodation. That sits between the elopement and 40-guest examples in our [sample budgets](/blog/vietnam-wedding-sample-budgets). Those figures exclude flights and accommodation. Per-guest costs can be higher than at a large wedding, because many costs (photographer, planner, celebrant, styling) are fixed regardless of numbers. Use our [calculator](/calculator) to model it.
 
 ## Making it feel generous
 
