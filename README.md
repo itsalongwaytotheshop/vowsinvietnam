@@ -33,6 +33,19 @@ https://formspree.io/f/YOUR_FORM_ID
 
 A blog post is omitted from the build until its `pubDate`, using the calendar day in Australia/Sydney. Scheduled posts appear on the next build on or after that date.
 
+Optional answer-engine fields, all safe to omit:
+
+- `summary` — one paragraph, shown as “Quick answer” and used as the article abstract.
+- `keyTakeaways` — short factual sentences, shown as “Key takeaways”.
+- `faqs` — `{ question, answer }` pairs, shown on the page and emitted as FAQPage structured data. If you set `faqs`, do not also add a `## FAQ` section in the body. If you leave `faqs` unset, a body section titled `## FAQ` with one bold question per line is still used for FAQPage structured data.
+- `targetKeyword` — the phrase the piece answers. It is added to the article keywords in structured data. It does not change the title.
+
+Write only what the piece actually says. Do not invent prices, review scores, or guarantees.
+
+## Search files
+
+`/robots.txt`, `/llms.txt` and `/llms-full.txt` are generated at build time. Do not add a second copy under `public/`. The sitemap is `https://vowsinvietnam.com/sitemap-index.xml`. Private paths (`/directory`, `/login`, `/logout`, `/account`, `/auth/`, `/api/`) are disallowed and left out of the sitemap. `/directory-terms` stays public. New journal posts are included in `/llms-full.txt` on the next build.
+
 ## Blog images
 
 Every photo on the journal must be a picture actually taken in Vietnam. That includes the post hero, the card on the journal index, the card on a destination page, the category fallback, and the Open Graph image. A generic wedding, a stock bouquet, or a landscape that does not read as Vietnam is not acceptable. Mũi Né sand dunes are in Vietnam, but they look like a desert, so do not use them for a post.

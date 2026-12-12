@@ -4,9 +4,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import DestinationCard from '../../components/DestinationCard.astro';
-import { DESTINATION_REGIONS, SITE } from '../../config';
+import { DESTINATION_REGIONS } from '../../config';
 import { getDestinations, getPublishedPosts, postsForDestination, formatDate } from '../../lib/content';
 import { imageForDestination, imageForPost } from '../../lib/images';
+import { absoluteUrl, faqPageJsonLd } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const destinations = await getDestinations();
@@ -39,7 +40,7 @@ const styleLabels: Record<string, string> = {
 };
 
 const money = (n: number) => `USD ${n.toLocaleString('en-US')}`;
-const url = new URL(`/destinations/${data.slug}`, SITE.url).toString();
+const url = absoluteUrl(`/destinations/${data.slug}`);
 
 const jsonLd = [
   {
@@ -48,6 +49,8 @@ const jsonLd = [
     name: data.name,
     description: data.description,
     url,
+    image: absoluteUrl(hero.src.src),
+    inLanguage: 'en-AU',
     geo: {
       '@type': 'GeoCoordinates',
       latitude: data.coordinates.lat,
@@ -55,15 +58,7 @@ const jsonLd = [
     },
     touristType: 'Couples planning a destination wedding',
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: data.faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-    })),
-  },
+  faqPageJsonLd(data.faqs, url),
 ];
 ---
 

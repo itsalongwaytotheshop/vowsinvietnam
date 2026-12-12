@@ -7,6 +7,14 @@ tags: ["destination wedding", "pros and cons", "inspiration", "Vietnam"]
 author: "Vows in Vietnam"
 heroImage: blog-is-vietnam-good-for-a-destination-wedding.jpg
 heroAlt: "Junk boats among the islands of Hạ Long Bay"
+targetKeyword: "is Vietnam good for a destination wedding"
+summary: "For many couples, yes. Vietnam has beautiful and varied settings, superb food, warm hospitality, good-value suppliers and a growing number of planners who work with international couples. But it isn't the right choice for everyone."
+keyTakeaways:
+  - "Vietnam offers beaches, old towns, rice terraces, karst landscapes, pine forests, islands and cities in one country."
+  - "From Australia, direct flights to Ho Chi Minh City and Hanoi are available from some cities."
+  - "Many services, such as photography, hair and makeup, local flowers and food, cost less than in Australia, the UK, Europe or North America. Top-tier resorts are priced internationally."
+  - "For guests from Europe and the Americas, the trip is long, often with a connection, and some guests will not be able to come."
+  - "A practical start is a rough budget and guest count, then a region and a month, then a planner."
 ---
 ## The short answer
 

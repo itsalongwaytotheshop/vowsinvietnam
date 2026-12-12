@@ -3,12 +3,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../config';
+import { webPageJsonLd } from '../lib/seo';
+import { keyPage } from '../lib/site-facts';
 import { TERMS_EFFECTIVE, TERMS_TITLE, TERMS_VERSION } from '../lib/terms';
+
+const page = keyPage('/directory-terms');
 ---
 
 <BaseLayout
-  title={TERMS_TITLE}
-  description="Terms of use and disclaimer for the members-only Vows in Vietnam vendor directory. The operator is in New South Wales, Australia."
+  title={page.documentTitle}
+  description={page.description}
+  jsonLd={webPageJsonLd('/directory-terms')}
 >
   <PageHero
     eyebrow="Directory"

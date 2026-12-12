@@ -5,13 +5,17 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import EnquireForm from '../components/EnquireForm.astro';
 import { SITE } from '../config';
 import { getDestinations } from '../lib/content';
+import { webPageJsonLd } from '../lib/seo';
+import { keyPage } from '../lib/site-facts';
 
 const destinations = await getDestinations();
+const page = keyPage('/enquire');
 ---
 
 <BaseLayout
-  title="Enquire"
-  description="Ask to be contacted by an English-speaking wedding planner in Vietnam. Tell us where you are travelling from, the guest count, and the places you are considering."
+  title={page.documentTitle}
+  description={page.description}
+  jsonLd={webPageJsonLd('/enquire', 'ContactPage')}
 >
   <PageHero
     eyebrow="Enquire"

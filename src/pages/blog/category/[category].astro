@@ -3,8 +3,9 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHero from '../../../components/PageHero.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import BlogIndex from '../../../components/BlogIndex.astro';
-import { BLOG_CATEGORIES } from '../../../config';
-import { categoryFromSlug, categorySlug, getDestinations, getPublishedPosts, paginate } from '../../../lib/content';
+import { BLOG_CATEGORIES, SITE } from '../../../config';
+import { categoryFromSlug, categorySlug, getDestinations, getPublishedPosts, pageHref, paginate } from '../../../lib/content';
+import { collectionPageJsonLd } from '../../../lib/seo';
 
 export function getStaticPaths() {
   return BLOG_CATEGORIES.map((category) => ({
@@ -20,9 +21,17 @@ if (!category) {
 const posts = (await getPublishedPosts()).filter((post) => post.data.category === category);
 const page = paginate(posts, 1);
 const destinations = await getDestinations();
+const description = `Wedding planning notes on ${category.toLowerCase()} for couples marrying in Vietnam.`;
+const url = new URL(Astro.url.pathname, SITE.url).href;
+const basePath = `/blog/category/${Astro.params.category}`;
 ---
 
-<BaseLayout title={`${category} guides`} description={`Wedding planning notes on ${category.toLowerCase()} for couples marrying in Vietnam.`}>
+<BaseLayout
+  title={`${category} guides`}
+  description={description}
+  jsonLd={collectionPageJsonLd({ name: `${category} guides`, description, url })}
+>
+  {page.last > 1 && <link slot="head" rel="next" href={pageHref(basePath, 2)} />}
   <PageHero eyebrow="Journal" title={category} lede={`Guides filed under ${category}.`} />
   <section class="section">
     <div class="container">

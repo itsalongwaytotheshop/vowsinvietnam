@@ -3,11 +3,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../config';
+import { webPageJsonLd } from '../lib/seo';
+import { keyPage } from '../lib/site-facts';
+
+const page = keyPage('/privacy');
 ---
 
 <BaseLayout
-  title="Privacy"
-  description="How Vows in Vietnam handles the details you send with a wedding enquiry."
+  title={page.documentTitle}
+  description={page.description}
+  jsonLd={webPageJsonLd('/privacy')}
 >
   <PageHero eyebrow="Privacy" title="What we do with your enquiry." />
   <article class="section">

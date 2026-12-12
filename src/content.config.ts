@@ -19,6 +19,26 @@ const blog = defineCollection({
     author: z.string().default('Vows in Vietnam'),
     heroImage: z.string().optional(),
     heroAlt: z.string().optional(),
+    /**
+     * Optional answer-engine fields. Leave them off and the post still builds.
+     * `summary` is the quick answer above the article.
+     * `keyTakeaways` are the short factual bullets.
+     * `faqs` are rendered on the page. If you set them, do not also write a
+     * `## FAQ` section in the body, or the questions appear twice. A body
+     * `## FAQ` section is still turned into FAQPage schema when `faqs` is omitted.
+     * `targetKeyword` is added to BlogPosting keywords. It does not change the title.
+     */
+    summary: z.string().min(1).optional(),
+    keyTakeaways: z.array(z.string().min(1)).optional(),
+    faqs: z
+      .array(
+        z.object({
+          question: z.string().min(1),
+          answer: z.string().min(1),
+        }),
+      )
+      .optional(),
+    targetKeyword: z.string().min(1).optional(),
   }),
 });
 

@@ -11,6 +11,8 @@ import { MONTHS, seasonFor, seasonSentence } from '../data/seasons';
 import { FLIGHTS_SENTENCE } from '../lib/calculator';
 import { getDestinations } from '../lib/content';
 import { getImage } from '../lib/images';
+import { calculatorJsonLd } from '../lib/seo';
+import { keyPage } from '../lib/site-facts';
 
 const destinations = await getDestinations();
 const grouped = (['central', 'south', 'north'] as const).map((key) => ({
@@ -26,11 +28,13 @@ const presets = PRESETS.map((preset) => {
   return { preset, image };
 });
 const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
+const page = keyPage('/calculator');
 ---
 
 <BaseLayout
-  title="Wedding cost calculator"
-  description="Estimate a Vietnam wedding, line by line. A tight range in your currency, with an email before the total. Figures are estimates, not quotes. Flights are not included."
+  title={page.documentTitle}
+  description={page.description}
+  jsonLd={calculatorJsonLd()}
 >
   <PageHero
     eyebrow="Budget"

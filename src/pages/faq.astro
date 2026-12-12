@@ -3,79 +3,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CtaBand from '../components/CtaBand.astro';
+import { absoluteUrl, faqPageJsonLd } from '../lib/seo';
+import { SITE_FAQS, keyPage } from '../lib/site-facts';
 
-const faqs = [
-  {
-    question: 'Who is this for?',
-    answer: 'Couples anywhere in the world who want to marry in Vietnam and would like an English-speaking planner on the ground. You do not need to be from Australia, or from anywhere in particular.',
-  },
-  {
-    question: 'Do you plan the wedding?',
-    answer: 'No. We introduce you to a planner. Design, suppliers, timelines and payments are between you and them.',
-  },
-  {
-    question: 'Is the introduction free?',
-    answer: 'Yes. There is no fee to be put in touch, and no obligation to continue if the conversation is not right.',
-  },
-  {
-    question: 'Why are no planner companies named?',
-    answer: 'The match depends on your dates, your destination and the scale of the wedding. A public roster would pretend those things do not matter. The introduction is personal, not a directory listing.',
-  },
-  {
-    question: 'How much does a wedding in Vietnam cost?',
-    answer: 'A small celebration is often discussed in the region of USD 9,000 to 18,000, and a resort wedding for around 60 to 80 guests around USD 22,000 to 45,000, before guest flights. Luxury and remote islands go higher. Use the calculator for a range, then ask a planner for a written breakdown. Nothing on this site is a quote.',
-  },
-  {
-    question: 'When should we start?',
-    answer: 'Nine to twelve months is comfortable for a popular beach month, especially if you need a room block. Six months can work outside peak season or for a small guest list. Legal paperwork, if you need it, can take longer than the flowers.',
-  },
-  {
-    question: 'Can we legally marry in Vietnam?',
-    answer: 'Two foreigners can marry in Vietnam if they meet the conditions in Vietnamese law, and the documents — often a certificate of no impediment, translations and legalisation — depend on your nationalities. Many couples instead hold a symbolic ceremony in Vietnam and register at home, which is simpler. This is not legal advice. Confirm the current path with your embassy and the Justice Department in the province, and read our legal guide before you assume either route.',
-  },
-  {
-    question: 'Do guests need a visa?',
-    answer: 'It depends on the passport. Many nationalities can apply for an e-visa online. Rules and fees change, so check the official Vietnamese immigration guidance before flights are booked. A planner can remind you. They cannot grant the visa.',
-  },
-  {
-    question: 'What if we have not chosen a destination?',
-    answer: 'Say “not sure yet” on the form and tell us what matters: beach, city, cool weather, a short guest list, a non-stop flight. The first conversation can be about places, not just suppliers.',
-  },
-  {
-    question: 'Who pays for guest hotels and flights?',
-    answer: 'Usually the guests. The calculator does not add their airfares or their rooms. Resorts will often hold a block of rooms at a group rate, which guests then book themselves. Ask the planner to explain the release date so unused rooms do not become your bill.',
-  },
-  {
-    question: 'What does the budget calculator include?',
-    answer: 'The lines you leave on: venue, dinner, drinks, photography, flowers, music, a celebrant, hair and makeup, a welcome or brunch, guest transfers, the couple’s room, and an estimated planner fee. Flights are not included, and neither are guest hotel rooms. Figures are estimates in US dollars, shown in a few currencies at fixed rates. Each line is marked as an estimate, or replaced if you type your own quote. It is not a supplier quote.',
-  },
-  {
-    question: 'How do we get in touch?',
-    answer: 'Use the enquiry form, or email hello@vowsinvietnam.com. If the form on a preview of this site says it is not connected yet, email is the reliable path.',
-  },
-];
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((faq) => ({
-    '@type': 'Question',
-    name: faq.question,
-    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-  })),
-};
+const page = keyPage('/faq');
 ---
 
 <BaseLayout
-  title="FAQ"
-  description="Answers for couples planning a wedding in Vietnam: cost, visas, legal marriage, timing, and how the introduction to a planner works."
-  jsonLd={jsonLd}
+  title={page.documentTitle}
+  description={page.description}
+  jsonLd={faqPageJsonLd(SITE_FAQS, absoluteUrl('/faq'))}
 >
   <PageHero eyebrow="FAQ" title="Straight answers." lede="If your question is really about a specific bay or a specific month, the destination pages go further." />
   <section class="section">
     <div class="container faq-page">
       <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'FAQ', href: '/faq' }]} />
-      {faqs.map((faq) => (
+      {SITE_FAQS.map((faq) => (
         <details open>
           <summary>{faq.question}</summary>
           <p>{faq.answer}</p>

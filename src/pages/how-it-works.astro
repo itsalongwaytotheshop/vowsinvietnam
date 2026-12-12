@@ -3,11 +3,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CtaBand from '../components/CtaBand.astro';
+import { webPageJsonLd } from '../lib/seo';
+import { keyPage } from '../lib/site-facts';
+
+const page = keyPage('/how-it-works');
 ---
 
 <BaseLayout
-  title="How it works"
-  description="How Vows in Vietnam introduces couples from anywhere in the world to an English-speaking wedding planner in Vietnam."
+  title={page.documentTitle}
+  description={page.description}
+  jsonLd={webPageJsonLd('/how-it-works')}
 >
   <PageHero
     eyebrow="Planners"

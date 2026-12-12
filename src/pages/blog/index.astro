@@ -3,16 +3,21 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogIndex from '../../components/BlogIndex.astro';
-import { getDestinations, getPublishedPosts, paginate } from '../../lib/content';
+import { getDestinations, getPublishedPosts, pageHref, paginate } from '../../lib/content';
+import { blogJsonLd } from '../../lib/seo';
+import { keyPage } from '../../lib/site-facts';
 
+const journal = keyPage('/blog');
 const page = paginate(await getPublishedPosts(), 1);
 const destinations = await getDestinations();
 ---
 
 <BaseLayout
-  title="Journal"
-  description="Planning guides for a wedding in Vietnam: destinations, seasons, paperwork, budgets and how to look after guests."
+  title={journal.documentTitle}
+  description={journal.description}
+  jsonLd={blogJsonLd()}
 >
+  {page.last > 1 && <link slot="head" rel="next" href={pageHref('/blog', 2)} />}
   <PageHero
     eyebrow="Journal"
     title="Read this before you fix a date."

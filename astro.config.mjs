@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
-import { isPrivatePath } from './src/lib/private-routes.mjs';
+import { isIndexableUrl } from './src/lib/crawl.mjs';
 
 export default defineConfig({
   site: 'https://vowsinvietnam.com',
@@ -11,13 +11,7 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [
     sitemap({
-      filter: (page) => {
-        try {
-          return !isPrivatePath(new URL(page).pathname);
-        } catch {
-          return true;
-        }
-      },
+      filter: isIndexableUrl,
     }),
   ],
   redirects: {

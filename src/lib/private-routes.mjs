@@ -1,6 +1,6 @@
 /**
  * Members-only paths. `/directory-terms` is public and must stay out of both lists.
- * Keep `public/robots.txt` in step with `isPrivatePath`.
+ * robots.txt is generated from src/lib/crawl.mjs and must keep these paths disallowed.
  */
 
 /** Not indexed, not cached, and omitted from the sitemap. */
