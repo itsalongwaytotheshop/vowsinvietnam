@@ -45,7 +45,7 @@ export const KEY_PAGES: KeyPage[] = [
     documentTitle: 'Wedding cost calculator',
     label: 'Budget calculator',
     description:
-      'Estimate a Vietnam wedding, line by line. A tight range in your currency, with an email before the total. Figures are estimates, not quotes. Flights are not included.',
+      'Estimate a Vietnam wedding, line by line. A tight range in your currency, with an email before the total. Figures are estimates, not quotes. Event and vendor costs only: excludes flights and accommodation.',
   },
   {
     path: '/destinations',
@@ -182,7 +182,7 @@ export const SITE_FAQS: Faq[] = [
   {
     question: 'How much does a wedding in Vietnam cost?',
     answer:
-      'A small celebration is often discussed in the region of USD 9,000 to 18,000, and a resort wedding for around 60 to 80 guests around USD 22,000 to 45,000, before guest flights. Luxury and remote islands go higher. Use the calculator for a range, then ask a planner for a written breakdown. Nothing on this site is a quote.',
+      'For the wedding itself, a small celebration of about 20 guests is often discussed in the region of USD 7,000 to 10,000, and a resort wedding for around 60 to 80 guests around USD 22,000 to 38,000. These exclude flights and accommodation. Luxury and remote islands go higher. Use the calculator for a range, then ask a planner for a written breakdown. Nothing on this site is a quote.',
   },
   {
     question: 'When should we start?',
@@ -207,12 +207,12 @@ export const SITE_FAQS: Faq[] = [
   {
     question: 'Who pays for guest hotels and flights?',
     answer:
-      'Usually the guests. The calculator does not add their airfares or their rooms. Resorts will often hold a block of rooms at a group rate, which guests then book themselves. Ask the planner to explain the release date so unused rooms do not become your bill.',
+      'Usually the guests. The calculator does not add anyone’s airfares or rooms, the couple’s or the guests’. Resorts will often hold a block of rooms at a group rate, which guests then book themselves. Ask the planner to explain the release date so unused rooms do not become your bill.',
   },
   {
     question: 'What does the budget calculator include?',
     answer:
-      'The lines you leave on: venue, dinner, drinks, photography, flowers, music, a celebrant, hair and makeup, a welcome or brunch, guest transfers, the couple’s room, and an estimated planner fee. Flights are not included, and neither are guest hotel rooms. The total stays hidden until you leave an email. Figures are estimates, shown in a few currencies at fixed rates. It is not a supplier quote.',
+      'The lines you leave on: venue, dinner, drinks, photography, flowers, music, a celebrant, hair and makeup, a welcome or brunch, guest transfers, and an estimated planner fee. Flights and accommodation are not included, for the couple or the guests. The total stays hidden until you leave an email. Figures are estimates, shown in a few currencies at fixed rates. It is not a supplier quote.',
   },
   {
     question: 'How do we get in touch?',
@@ -247,7 +247,7 @@ export function pageNotes(path: string): string {
     case '/faq':
       return faqsToMarkdown(SITE_FAQS);
     case '/calculator':
-      return 'Set the guest list, the place and the month, pick a style, then switch each line on or off. The range stays hidden until you leave an email, so it can be sent to you. Nothing on the page is a supplier quote. Flights are not included, and neither are guest hotel rooms. The lines you can leave on include venue, dinner, drinks, photography, flowers, music, a celebrant, hair and makeup, a welcome or brunch, guest transfers, the couple’s room, and an estimated planner fee. This file does not copy the price book.';
+      return 'Set the guest list, the place and the month, pick a style, then switch each line on or off. The range stays hidden until you leave an email, so it can be sent to you. Nothing on the page is a supplier quote. Flights and accommodation are not included, for the couple or the guests. The lines you can leave on include venue, dinner, drinks, photography, flowers, music, a celebrant, hair and makeup, a welcome or brunch, guest transfers, and an estimated planner fee. This file does not copy the price book.';
     case '/our-story':
       return 'We are Australians. We went to Vietnam on a trip and fell in love with the country, the people, the food and the landscapes. When a wedding at home looked eye-watering, we got married in Vietnam instead. It was more affordable than a wedding at home, and more memorable. We do not publish a number for our own day, because guest count, season and setting all move the budget. Getting there meant learning planners, venues, paperwork and guests travelling from Australia. Vows in Vietnam introduces other Aussie couples to an English-speaking wedding planner in Vietnam and keeps the practical guides here. We are not the people styling the tables. The introduction has no fee and no obligation to go ahead.';
     case '/directory-terms':

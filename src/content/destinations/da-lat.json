@@ -38,18 +38,18 @@
   ],
   "costRange": {
     "intimate": {
-      "min": 7000,
-      "max": 16000,
+      "min": 6500,
+      "max": 9500,
       "guestCount": "up to about 20"
     },
     "midSize": {
-      "min": 15000,
-      "max": 35000,
+      "min": 19000,
+      "max": 28500,
       "guestCount": "around 40 to 70"
     },
     "large": {
-      "min": 28000,
-      "max": 55000,
+      "min": 27000,
+      "max": 40500,
       "guestCount": "around 80 to 110"
     }
   },

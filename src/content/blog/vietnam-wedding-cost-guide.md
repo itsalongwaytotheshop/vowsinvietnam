@@ -17,14 +17,14 @@ Couples often hear that Vietnam is "cheap", and compared with a wedding of the s
 3. Imported versus local. Imported flowers, wines and décor push costs up quickly.
 4. Season. Peak dry-season dates at popular resorts are in demand.
 
-All figures in this article are indicative only, as of late 2026, in US dollars because that's how many resorts quote international couples. Prices move with exchange rates, taxes and demand. Always get written quotes.
+All figures in this article are indicative only, as of late 2026, in US dollars because that's how many resorts quote international couples. They cover the wedding itself (event and vendor costs) and **exclude flights and accommodation**, for the couple and the guests. Prices move with exchange rates, taxes and demand. Always get written quotes.
 
 ## What published packages look like
 
 A few resorts publish their wedding packages, which gives a useful reference point. At the time of writing:
 
 - Bliss Hoi An Beach Resort lists destination wedding packages from about USD 247 to USD 266 per guest, with minimum guest numbers of 20 or 40 depending on the package, including service charge and VAT.
-- Four Seasons Resort The Nam Hai in Hoi An lists a ceremony package starting at about USD 6,418 for up to 50 guests, which covers the ceremony setup, a celebrant, a bouquet and two nights in a villa for the couple, but not guest dining, and is subject to a 15.5% service charge and VAT.
+- Four Seasons Resort The Nam Hai in Hoi An lists a ceremony package starting at about USD 6,418 for up to 50 guests, which covers the ceremony setup, a celebrant, a bouquet and two nights in a villa for the couple (the villa nights are accommodation, so set them aside when comparing with the wedding-only figures on this site), but not guest dining, and is subject to a 15.5% service charge and VAT.
 
 These two examples show how differently venues price things. One bundles dinner per head; the other sells a ceremony package and quotes dinner separately. Compare like with like.
 
@@ -42,7 +42,7 @@ These two examples show how differently venues price things. One bundles dinner 
 | Transport | Coaches, distances, hours | Depends on number of transfers |
 | Entertainment | DJ, band, traditional music | See [wedding entertainment](/blog/wedding-entertainment-vietnam) |
 
-These are broad planning ranges, not quotes. A planner can narrow them quickly once they know your date, place and numbers.
+These are broad planning ranges, not quotes, and they exclude flights and accommodation. A planner can narrow them quickly once they know your date, place and numbers.
 
 ## Costs couples forget
 
@@ -52,7 +52,7 @@ These are broad planning ranges, not quotes. A planner can narrow them quickly o
 - Backup venue fees for your [rain plan](/blog/rain-plan-vietnam-wedding).
 - Bank transfer and card fees on international payments. See [currency, tipping and payments](/blog/currency-tipping-payments-vietnam-wedding).
 - Drone permits if you want aerial footage.
-- Your own flights, legal marriage at home, wedding attire and the honeymoon.
+- Your own flights and accommodation (not in any of our wedding figures), legal marriage at home, wedding attire and the honeymoon.
 
 ## Who pays for what?
 
@@ -66,7 +66,7 @@ We've put together three worked examples (an elopement, a 40-guest wedding and a
 
 Start with the total you're comfortable spending, not with a venue you've fallen for. Then work backwards:
 
-1. Take out the fixed personal costs first: your own flights, the legal ceremony at home, rings, attire and any honeymoon.
+1. Take out the fixed personal costs first: your own flights and accommodation, the legal ceremony at home, rings, attire and any honeymoon.
 2. Divide what's left by your likely guest count to get a rough per-guest figure. If that number is well under the per-guest price of the venues you like, either the venue or the guest list needs to change.
 3. Hold back a contingency of around 10% for exchange-rate movements, extra transport and the things nobody remembers until the week of the wedding.
 4. Decide on your three priorities. For some couples it's photography and food; for others it's the setting and the party. Spend on those and keep everything else simple.
@@ -79,7 +79,7 @@ Most international couples earn in AUD, GBP, USD, EUR or SGD and pay suppliers i
 
 ## Where the money tends to go
 
-For a typical resort wedding with guests, food and drink are usually the largest share, followed by venue fees, planning, photography and styling. Elopements flip that around: with no guests to feed, the photographer, the setting and your own accommodation become the big items. Knowing this helps you see where savings are possible and where they aren't.
+For a typical resort wedding with guests, food and drink are usually the largest share, followed by venue fees, planning, photography and styling. Elopements flip that around: with no guests to feed, the photographer, the setting and the planner become the big items. (Your own accommodation can be large too, but it sits outside the wedding figures.) Knowing this helps you see where savings are possible and where they aren't.
 
 ## FAQ
 

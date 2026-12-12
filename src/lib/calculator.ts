@@ -30,12 +30,11 @@ import {
  */
 export const RANGE_FRACTION = 0.2;
 
-export const FLIGHTS_SENTENCE = 'Guests and the couple book their own flights.';
+/** Shown wherever a wedding total appears. */
+export const EXCLUSIONS_NOTE = 'Event and vendor costs only. Excludes flights and accommodation.';
 
 export const GUEST_MIN = 2;
 export const GUEST_MAX = 200;
-export const NIGHTS_MIN = 0;
-export const NIGHTS_MAX = 10;
 export const QUOTE_MAX_USD = 2_000_000;
 
 export type { CurrencyCode, Level, Season };
@@ -52,7 +51,6 @@ export interface CalculatorInput {
   guests: number;
   destination: DestinationSlug;
   month: number;
-  nights: number;
   preset: string;
   currency: CurrencyCode;
   includeTax: boolean;
@@ -144,7 +142,6 @@ export function normalizeInput(raw: {
   guests?: unknown;
   destination?: unknown;
   month?: unknown;
-  nights?: unknown;
   preset?: unknown;
   currency?: unknown;
   includeTax?: unknown;
@@ -154,7 +151,6 @@ export function normalizeInput(raw: {
   const destination = isDestination(raw.destination) ? raw.destination : 'hoi-an';
   const monthNumber = Number(raw.month);
   const month = clamp(Number.isFinite(monthNumber) ? Math.round(monthNumber) : 3, 1, 12);
-  const nights = clamp(Math.round(Number(raw.nights) || 0), NIGHTS_MIN, NIGHTS_MAX);
   const preset = presetById(typeof raw.preset === 'string' ? raw.preset : DEFAULT_PRESET_ID).id;
   const currency = typeof raw.currency === 'string' && isCurrencyCode(raw.currency) ? raw.currency : 'USD';
   const includeTax = raw.includeTax === true;
@@ -177,7 +173,7 @@ export function normalizeInput(raw: {
     }
   }
   const lines = PRICE_BOOK.map((line) => incoming.get(line.id) ?? defaultChoice(line.id, preset));
-  return { guests, destination, month, nights, preset, currency, includeTax, lines };
+  return { guests, destination, month, preset, currency, includeTax, lines };
 }
 
 function seasonMultiplier(line: PriceLine, season: Season) {
@@ -196,7 +192,6 @@ function pointFor(line: PriceLine, choice: LineChoice, input: CalculatorInput, p
   const guests = patch.guests ?? input.guests;
   let amount = levelAmount(line, choice.level);
   if (line.unit === 'per-guest') amount *= guests;
-  if (line.unit === 'per-night') amount *= input.nights;
   if (line.unit === 'per-event' && line.guestScale) {
     const extra = Math.max(0, guests - line.guestScale.after);
     amount *= 1 + extra * line.guestScale.perGuest;
@@ -379,7 +374,6 @@ export function storedEstimate(estimate: Estimate) {
       destination: input.destination,
       month: input.month,
       monthName: monthName(input.month),
-      nights: input.nights,
       preset: input.preset,
       includeTax: input.includeTax,
       lines: input.lines.map((line) => ({
@@ -431,6 +425,12 @@ export { CURRENCY_CODES, monthName, seasonFor };
 function assertCalculatorData() {
   const ids = PRICE_BOOK.map((line) => line.id);
   if (new Set(ids).size !== ids.length) throw new Error('Duplicate price-book id');
+  // Wedding totals are event and vendor costs only. Never add travel or accommodation lines.
+  for (const line of PRICE_BOOK) {
+    if (/flight|airfare|accommodation|hotel|room|stay|lodging/i.test(line.id + ' ' + line.label)) {
+      throw new Error('Price book must exclude flights and accommodation: ' + line.id);
+    }
+  }
   for (const preset of PRESETS) {
     for (const id of ids) {
       if (!preset.lines[id]) throw new Error(`${preset.id} is missing ${id}`);

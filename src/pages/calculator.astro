@@ -7,7 +7,7 @@ import { CURRENCY_CODES, exchangeRateNote } from '../data/exchange-rates';
 import { PRICE_BOOK, lineBadge } from '../data/price-book';
 import { PRESETS, presetById } from '../data/presets';
 import { DESTINATION_FACTOR, MONTHS, seasonFor, seasonSentence } from '../data/seasons';
-import { FLIGHTS_SENTENCE } from '../lib/calculator';
+import { EXCLUSIONS_NOTE } from '../lib/calculator';
 import { getDestinations } from '../lib/content';
 import { getImage } from '../lib/images';
 import { calculatorJsonLd } from '../lib/seo';
@@ -139,7 +139,7 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
                 ))}
               </div>
             </div>
-            <p class="form-hint">{FLIGHTS_SENTENCE}</p>
+            <p class="form-hint">{EXCLUSIONS_NOTE}</p>
             <div class="step-nav">
               <span></span>
               <button type="button" class="btn btn-primary step-next" data-next>Next: destination →</button>
@@ -234,7 +234,7 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
                 <span>Include tax and service charges (++)</span>
               </label>
               <p class="form-hint">
-                Approximate. Vietnamese hotels often add about 15% on top of a “++” price: 5% service and 10% VAT. This adds that only to hotel lines that are still estimates (venue, meals, drinks and the couple’s room). A figure you type into “I have a quote” is used as you typed it.
+                Approximate. Vietnamese hotels often add about 15% on top of a “++” price: 5% service and 10% VAT. This adds that only to hotel lines that are still estimates (venue, meals and drinks). A figure you type into “I have a quote” is used as you typed it.
               </p>
             </div>
           <div class="line-grid">
@@ -252,17 +252,6 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
                   <p class="line-desc">{line.description}</p>
                   {line.plannerNote && (
                     <p class="form-hint">An estimate only. The real fee comes from the planner.</p>
-                  )}
-                  {line.id === 'stay' && (
-                    <div class="nights-block">
-                      <label class="form-label" for="nights">Nights for the couple’s room</label>
-                      <div class="stepper">
-                        <button type="button" id="nights-dec" aria-label="Fewer nights">−</button>
-                        <input id="nights" type="number" inputmode="numeric" min="0" max="10" value="3" />
-                        <button type="button" id="nights-inc" aria-label="More nights">+</button>
-                      </div>
-                      <p class="form-hint">Guest room costs aren’t included in this total.</p>
-                    </div>
                   )}
                   <div class="levels" role="radiogroup" aria-label={`Level for ${line.label}`}>
                     {(['budget', 'mid', 'premium'] as const).map((level) => (
@@ -335,7 +324,7 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
 
             <div class="anchor-card">
               <p class="anchor-k">For comparison</p>
-              <p>The average Australian wedding costs <strong>A$38,252</strong> <span class="form-hint">(Easy Weddings national survey, 2026)</span>. Your Vietnam estimate covers the wedding itself; guests book their own flights and rooms.</p>
+              <p>The average Australian wedding costs <strong>A$38,252</strong> <span class="form-hint">(Easy Weddings national survey, 2026)</span>. Your Vietnam estimate covers the wedding itself (event and vendor costs only). It excludes flights and accommodation.</p>
             </div>
 
             <div id="calc-result-panel" class="result-panel" hidden>
@@ -360,10 +349,10 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
                 <p class="anchor-k">Vietnam vs an average Australian wedding</p>
                 <div class="compare-row"><span class="compare-k">Average Australian wedding</span><span class="compare-track"><span class="compare-bar aus" id="aus-bar"></span></span><span class="compare-v" id="aus-value"></span></div>
                 <div class="compare-row"><span class="compare-k">Your Vietnam estimate (midpoint)</span><span class="compare-track"><span class="compare-bar vn" id="vn-bar"></span></span><span class="compare-v" id="vn-value"></span></div>
-                <p class="form-hint">Australian figure: Easy Weddings 2026 survey average, A$38,252. Vietnam figure excludes flights and guest rooms.</p>
+                <p class="form-hint">Australian figure: Easy Weddings 2026 survey average, A$38,252. Vietnam figure excludes flights and accommodation.</p>
               </div>
 
-              <p class="form-hint">{FLIGHTS_SENTENCE} Guest room costs aren’t included in this total. These are our estimates, or your own quotes where you typed one. They are not supplier quotes.</p>
+              <p class="form-hint">{EXCLUSIONS_NOTE} These are our estimates, or your own quotes where you typed one. They are not supplier quotes.</p>
 
               <div class="result-actions no-print">
                 <a class="btn btn-primary" id="calc-enquire" href="/enquire">Talk to a planner with this brief</a>
@@ -592,7 +581,6 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
   .calc-page .level input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
   .calc-page .level:has(input:checked) { background: var(--color-primary); color: var(--color-white); border-color: var(--color-primary); }
   .calc-page .level:has(input:disabled) { opacity: 0.45; }
-  .calc-page .nights-block { margin-bottom: 0.8rem; }
 
   /* Step 4 */
   .calc-page .recap { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: 0.5rem; }

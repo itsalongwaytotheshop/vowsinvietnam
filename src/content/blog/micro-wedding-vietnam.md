@@ -45,7 +45,7 @@ A micro-wedding can be organised in three to six months, though a year gives you
 
 ## What it costs
 
-Indicative only, as of late 2026: a micro-wedding for 20 guests at a mid-range resort or villa might land somewhere between the elopement and 40-guest examples in our [sample budgets](/blog/vietnam-wedding-sample-budgets). Per-guest costs can be higher than at a large wedding, because many costs (photographer, planner, celebrant, styling) are fixed regardless of numbers. Use our [calculator](/calculator) to model it.
+Indicative only, as of late 2026: a micro-wedding for 20 guests at a mid-range resort or villa might land somewhere between the elopement and 40-guest examples in our [sample budgets](/blog/vietnam-wedding-sample-budgets). Those figures exclude flights and accommodation. Per-guest costs can be higher than at a large wedding, because many costs (photographer, planner, celebrant, styling) are fixed regardless of numbers. Use our [calculator](/calculator) to model it.
 
 ## Making it feel generous
 
@@ -98,7 +98,7 @@ With a small group, you can make communication personal: handwritten invitations
 
 ## Where the money goes in a micro-wedding
 
-With fewer guests, the fixed costs make up a bigger share of the budget: the planner, photographer, celebrant, styling and your own accommodation. Food and drink take a smaller share than at a large wedding. That's why many micro-wedding couples choose to spend more per head on a special dinner or experience, since each extra dollar per guest costs far less overall.
+With fewer guests, the fixed costs make up a bigger share of the budget: the planner, photographer, celebrant and styling. Food and drink take a smaller share than at a large wedding. That's why many micro-wedding couples choose to spend more per head on a special dinner or experience, since each extra dollar per guest costs far less overall.
 
 ## Booking the right venue size
 

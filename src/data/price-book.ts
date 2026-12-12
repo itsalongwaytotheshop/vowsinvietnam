@@ -1,11 +1,13 @@
 /**
+ * Wedding-only prices: event and vendor costs. Flights and accommodation
+ * (the couple's and the guests') are deliberately NOT in this book.
  * Vietnam wedding price book, in US dollars, dated 10 December 2026.
  * low / typical / high are the Budget / Mid / Premium points before
  * destination, season, guest scaling and tax. They are not a quote range.
  * How each figure was chosen: docs/calculator-research/price-book-notes.md
  */
 
-export type PriceUnit = 'per-event' | 'per-guest' | 'per-night';
+export type PriceUnit = 'per-event' | 'per-guest';
 export type SourceKind = 'estimate' | 'published-vendor' | 'venue';
 export type PlaceSensitivity = 'full' | 'mild';
 
@@ -205,21 +207,6 @@ export const PRICE_BOOK: PriceLine[] = [
     taxable: false,
     seasonSensitive: false,
     place: 'mild',
-  },
-  {
-    id: 'stay',
-    label: 'Couple’s room',
-    description: 'The couple’s room only, per night you choose above this line.',
-    unit: 'per-night',
-    low: 70,
-    typical: 180,
-    high: 420,
-    sourceKind: 'estimate',
-    sourceUrl: 'estimate',
-    date: PRICE_BOOK_DATE,
-    taxable: true,
-    seasonSensitive: true,
-    place: 'full',
   },
   {
     id: 'planner',

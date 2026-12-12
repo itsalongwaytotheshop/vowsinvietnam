@@ -79,12 +79,10 @@ export function validateLead(body: unknown): LeadResult {
     return { ok: false, status: 400, error: 'Please check the form and try again.' };
   }
 
-  const nights = typeof record.nights === 'number' ? record.nights : Number(record.nights);
   const estimate = estimateWedding({
     guests,
     destination: record.destination as DestinationSlug,
     month,
-    nights: Number.isInteger(nights) ? nights : 3,
     preset: typeof record.preset === 'string' ? record.preset : 'resort',
     currency: record.currency as CurrencyCode,
     includeTax: record.includeTax === true,

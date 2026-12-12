@@ -122,15 +122,15 @@ const jsonLd = [
 
       <h2>What it tends to cost</h2>
       <p>
-        The figures below are indicative ranges in US dollars for the celebration itself: a place to gather, food and drink, straightforward styling, photography and a local planner. They are not quotes. They leave out international flights for guests, and usually the guests’ own hotel rooms. Luxury multi-day events, exclusive use and private boats can sit well above the top number. A planner’s written breakdown is the figure to trust.
+        The figures below are indicative ranges in US dollars for the wedding itself, meaning event and vendor costs only: venue and setup, food and drink, styling, photography, a celebrant, music and a local planner. They are not quotes. They exclude flights and accommodation, both the couple’s and the guests’. Luxury multi-day events, exclusive use and private boats can sit well above the top number. A planner’s written breakdown is the figure to trust.
       </p>
       <table>
-        <caption>Indicative celebration budgets in {data.name}</caption>
+        <caption>Indicative wedding budgets in {data.name} (excludes flights and accommodation)</caption>
         <thead>
           <tr>
             <th scope="col">Scale</th>
             <th scope="col">Guests</th>
-            <th scope="col">Estimate (USD)</th>
+            <th scope="col">Wedding estimate (USD)</th>
           </tr>
         </thead>
         <tbody>
@@ -153,6 +153,7 @@ const jsonLd = [
           )}
         </tbody>
       </table>
+      <p class="form-hint">Excludes flights and accommodation. These ranges follow the calculator’s default setup for each size.</p>
       <p><a href={`/calculator?destination=${data.slug}`}>Build a rough budget in the calculator</a></p>
 
       <h2>Getting there</h2>

@@ -114,7 +114,7 @@ function llmsHeader(full: boolean): string {
     lines.push(
       'This file is the full-text companion to /llms.txt. It is regenerated at build time from the published destination records and journal posts. It repeats only what those pages say.',
       '',
-      'Budget figures copied below are indicative estimates for the celebration itself, in US dollars. They are not quotes. They leave out international flights for guests, and usually the guests’ own hotel rooms. Luxury multi-day events, exclusive use and private boats can sit above the top of a published range. This file does not publish star ratings or reviews. Vendor records from the members-only directory are not copied here.',
+      'Budget figures copied below are indicative estimates for the wedding itself (event and vendor costs only), in US dollars. They are not quotes. They exclude flights and accommodation, both the couple’s and the guests’. Luxury multi-day events, exclusive use and private boats can sit above the top of a published range. This file does not publish star ratings or reviews. Vendor records from the members-only directory are not copied here.',
       '',
     );
   } else {
@@ -240,9 +240,9 @@ function destinationDocument(destination: DestinationEntry): string {
     '',
     'These are the kinds of setting that exist here. A named hotel or a particular beach is a conversation with a planner, not a promise from this page.',
     '',
-    '#### Indicative celebration budgets (USD, not quotes)',
+    '#### Indicative wedding budgets (USD, not quotes, excludes flights and accommodation)',
     '',
-    'Ranges for the celebration itself: a place to gather, food and drink, straightforward styling, photography and a local planner. They leave out international flights for guests, and usually the guests’ own hotel rooms.',
+    'Ranges for the wedding itself (event and vendor costs only): a place to gather, food and drink, styling, photography, a celebrant, music and a local planner. They exclude flights and accommodation.',
     '',
     costLine('Intimate', data.costRange.intimate),
     costLine('Mid-size', data.costRange.midSize),

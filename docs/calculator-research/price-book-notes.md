@@ -14,14 +14,14 @@ Those are not badges. A line would say “From [venue]'s published price” only
 ## How a total is built
 
 1. Pick low, typical or high for the level (Budget, Mid, Premium).
-2. Multiply by guests or nights when the unit says so.
+2. Multiply by guests when the unit says so.
 3. For a per-event line with a guest scale, add a small fraction for each guest above the threshold. Food and drink are not scaled twice.
 4. Multiply by the destination factor. Hoi An is 1. Islands are higher (Phu Quoc 1.18, Ha Long Bay 1.24, Con Dao 1.28). Quieter towns are lower (Mui Ne 0.88, Hue and Da Lat 0.92). Photography, music, the celebrant, hair, transfers and the planner use a milder factor: halfway-ish toward 1 (`1 + (factor − 1) × 0.45`).
 5. Hotel lines in peak season × 1.08. Quieter months × 0.92. Shoulder months × 1. Season comes from the month and the destination, using the same seasons as the destination pages. Photography and the planner do not move with the season.
 6. If “Include tax and service (++)” is on, hotel lines that are still estimates × 1.15. That is the approximate 5% service + 10% VAT. A typed quote is not grossed up. The page says so.
 7. The displayed range is that point ± 20%. A quoted line has no band. The old calculator’s low-to-high was about 2.5× because it mixed levels. This band is 1.5× (1.2 / 0.8) after the level is chosen.
 
-Flights are not a line. An unknown id such as `flights` is ignored. Guest rooms are not a line. The couple’s room is per night, and only if that line is on.
+Flights are not a line. An unknown id such as `flights` is ignored. Accommodation is not a line, for guests or for the couple. Event and vendor costs only.
 
 ## Why these baselines
 
@@ -40,7 +40,6 @@ Amounts below are the book, before destination, season, guest scaling and tax. T
 | Welcome dinner, per guest | 20 | 40 | 70 | A simpler meal than the wedding dinner. Off unless the preset or the visitor turns it on. |
 | Farewell brunch, per guest | 12 | 24 | 45 | Same idea, the next morning. |
 | Guest transfers, per guest | 6 | 15 | 32 | Cars or a coach on the day. Not flights. |
-| Couple’s room, per night | 70 | 180 | 420 | One room. Guest rooms are excluded on purpose. |
 | Planner fee | 1,200 | 2,800 | 6,500 | Shown on every preset, including intimate (at Budget there). The card says the real fee comes from the planner. The sample budgets talk about several thousand dollars for full planning and more for a large weekend. Grows a little above 60 guests. |
 
 ## Worked examples (model output, USD, before the visitor’s own quotes)
@@ -68,3 +67,7 @@ Premium everything, 80 guests, Phu Quoc, December (peak), 4 nights, tax on: abou
 ## Badge rule for later
 
 If a real published price is added, set `sourceKind` to `venue` or `published-vendor`, set `sourceUrl` to the page, and set `venueName` when the badge should read “From [venue]'s published price”. Leave the date on that line as the day the page was read. Do not badge a blended estimate with a single hotel’s name.
+
+## Update, 12 December 2026
+
+Owner rule: wedding price tiers and totals must exclude flights and accommodation. The couple’s room line and the nights input were removed from the calculator. Every total, the destination-page tier tables, the sample budgets and the assistant’s talking points now come from the same wedding-only model, and each shows the note “Event and vendor costs only. Excludes flights and accommodation.” Worked examples above that mention nights or the couple’s room predate this change; subtract the room line to compare.

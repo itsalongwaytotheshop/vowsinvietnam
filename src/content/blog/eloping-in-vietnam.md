@@ -90,7 +90,7 @@ Elopements are much cheaper than weddings with guests, because there are no meal
 - Photographer: varies widely, depending on hours and whether they're local or travelling in.
 - Celebrant, flowers, hair and makeup: often a few hundred to a couple of thousand dollars combined.
 - Planner or elopement package: varies by what's included.
-- Your accommodation and travel: often the biggest cost.
+- Your accommodation and travel: not part of the wedding costs above or in our calculator, but often the biggest cost of the trip, so budget for it separately.
 
 For an overall picture, see [sample budgets](/blog/vietnam-wedding-sample-budgets), or use the [calculator](/calculator).
 
