@@ -8,7 +8,8 @@ export default defineConfig({
   site: 'https://vowsinvietnam.com',
   output: 'static',
   // Pages stay prerendered. A route opts into the server with `prerender = false`.
-  adapter: vercel(),
+  // The webhook needs longer than the default so a slow reply can still be sent.
+  adapter: vercel({ maxDuration: 60 }),
   integrations: [
     sitemap({
       filter: isIndexableUrl,
