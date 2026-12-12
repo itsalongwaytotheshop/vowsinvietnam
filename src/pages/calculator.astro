@@ -457,10 +457,10 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
 <style is:global>
   .calc-page [hidden] { display: none !important; }
   .calc-page { overflow-x: clip; max-width: 100%; padding-bottom: 4rem; }
-  .calc-page .calc-hero { background: linear-gradient(180deg, var(--color-cream) 0%, var(--color-bg) 100%); padding: 1.25rem 0 1.75rem; }
+  .calc-page .calc-hero { background: linear-gradient(180deg, var(--color-cream) 0%, var(--color-bg) 100%); padding: 1rem 0 1.25rem; }
   .calc-page .calc-badge { display: inline-block; margin: 0.75rem 0 0.6rem; padding: 0.3rem 0.8rem; border: 1px solid rgba(196, 162, 87, 0.7); border-radius: 999px; background: var(--color-white); color: var(--color-accent-dark); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
   .calc-page .calc-title { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.08; margin: 0 0 0.5rem; color: var(--color-primary-dark); }
-  .calc-page .calc-sub { color: var(--color-text-muted); max-width: 40rem; margin: 0 0 1.2rem; font-size: 1.05rem; }
+  .calc-page .calc-sub { color: var(--color-text-muted); max-width: 46rem; margin: 0 0 1.2rem; font-size: 1.05rem; }
 
   .calc-page .mode-switch { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.3rem; background: var(--color-white); border: 1px solid rgba(196, 162, 87, 0.55); border-radius: 999px; box-shadow: var(--shadow-sm); max-width: 100%; }
   .calc-page .mode-switch button { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.05rem; border: 0; background: transparent; border-radius: 999px; padding: 0.5rem 1.1rem; cursor: pointer; color: var(--color-primary-dark); min-height: 44px; text-align: left; }
@@ -647,7 +647,7 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
 
   /* Snapshot */
   .calc-page .calc-snapshot { min-width: 0; }
-  .calc-page .snap-card { background: var(--color-white); border: 1px solid rgba(196, 162, 87, 0.55); border-radius: 1.25rem; box-shadow: var(--shadow-lg); padding: 1.2rem; }
+  .calc-page .snap-card { background: var(--color-white); border: 1px solid rgba(196, 162, 87, 0.55); border-radius: 1.25rem; box-shadow: var(--shadow-lg); padding: 1.1rem 1.2rem; }
   .calc-page .snap-head { display: flex; flex-direction: column; gap: 0.6rem; }
   .calc-page .snap-title { font-size: 1.5rem; margin: 0; color: var(--color-primary-dark); }
   .calc-page .snap-currency { display: flex; flex-wrap: wrap; gap: 0.25rem; }
@@ -656,13 +656,13 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
   .calc-page .snap-progress span, .calc-page .sticky-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); transition: width 0.4s ease; }
   .calc-page .snap-progress-label { font-size: 0.75rem; color: var(--color-text-muted); margin: 0.3rem 0 0.6rem; }
   .calc-page .snap-rows { list-style: none; padding: 0; margin: 0; }
-  .calc-page .snap-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.6rem 0 0.6rem 0.75rem; border-left: 3px solid var(--color-gray-100); margin-left: 0.2rem; transition: border-color 0.3s, background 0.3s; }
+  .calc-page .snap-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.45rem 0 0.45rem 0.75rem; border-left: 3px solid var(--color-gray-100); margin-left: 0.2rem; transition: border-color 0.3s, background 0.3s; }
   .calc-page .snap-row + .snap-row { border-top: 1px dashed var(--color-gray-100); }
   .calc-page .snap-row.is-set { border-left-color: var(--color-accent); }
   .calc-page .snap-row.is-editing { border-left-color: var(--color-primary); background: rgba(196, 162, 87, 0.08); }
   .calc-page .snap-row .snap-v { font-weight: 600; color: var(--color-gray-300); text-align: right; font-size: 0.92rem; }
   .calc-page .snap-row.is-set .snap-v, .calc-page .snap-row.is-editing .snap-v { color: var(--color-primary-dark); }
-  .calc-page .snap-total-wrap { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-gray-100); }
+  .calc-page .snap-total-wrap { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--color-gray-100); }
   .calc-page .snap-blur { font-family: var(--font-serif); font-size: 1.8rem; font-weight: 600; color: var(--color-primary-dark); filter: blur(5px); user-select: none; margin: 0.2rem 0; }
   .calc-page .snap-total { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 600; line-height: 1.15; color: var(--color-primary-dark); margin: 0.2rem 0; }
   .calc-page .snap-cta { width: 100%; margin-top: 0.4rem; min-height: 44px; }
@@ -713,6 +713,17 @@ const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
     .calc-page .sticky-meta { font-size: 0.75rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .calc-page .calc-sticky a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0.4rem 1rem; background: var(--color-primary); color: var(--color-white); border-radius: 999px; font-size: 0.85rem; font-weight: 600; flex: none; }
     .calc-page .calc-sticky-spacer { height: 1rem; }
+  }
+
+  /* On the calculator, keep the floating WhatsApp button a compact icon at every width so it never covers the snapshot card or step buttons. */
+  @media (min-width: 640px) {
+    body:has(.calc-page) .wa.floating { padding: 0; max-width: none; border: 0; border-radius: 999px; background: transparent; box-shadow: none; right: 1rem; bottom: 1rem; }
+    body:has(.calc-page) .wa.floating .wa-button { width: 3.25rem; height: 3.25rem; min-height: 0; padding: 0; border-radius: 999px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22); }
+    body:has(.calc-page) .wa.floating .wa-button svg { width: 1.6rem; height: 1.6rem; }
+    body:has(.calc-page) .wa.floating .wa-label, body:has(.calc-page) .wa.floating .wa-note { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  }
+  @media (min-width: 640px) and (max-width: 767px) {
+    body:has(.calc-page) .wa.floating { bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
   }
   @media print {
     header.header, footer.footer, .calc-page .calc-sticky, .calc-page .calc-sticky-spacer, .calc-page .no-print, .calc-page .gate-wrap, .calc-page .calc-snapshot, .calc-page .calc-stepper, .calc-page .mode-switch { display: none !important; }
