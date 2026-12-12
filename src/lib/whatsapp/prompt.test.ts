@@ -182,15 +182,15 @@ describe('short-form basics and lead fields', () => {
 });
 
 describe('human reply cadence', () => {
-  it('waits roughly 5-9 seconds, longer for longer replies, never past the cap', () => {
+  it('waits roughly 3-5 seconds, longer for longer replies, never past the cap', () => {
     const short = humanReplyDelayMs('Hi!', () => 0);
-    const long = humanReplyDelayMs('x'.repeat(400), () => 0);
-    assert.ok(short >= 4_800 && short < 5_000);
+    const long = humanReplyDelayMs('x'.repeat(100), () => 0);
+    assert.ok(short >= 3_000 && short < 3_200);
     assert.ok(long > short);
     assert.ok(humanReplyDelayMs('x'.repeat(5000), () => 1) <= HUMAN_DELAY_CAP_MS);
     assert.ok(HUMAN_DELAY_CAP_MS < 15_000);
     const a = humanReplyDelayMs('Hello there', () => 0.1);
     const b = humanReplyDelayMs('Hello there', () => 0.9);
-    assert.ok(b - a >= 1_000);
+    assert.ok(b - a >= 500);
   });
 });

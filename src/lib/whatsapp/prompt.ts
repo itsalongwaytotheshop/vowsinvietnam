@@ -14,11 +14,24 @@ export const FREE_LIMIT_REPLY =
   "Thanks so much for chatting! I've passed your details on to the owner and they'll be in touch. If you want to add anything else, you can pop it in here: https://vowsinvietnam.com/enquire";
 
 export const FALLBACK_REPLY =
-  "Sorry, I can't reply properly just now! You can pop your details in at https://vowsinvietnam.com/enquire or email hello@vowsinvietnam.com and we'll get back to you.";
+  "Sorry, I missed that one! Mind sending it again? Or you can pop your details in at https://vowsinvietnam.com/enquire and we'll get back to you.";
+
+/** Linh's opening line. Used to guarantee the intro on the first reply of a conversation. */
+export const INTRO_LINE = "Hi, thanks for reaching out! I'm Linh from Vows in Vietnam, nice to meet you.";
+export const INTRO_ASK = 'Mind if I grab a few quick details from you before we get started?';
+/** First reply when the model is unavailable: still a warm intro plus the first easy question. */
+export const INTRO_FALLBACK_REPLY = `${INTRO_LINE} ${INTRO_ASK} To start, where are you travelling from?`;
+
+/** A gap this long since the last message on a channel counts as a new conversation. */
+export const NEW_CONVERSATION_GAP_MS = 24 * 60 * 60 * 1000;
 
 export interface HistoryMessage {
   direction: 'in' | 'out';
   body: string;
+  /** Channel the message was sent on. Missing on older rows and in tests. */
+  channel?: MessageChannel;
+  /** ISO timestamp, when known. */
+  at?: string;
 }
 
 export interface PromptLead {
@@ -88,6 +101,8 @@ export function buildChatMessages(input: {
   history: HistoryMessage[];
   lead?: PromptLead;
   channel?: MessageChannel;
+  /** True when this reply opens the conversation and Linh must introduce herself. */
+  introduce?: boolean;
 }): ChatMessage[] {
   const history = input.history
     .map((message) => ({
@@ -97,8 +112,12 @@ export function buildChatMessages(input: {
     .filter((message) => message.body.length > 0)
     .slice(-20);
 
+  const introduce = input.introduce ?? !history.some((message) => message.direction === 'out');
   const messages: ChatMessage[] = [
-    { role: 'system', content: `${input.persona.trim()}\n\n${runtimeInstructions(input.lead, input.channel ?? 'whatsapp')}` },
+    {
+      role: 'system',
+      content: `${input.persona.trim()}\n\n${runtimeInstructions(input.lead, input.channel ?? 'whatsapp', introduce)}`,
+    },
   ];
 
   for (const message of history) {
@@ -229,7 +248,7 @@ export function emptyTurn(reply: string): AssistantTurn {
   };
 }
 
-function runtimeInstructions(lead: PromptLead | undefined, channel: MessageChannel): string {
+function runtimeInstructions(lead: PromptLead | undefined, channel: MessageChannel, introduce: boolean): string {
   const known = knownLines(lead);
   const handoffNote = lead?.handoff
     ? 'A person on the team has already been asked to follow up. Keep helping. Do not say you are notifying them again unless they say they have not heard back.'
@@ -250,9 +269,12 @@ function runtimeInstructions(lead: PromptLead | undefined, channel: MessageChann
     `Enquire or sign up: ${SITE_ENQUIRE}`,
     `Budget calculator (estimates only): ${SITE_CALCULATOR}`,
     `Privacy: ${SITE_PRIVACY}`,
-    known.length > 0
-      ? `Already collected. Do not ask again unless they want to correct it:\n${known.join('\n')}`
-      : 'Nothing is collected yet. If this is the start of the chat, say a casual hi and introduce yourself as Linh, then ask if you can grab a few quick details.',
+    introduce
+      ? `This reply OPENS the conversation. You MUST introduce yourself as Linh in this reply, before anything else, for example: "${INTRO_LINE} ${INTRO_ASK}" Vary the wording slightly, but always say hi, thank them for reaching out, and say you're Linh from Vows in Vietnam. If they asked something, answer it briefly after the intro, then ask one easy question.`
+      : 'You have already introduced yourself in this conversation. Do not reintroduce yourself or say hi again. Just carry on the chat naturally.',
+    ...(known.length > 0
+      ? [`Already collected. Do not ask again unless they want to correct it:\n${known.join('\n')}`]
+      : []),
     nextDetailHint(lead),
   ].join('\n');
 }
@@ -296,15 +318,44 @@ function nextDetailHint(lead: PromptLead | undefined): string {
 
 /**
  * How long a real person might take to reply, in ms, measured from when the message arrived.
- * Roughly 5–8.5 s, a little longer for longer replies, with jitter. Capped well under Twilio's
- * 15 s webhook timeout.
+ * Roughly 3–5 s, a little longer for longer replies, with jitter. Generation time counts toward
+ * it, so a slow model never adds extra waiting. Capped far below Twilio's 15 s webhook timeout.
  */
-export const HUMAN_DELAY_CAP_MS = 9_000;
+export const HUMAN_DELAY_CAP_MS = 5_000;
 export function humanReplyDelayMs(reply: string, random: () => number = Math.random): number {
-  const base = 4_800;
-  const typing = Math.min(reply.length * 12, 2_200);
-  const jitter = Math.floor(Math.max(0, Math.min(1, random())) * 1_500);
+  const base = 3_000;
+  const typing = Math.min(reply.length * 6, 1_200);
+  const jitter = Math.floor(Math.max(0, Math.min(1, random())) * 800);
   return Math.min(base + typing + jitter, HUMAN_DELAY_CAP_MS);
+}
+
+/**
+ * True when this reply opens a conversation on this channel: Linh has never replied on it, or
+ * the chat went quiet for a day. `history` excludes the message being answered.
+ * Replies on another channel (e.g. an earlier SMS) don't count, so a new WhatsApp chat gets an intro.
+ */
+export function needsIntroduction(
+  history: HistoryMessage[],
+  channel: MessageChannel,
+  now: number = Date.now(),
+): boolean {
+  const onChannel = history.filter((message) => (message.channel ?? channel) === channel);
+  if (!onChannel.some((message) => message.direction === 'out')) return true;
+  const last = onChannel[onChannel.length - 1];
+  const at = last?.at ? Date.parse(last.at) : Number.NaN;
+  return Number.isFinite(at) && now - at > NEW_CONVERSATION_GAP_MS;
+}
+
+/** Guarantee the intro: if an opening reply doesn't name Linh, lead with the standard intro line. */
+export function ensureIntroduction(reply: string, introduce: boolean): string {
+  const text = reply.trim();
+  if (!introduce) return text;
+  if (/\bLinh\b/i.test(text)) return text;
+  const rest = text
+    .replace(/^(hi|hey|hello|hiya|g'?day)\b[^.!?\n]*[.!?]+\s*/i, '')
+    .replace(/^(thanks|thank you)( so much)? for (reaching out|getting in touch|your message)[^.!?\n]*[.!?]+\s*/i, '')
+    .trim();
+  return `${INTRO_LINE} ${rest || INTRO_ASK}`;
 }
 
 function asPlanningStyle(value: unknown): AssistantTurn['planningMode'] {
