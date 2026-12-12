@@ -1,0 +1,81 @@
+---
+import type { AttributeDef } from '../../lib/claim';
+
+interface Props {
+  def: AttributeDef;
+  value?: unknown;
+  idPrefix: string;
+}
+
+const { def, value, idPrefix } = Astro.props;
+const id = idPrefix + '-' + def.field_key;
+const label = def.intake_question || def.label;
+const options = def.options ?? [];
+const list = Array.isArray(value) ? (value as unknown[]).map(String) : [];
+const obj = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+const scalar = value === undefined || value === null || typeof value === 'object' ? '' : String(value);
+const inputType = def.field_type === 'email' ? 'email' : def.field_type === 'phone' ? 'tel' : 'text';
+---
+
+<div class="attr-field form-group" data-field={def.field_key} data-type={def.field_type}>
+  {def.field_type === 'multi_select' ? (
+    <fieldset class="attr-choices">
+      <legend class="form-label">{label}</legend>
+      <div class="choice-grid">
+        {options.map((option) => (
+          <label class="choice">
+            <input type="checkbox" value={option.value} checked={list.includes(option.value)} />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  ) : (
+    <label class="form-label" for={id}>{label}{def.unit && def.field_type !== 'currency' ? ' (' + def.unit + ')' : ''}</label>
+  )}
+
+  {def.field_type === 'boolean' && (
+    <select class="form-select" id={id}>
+      <option value="">Choose…</option>
+      <option value="true" selected={value === true}>Yes</option>
+      <option value="false" selected={value === false}>No</option>
+    </select>
+  )}
+
+  {def.field_type === 'single_select' && (
+    <select class="form-select" id={id}>
+      <option value="">Choose…</option>
+      {options.map((option) => (
+        <option value={option.value} selected={scalar === option.value}>{option.label}</option>
+      ))}
+    </select>
+  )}
+
+  {def.field_type === 'number' && (
+    <input class="form-input" id={id} type="number" inputmode="decimal" step="any" min={def.min_value ?? undefined} max={def.max_value ?? undefined} value={scalar} />
+  )}
+
+  {def.field_type === 'range' && (
+    <div class="pair">
+      <input class="form-input" id={id} data-part="min" type="number" inputmode="decimal" step="any" placeholder="Min" aria-label={def.label + ' minimum'} value={obj.min == null ? '' : String(obj.min)} />
+      <input class="form-input" data-part="max" type="number" inputmode="decimal" step="any" placeholder="Max" aria-label={def.label + ' maximum'} value={obj.max == null ? '' : String(obj.max)} />
+    </div>
+  )}
+
+  {def.field_type === 'currency' && (
+    <div class="pair">
+      <input class="form-input" id={id} data-part="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount" value={obj.amount == null ? '' : String(obj.amount)} />
+      <select class="form-select" data-part="currency" aria-label={def.label + ' currency'}>
+        {['AUD', 'VND', 'USD'].map((c) => (
+          <option value={c} selected={(obj.currency ?? 'AUD') === c}>{c}</option>
+        ))}
+      </select>
+    </div>
+  )}
+
+  {(def.field_type === 'text' || def.field_type === 'url' || def.field_type === 'email' || def.field_type === 'phone') && (
+    <input class="form-input" id={id} type={inputType} inputmode={def.field_type === 'url' ? 'url' : undefined} maxlength="2000" value={scalar} />
+  )}
+
+  {def.help_text && <p class="form-hint">{def.help_text}</p>}
+</div>

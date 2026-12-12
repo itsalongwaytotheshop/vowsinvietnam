@@ -1,0 +1,418 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttributeField from '../../components/forms/AttributeField.astro';
+import { CORE_ATTRIBUTE_KEYS, defFor, lookupClaim, type AttributeDef, type ClaimLookup } from '../../lib/claim';
+import { createServiceClient } from '../../lib/supabase-admin';
+
+const token = Astro.params.token ?? '';
+const admin = createServiceClient();
+const claim: ClaimLookup = admin
+  ? await lookupClaim(admin, token, { markOpened: true, withSchema: true })
+  : { state: 'unavailable', categories: [], defs: [] };
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+if (claim.state !== 'ok') Astro.response.status = claim.state === 'unavailable' ? 503 : claim.state === 'expired' ? 410 : 404;
+
+const vendor = claim.vendor;
+const attrs = (vendor?.attributes ?? {}) as Record<string, unknown>;
+const selectedCategory = vendor?.category_key ?? '';
+const common = claim.defs.filter((def) => def.scope === 'common' && !CORE_ATTRIBUTE_KEYS.has(def.field_key));
+const categoryKeys = claim.categories.map((c) => c.key);
+const byCategory = new Map<string, AttributeDef[]>(categoryKeys.map((key) => [key, claim.defs.filter((def) => def.scope === key && !CORE_ATTRIBUTE_KEYS.has(def.field_key))]));
+// A common field is hidden when the chosen category defines its own version.
+const overriddenBy = (key: string) => categoryKeys.filter((cat) => byCategory.get(cat)?.some((def) => def.field_key === key)).join(' ');
+
+const regionDef = defFor(claim.defs, 'service_regions', selectedCategory || null);
+const baseCityDef = defFor(claim.defs, 'base_city', selectedCategory || null);
+const fluencyDef = defFor(claim.defs, 'english_fluency', selectedCategory || null);
+const served = Array.isArray(attrs.service_regions) ? (attrs.service_regions as string[]) : vendor?.cities_served ?? [];
+const price = (attrs.price_from && typeof attrs.price_from === 'object' ? attrs.price_from : {}) as { amount?: number; currency?: string };
+
+const essentials = (defs: AttributeDef[]) => defs.filter((def) => def.tier === 1);
+const extras = (defs: AttributeDef[]) => defs.filter((def) => def.tier !== 1);
+
+const STATE_COPY = {
+  invalid: { title: 'This link is not valid.', body: 'The link may have been copied incompletely, or it has been replaced by a newer one.' },
+  expired: { title: 'This link has expired.', body: 'Claim links last 30 days. We are happy to send you a fresh one.' },
+  used: { title: 'This listing has already been claimed.', body: 'Thank you. Your details are with our team for review. If you need to change something, just let us know.' },
+  unavailable: { title: 'The form is not available right now.', body: 'Please try again in a few minutes.' },
+  ok: { title: '', body: '' },
+} as const;
+const copy = STATE_COPY[claim.state];
+---
+
+<BaseLayout title={vendor ? 'Claim your listing: ' + vendor.name : 'Claim your listing'} description="Claim and update your free Vows in Vietnam listing." noindex>
+  <section class="section claim-page">
+    <div class="container claim-wrap">
+      <p class="eyebrow">For wedding businesses in Vietnam</p>
+
+      {claim.state !== 'ok' || !vendor ? (
+        <div class="state-card" role="status">
+          <h1>{copy.title}</h1>
+          <p>{copy.body}</p>
+          <p>Email <a href="mailto:hello@vowsinvietnam.com">hello@vowsinvietnam.com</a> or reply to the message we sent you, and we will sort it out.</p>
+        </div>
+      ) : (
+        <>
+          <h1>Claim your free listing</h1>
+          <p class="lead">
+            <strong>{vendor.name}</strong>{vendor.city ? ', ' + vendor.city : ''}. Check the details couples from Australia will see, fix anything that is wrong, and tell us a little more about what you offer.
+          </p>
+          <p class="note">Listing is free. We review every update before it goes live, usually within a few days. Fields marked * are required.</p>
+
+          <form id="claim-form" class="claim-form" data-token={token} novalidate>
+            <fieldset class="panel">
+              <legend>Your business</legend>
+              <div class="form-group">
+                <label class="form-label form-label-required" for="core-name">Business name</label>
+                <input class="form-input" id="core-name" name="name" maxlength="200" required value={vendor.name} />
+              </div>
+              <div class="form-group">
+                <label class="form-label form-label-required" for="category_key">What do you do?</label>
+                <select class="form-select" id="category_key" name="category_key" required>
+                  <option value="">Choose a category…</option>
+                  {claim.categories.map((cat) => (
+                    <option value={cat.key} selected={cat.key === selectedCategory}>{cat.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="core-description">Describe your business for couples</label>
+                <textarea class="form-textarea" id="core-description" name="description" rows="5" maxlength="4000">{vendor.description ?? ''}</textarea>
+                <p class="form-hint">Two or three short paragraphs in English. What makes you a good fit for a destination wedding?</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel">
+              <legend>Where you work and who couples talk to</legend>
+              {regionDef && (
+                <fieldset class="attr-choices form-group" id="core-cities">
+                  <legend class="form-label form-label-required">{regionDef.intake_question || regionDef.label}</legend>
+                  <div class="choice-grid">
+                    {(regionDef.options ?? []).map((option) => (
+                      <label class="choice">
+                        <input type="checkbox" name="cities_served" value={option.value} checked={served.includes(option.value)} />
+                        <span>{option.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              {baseCityDef && (
+                <div class="form-group">
+                  <label class="form-label" for="core-base-city">{baseCityDef.label}</label>
+                  <select class="form-select" id="core-base-city" name="base_city">
+                    <option value="">Choose…</option>
+                    {(baseCityDef.options ?? []).map((option) => (
+                      <option value={option.value} selected={attrs.base_city === option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {fluencyDef && (
+                <div class="form-group">
+                  <label class="form-label form-label-required" for="core-english">{fluencyDef.intake_question || fluencyDef.label}</label>
+                  <select class="form-select" id="core-english" name="english_fluency" required>
+                    <option value="">Choose…</option>
+                    {(fluencyDef.options ?? []).map((option) => (
+                      <option value={option.value} selected={attrs.english_fluency === option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div class="form-group">
+                <label class="form-label" for="core-price">Starting price</label>
+                <div class="pair">
+                  <input class="form-input" id="core-price" name="price_amount" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1500" value={price.amount ?? ''} />
+                  <select class="form-select" name="price_currency" aria-label="Starting price currency">
+                    {['AUD', 'VND', 'USD'].map((c) => (
+                      <option value={c} selected={(price.currency ?? 'AUD') === c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <p class="form-hint">The lowest price a couple can expect to pay. Quote in whichever currency you use.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel">
+              <legend>How couples reach you</legend>
+              <p class="form-hint">At least one of email, WhatsApp, Zalo or phone is required.</p>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="core-email">Email</label>
+                  <input class="form-input" id="core-email" name="email" type="email" maxlength="254" value={vendor.email ?? ''} />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="core-whatsapp">WhatsApp (with +84)</label>
+                  <input class="form-input" id="core-whatsapp" name="whatsapp" type="tel" maxlength="60" value={vendor.whatsapp ?? (attrs.whatsapp_number as string) ?? ''} />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="core-zalo">Zalo number or ID</label>
+                  <input class="form-input" id="core-zalo" name="zalo" maxlength="120" value={vendor.zalo ?? (attrs.zalo_id as string) ?? ''} />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="core-phone">Phone</label>
+                  <input class="form-input" id="core-phone" name="phone" type="tel" maxlength="60" value={vendor.phone ?? ''} />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="core-instagram">Instagram</label>
+                  <input class="form-input" id="core-instagram" name="instagram" maxlength="300" placeholder="@yourstudio" value={vendor.instagram ?? ''} />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="core-facebook">Facebook</label>
+                  <input class="form-input" id="core-facebook" name="facebook" maxlength="300" value={vendor.facebook ?? ''} />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="core-website">Website</label>
+                  <input class="form-input" id="core-website" name="website" inputmode="url" maxlength="500" value={vendor.website ?? ''} />
+                </div>
+              </div>
+            </fieldset>
+
+            {claim.categories.map((cat) => {
+              const defs = byCategory.get(cat.key) ?? [];
+              if (defs.length === 0) return null;
+              return (
+                <fieldset class="panel" data-category={cat.key} hidden={cat.key !== selectedCategory}>
+                  <legend>{cat.label}: your services</legend>
+                  {essentials(defs).map((def) => <AttributeField def={def} value={attrs[def.field_key]} idPrefix={cat.key} />)}
+                  {extras(defs).length > 0 && (
+                    <details class="more">
+                      <summary>More {cat.label.toLowerCase()} details (optional)</summary>
+                      {extras(defs).map((def) => <AttributeField def={def} value={attrs[def.field_key]} idPrefix={cat.key} />)}
+                    </details>
+                  )}
+                </fieldset>
+              );
+            })}
+
+            <fieldset class="panel">
+              <legend>Working with international couples</legend>
+              {essentials(common).map((def) => (
+                <div data-overridden-by={overriddenBy(def.field_key)}>
+                  <AttributeField def={def} value={attrs[def.field_key]} idPrefix="common" />
+                </div>
+              ))}
+              {extras(common).length > 0 && (
+                <details class="more">
+                  <summary>Pricing, payments and policies (optional)</summary>
+                  {extras(common).map((def) => (
+                    <div data-overridden-by={overriddenBy(def.field_key)}>
+                      <AttributeField def={def} value={attrs[def.field_key]} idPrefix="common" />
+                    </div>
+                  ))}
+                </details>
+              )}
+            </fieldset>
+
+            <fieldset class="panel">
+              <legend>Confirm</legend>
+              <label class="form-checkbox-group">
+                <input class="form-checkbox" type="checkbox" name="listing_terms_accepted" required />
+                <span>I agree to the listing terms: listing is free, Vows in Vietnam is not my agent, and I can ask for changes or removal at any time. *</span>
+              </label>
+              <label class="form-checkbox-group">
+                <input class="form-checkbox" type="checkbox" name="consent_to_contact" required />
+                <span>Couples and Vows in Vietnam may contact me about weddings. *</span>
+              </label>
+              <p id="claim-error" class="form-alert" role="alert" hidden></p>
+              <button class="btn btn-primary btn-lg" type="submit">Submit for review</button>
+            </fieldset>
+          </form>
+
+          <div id="claim-done" class="state-card" role="status" hidden>
+            <h2>Thank you. Your details are in.</h2>
+            <p>Our team will review them and let you know when your listing is updated. You don't need to do anything else.</p>
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  type Json = { [key: string]: unknown };
+
+  function visible(el: Element): boolean {
+    return !el.closest('[hidden]');
+  }
+
+  function readField(wrap: HTMLElement): unknown {
+    const type = wrap.dataset.type;
+    const input = wrap.querySelector('input, select') as HTMLInputElement | HTMLSelectElement | null;
+    if (type === 'multi_select') {
+      const values = (Array.from(wrap.querySelectorAll('input[type=checkbox]:checked')) as HTMLInputElement[]).map((i) => i.value);
+      return values.length ? values : undefined;
+    }
+    if (type === 'boolean') {
+      const v = input?.value ?? '';
+      return v === '' ? undefined : v === 'true';
+    }
+    if (type === 'number') {
+      const v = (input?.value ?? '').trim();
+      return v === '' ? undefined : Number(v);
+    }
+    if (type === 'range') {
+      const min = (wrap.querySelector('[data-part=min]') as HTMLInputElement | null)?.value.trim() ?? '';
+      const max = (wrap.querySelector('[data-part=max]') as HTMLInputElement | null)?.value.trim() ?? '';
+      const out: Json = {};
+      if (min !== '') out.min = Number(min);
+      if (max !== '') out.max = Number(max);
+      return Object.keys(out).length ? out : undefined;
+    }
+    if (type === 'currency') {
+      const amount = (wrap.querySelector('[data-part=amount]') as HTMLInputElement | null)?.value.trim() ?? '';
+      const currency = (wrap.querySelector('[data-part=currency]') as HTMLSelectElement | null)?.value ?? 'AUD';
+      return amount === '' ? undefined : { amount: Number(amount), currency };
+    }
+    const v = (input?.value ?? '').trim();
+    return v === '' ? undefined : v;
+  }
+
+  const form = (document.querySelector('#claim-form') as HTMLFormElement | null);
+  const categorySelect = (document.querySelector('#category_key') as HTMLSelectElement | null);
+
+  function applyCategory() {
+    const key = categorySelect?.value ?? '';
+    (Array.from(document.querySelectorAll('[data-category]')) as HTMLElement[]).forEach((el) => {
+      el.hidden = el.dataset.category !== key;
+    });
+    (Array.from(document.querySelectorAll('[data-overridden-by]')) as HTMLElement[]).forEach((el) => {
+      const cats = (el.dataset.overriddenBy ?? '').split(' ').filter(Boolean);
+      el.hidden = key !== '' && cats.includes(key);
+    });
+  }
+
+  if (form && categorySelect) {
+    categorySelect.addEventListener('change', applyCategory);
+    applyCategory();
+
+    const errorBox = (document.querySelector('#claim-error') as HTMLElement | null);
+    const showError = (message: string) => {
+      if (!errorBox) return;
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+      errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (errorBox) errorBox.hidden = true;
+      const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? '';
+      const checked = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.checked === true;
+
+      const attributes: Json = {};
+      (Array.from(form.querySelectorAll('.attr-field')) as HTMLElement[]).forEach((wrap) => {
+        if (!visible(wrap)) return;
+        const v = readField(wrap);
+        if (v !== undefined && wrap.dataset.field) attributes[wrap.dataset.field] = v;
+      });
+
+      const payload = {
+        category_key: categorySelect.value,
+        core: {
+          name: value('name'),
+          description: value('description'),
+          email: value('email'),
+          whatsapp: value('whatsapp'),
+          zalo: value('zalo'),
+          phone: value('phone'),
+          instagram: value('instagram'),
+          facebook: value('facebook'),
+          website: value('website'),
+          english_fluency: value('english_fluency'),
+          base_city: value('base_city'),
+          cities_served: (Array.from(form.querySelectorAll('input[name=cities_served]:checked')) as HTMLInputElement[]).map((i) => i.value),
+          price_amount: value('price_amount'),
+          price_currency: value('price_currency'),
+          listing_terms_accepted: checked('listing_terms_accepted'),
+          consent_to_contact: checked('consent_to_contact'),
+        },
+        attributes,
+      };
+
+      const button = (form.querySelector('button[type=submit]') as HTMLButtonElement | null);
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Sending…';
+      }
+      try {
+        const response = await fetch('/api/claim/' + encodeURIComponent(form.dataset.token ?? ''), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; state?: string };
+        if (response.ok && data.ok) {
+          form.hidden = true;
+          const done = (document.querySelector('#claim-done') as HTMLElement | null);
+          if (done) {
+            done.hidden = false;
+            done.scrollIntoView({ behavior: 'smooth' });
+          }
+          return;
+        }
+        if (data.state === 'used') showError('This link has already been used. If that was not you, email hello@vowsinvietnam.com.');
+        else if (data.state === 'expired') showError('This link has expired. Email hello@vowsinvietnam.com for a new one.');
+        else showError(data.error || 'Something went wrong. Please try again.');
+      } catch {
+        showError('We could not reach the server. Check your connection and try again.');
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Submit for review';
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .claim-page { overflow-x: clip; }
+  .claim-wrap { max-width: 46rem; }
+  .claim-wrap h1 { font-size: clamp(2.1rem, 6vw, 3rem); margin: 0.35rem 0 0.75rem; }
+  .note { color: var(--color-text-muted); font-size: var(--text-sm); margin-bottom: var(--space-8); }
+  .panel {
+    border: 1px solid rgba(196, 162, 87, 0.45);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    padding: var(--space-6) var(--space-5);
+    margin: 0 0 var(--space-6);
+    min-width: 0;
+  }
+  .panel > legend {
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    color: var(--color-primary);
+    padding: 0 var(--space-2);
+  }
+  .panel[hidden], [data-overridden-by][hidden] { display: none; }
+  .grid-2 { display: grid; gap: 0 var(--space-4); }
+  @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .pair { display: grid; grid-template-columns: 1fr 7rem; gap: var(--space-3); }
+  :global(.attr-choices) { border: 0; padding: 0; margin: 0 0 var(--space-5); min-width: 0; }
+  :global(.choice-grid) { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+  :global(.choice) {
+    display: flex; gap: var(--space-2); align-items: center; min-height: 44px;
+    padding: 0.4rem 0.7rem; border: 1px solid var(--color-gray-200); border-radius: var(--radius-md);
+    background: var(--color-bg); font-size: var(--text-sm); cursor: pointer;
+  }
+  :global(.choice:has(input:checked)) { border-color: var(--color-primary); background: #fff; }
+  :global(.attr-field .pair) { display: grid; grid-template-columns: 1fr 7rem; gap: var(--space-3); }
+  .more { margin-top: var(--space-4); }
+  .more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--color-primary); font-weight: 500; }
+  .form-checkbox-group { margin-bottom: var(--space-4); align-items: flex-start; }
+  .form-alert { padding: var(--space-4); border-radius: var(--radius-md); background: #f8e8e8; color: var(--color-error); margin: var(--space-4) 0; }
+  .state-card {
+    background: var(--color-surface); border: 1px solid rgba(196, 162, 87, 0.45);
+    border-radius: var(--radius-lg); padding: var(--space-8) var(--space-6); margin-top: var(--space-4);
+  }
+  .state-card h1, .state-card h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); margin-bottom: var(--space-4); }
+  .state-card a { color: var(--color-primary); text-decoration: underline; }
+  .btn-lg { width: 100%; min-height: 48px; }
+  @media (min-width: 640px) { .btn-lg { width: auto; } }
+</style>

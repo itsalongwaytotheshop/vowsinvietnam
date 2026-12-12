@@ -1,0 +1,275 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import MemberNav from '../components/MemberNav.astro';
+import { UUID_RE } from '../lib/api';
+import { COUPLE_PROFILE_COLUMNS, briefSummaryLines, defaultEnquiryMessage, type CoupleProfile } from '../lib/couple';
+import {
+  INBOX_VENDOR_COLUMNS,
+  MESSAGE_COLUMNS,
+  STATUS_LABELS,
+  THREAD_COLUMNS,
+  emailSendingStatus,
+  type EnquiryMessage,
+  type EnquiryThread,
+  type InboxVendor,
+} from '../lib/enquiries';
+import { createServiceClient } from '../lib/supabase-admin';
+import { formatDateTime } from '../lib/vendors';
+
+const { supabase, user } = Astro.locals;
+let loadError = false;
+let profile: CoupleProfile | null = null;
+let threads: EnquiryThread[] = [];
+let vendors: InboxVendor[] = [];
+let messages: EnquiryMessage[] = [];
+let composeVendor: InboxVendor | null = null;
+let selected: EnquiryThread | null = null;
+
+const vendorParam = Astro.url.searchParams.get('vendor') ?? '';
+const threadParam = Astro.url.searchParams.get('thread') ?? '';
+
+if (!supabase || !user) {
+  loadError = true;
+} else {
+  const [profileResult, threadResult] = await Promise.all([
+    supabase.from('couple_profiles').select(COUPLE_PROFILE_COLUMNS).eq('user_id', user.id).maybeSingle(),
+    supabase.from('enquiry_threads').select(THREAD_COLUMNS).order('last_message_at', { ascending: false, nullsFirst: false }),
+  ]);
+  if (profileResult.error || threadResult.error) loadError = true;
+  profile = (profileResult.data as unknown as CoupleProfile | null) ?? null;
+  threads = (threadResult.data ?? []) as unknown as EnquiryThread[];
+
+  const vendorIds = new Set(threads.map((t) => t.vendor_id));
+  if (UUID_RE.test(vendorParam)) vendorIds.add(vendorParam);
+  if (vendorIds.size) {
+    const vendorResult = await supabase.from('vendors').select(INBOX_VENDOR_COLUMNS).in('id', [...vendorIds]);
+    vendors = (vendorResult.data ?? []) as unknown as InboxVendor[];
+  }
+  if (UUID_RE.test(vendorParam)) composeVendor = vendors.find((v) => v.id === vendorParam) ?? null;
+
+  selected =
+    threads.find((t) => t.id === threadParam) ??
+    (composeVendor ? threads.find((t) => t.vendor_id === composeVendor?.id) : undefined) ??
+    (composeVendor ? null : threads[0] ?? null);
+
+  if (selected) {
+    const messageResult = await supabase.from('enquiry_messages').select(MESSAGE_COLUMNS).eq('thread_id', selected.id).order('created_at');
+    messages = (messageResult.data ?? []) as unknown as EnquiryMessage[];
+    if (selected.couple_unread > 0) {
+      // Ownership is proven by the RLS read above; the write needs the service role.
+      const admin = createServiceClient();
+      await admin?.from('enquiry_threads').update({ couple_unread: 0 }).eq('id', selected.id);
+      selected = { ...selected, couple_unread: 0 };
+      threads = threads.map((t) => (t.id === selected?.id ? { ...t, couple_unread: 0 } : t));
+    }
+  }
+}
+
+const vendorFor = (id: string) => vendors.find((v) => v.id === id);
+const selectedVendor = selected ? vendorFor(selected.vendor_id) ?? null : composeVendor;
+const composeTarget = selectedVendor ?? composeVendor;
+const isNewThread = Boolean(composeVendor && !selected);
+const sending = emailSendingStatus();
+const briefLines = profile ? briefSummaryLines(profile) : [];
+const returnTo = '/inbox' + (vendorParam ? '?vendor=' + encodeURIComponent(vendorParam) : '');
+---
+
+<BaseLayout title="Enquiry inbox" description="Your conversations with wedding vendors in Vietnam." noindex>
+  <PageHero eyebrow="Members" title="Enquiry inbox." lede="Every vendor conversation in one place. Vendors reply by email and their answers land here." />
+  <section class="section inbox-page">
+    <div class="container">
+      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Inbox', href: '/inbox' }]} />
+      <MemberNav current="inbox" />
+
+      {loadError && <p class="form-alert" role="alert">Your inbox could not be loaded. Please refresh the page.</p>}
+      {vendorParam && !composeVendor && !loadError && (
+        <p class="form-alert" role="alert">That vendor could not be found. Pick one from the <a href="/directory">directory</a>.</p>
+      )}
+      {!sending.enabled && (
+        <p class="notice">Heads up: {sending.reason} Enquiries you write are saved as drafts in this inbox and sent once delivery is switched on.</p>
+      )}
+
+      <div class="inbox-layout">
+        <aside class="thread-list" aria-label="Conversations">
+          <h2>Conversations</h2>
+          {threads.length === 0 && <p class="muted">No enquiries yet. Find a vendor in the <a href="/directory">directory</a> and press Enquire.</p>}
+          <ul>
+            {threads.map((thread) => {
+              const v = vendorFor(thread.vendor_id);
+              return (
+                <li>
+                  <a class="thread-link" href={'/inbox?thread=' + thread.id} aria-current={selected?.id === thread.id ? 'true' : undefined}>
+                    <span class="thread-name">{v?.name ?? 'Vendor'}</span>
+                    <span class="thread-meta">
+                      <span class={'status status-' + thread.status}>{STATUS_LABELS[thread.status] ?? thread.status}</span>
+                      {thread.couple_unread > 0 && <span class="unread">{thread.couple_unread} new</span>}
+                    </span>
+                    {thread.last_message_at && <span class="thread-time">{formatDateTime(thread.last_message_at)}</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </aside>
+
+        <div class="conversation">
+          {!selected && !composeVendor && threads.length > 0 && <p class="muted">Choose a conversation.</p>}
+
+          {selectedVendor && (
+            <header class="conversation-head">
+              <h2>{selectedVendor.name}</h2>
+              <p class="muted">
+                {[selectedVendor.category, selectedVendor.city].filter(Boolean).join(' · ')}
+                {' · '}<a href={'/directory/' + encodeURIComponent(selectedVendor.slug)}>View listing</a>
+              </p>
+              {selected && <p class="muted">{selected.subject}</p>}
+            </header>
+          )}
+
+          {selected && (
+            <ol class="messages">
+              {messages.length === 0 && <li class="muted">No messages yet.</li>}
+              {messages.map((m) => (
+                <li class={'message message-' + m.direction}>
+                  <p class="message-who">
+                    {m.direction === 'couple_to_vendor' ? 'You' : m.direction === 'vendor_to_couple' ? selectedVendor?.name ?? 'Vendor' : 'Vows in Vietnam'}
+                    <span> · {formatDateTime(m.created_at)}</span>
+                  </p>
+                  {m.flagged ? <p class="muted">This message is being checked by our team and will appear shortly.</p> : <p class="message-body">{m.body_text}</p>}
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {composeTarget && !loadError && (
+            !profile ? (
+              <div class="compose-card">
+                <h3>Add your wedding brief first</h3>
+                <p>It takes two minutes and means vendors can answer properly the first time.</p>
+                <a class="btn btn-primary" href={'/brief?next=' + encodeURIComponent(returnTo)}>Write your brief</a>
+              </div>
+            ) : (
+              <form id="compose" class="compose-card" data-vendor={composeTarget.id}>
+                <h3>{isNewThread ? 'Enquire with ' + composeTarget.name : 'Send a follow-up'}</h3>
+                {isNewThread && (
+                  <div class="form-group">
+                    <label class="form-label" for="subject">Subject</label>
+                    <input class="form-input" id="subject" name="subject" maxlength="200" value={'Wedding enquiry' + (profile.partner_names ? ' from ' + profile.partner_names : '')} />
+                  </div>
+                )}
+                <div class="form-group">
+                  <label class="form-label" for="message">Message</label>
+                  <textarea class="form-textarea" id="message" name="message" rows={isNewThread ? 8 : 4} maxlength="5000" required>{isNewThread ? defaultEnquiryMessage(profile, composeTarget.name) : ''}</textarea>
+                </div>
+                {isNewThread && (
+                  profile.consent_share_brief && briefLines.length > 0 ? (
+                    <details class="brief-preview">
+                      <summary>Your brief summary will be attached</summary>
+                      <ul>{briefLines.map((line) => <li>{line}</li>)}</ul>
+                      <p class="muted"><a href="/brief">Edit your brief</a></p>
+                    </details>
+                  ) : (
+                    <p class="muted">Your brief summary is not shared. <a href="/brief">Change this</a>.</p>
+                  )
+                )}
+                <p id="compose-error" class="form-alert" role="alert" hidden></p>
+                <button class="btn btn-primary" type="submit">{sending.enabled ? 'Send' : 'Save draft'}</button>
+              </form>
+            )
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = (document.querySelector('#compose') as HTMLFormElement | null);
+  if (form) {
+    const errorBox = (document.querySelector('#compose-error') as HTMLElement | null);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (errorBox) errorBox.hidden = true;
+      const message = (form.elements.namedItem('message') as HTMLTextAreaElement | null)?.value.trim() ?? '';
+      const subject = (form.elements.namedItem('subject') as HTMLInputElement | null)?.value.trim() ?? '';
+      const button = (form.querySelector('button[type=submit]') as HTMLButtonElement | null);
+      if (button) button.disabled = true;
+      try {
+        const response = await fetch('/api/enquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ vendor_id: form.dataset.vendor, message, subject }),
+        });
+        const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; thread_id?: string; note?: string | null };
+        if (response.ok && data.ok && data.thread_id) {
+          const url = '/inbox?thread=' + encodeURIComponent(data.thread_id) + (data.note ? '&saved=draft' : '');
+          window.location.assign(url);
+          return;
+        }
+        if (data.error === 'brief-required') {
+          window.location.assign('/brief?next=' + encodeURIComponent(window.location.pathname + window.location.search));
+          return;
+        }
+        if (errorBox) {
+          errorBox.textContent = data.error || 'Your enquiry could not be sent. Please try again.';
+          errorBox.hidden = false;
+        }
+      } catch {
+        if (errorBox) {
+          errorBox.textContent = 'We could not reach the server. Please try again.';
+          errorBox.hidden = false;
+        }
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .inbox-page { overflow-x: clip; }
+  .notice {
+    margin: var(--space-4) 0 0; padding: var(--space-4); border-radius: var(--radius-md);
+    background: var(--color-surface); border-left: 3px solid var(--color-accent); font-size: var(--text-sm);
+  }
+  .inbox-layout { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+  @media (min-width: 900px) { .inbox-layout { grid-template-columns: 18rem 1fr; } }
+  .thread-list h2, .conversation-head h2 { font-size: var(--text-2xl); margin-bottom: var(--space-3); }
+  .thread-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .thread-link {
+    display: grid; gap: 0.2rem; padding: var(--space-3) var(--space-4); min-height: 44px;
+    border: 1px solid rgba(196, 162, 87, 0.4); border-radius: var(--radius-md); background: var(--color-surface); color: inherit;
+  }
+  .thread-link[aria-current='true'] { border-color: var(--color-primary); background: #fff; }
+  .thread-name { font-weight: 600; overflow-wrap: anywhere; }
+  .thread-meta { display: flex; gap: var(--space-2); flex-wrap: wrap; font-size: var(--text-xs); }
+  .thread-time { font-size: var(--text-xs); color: var(--color-text-muted); }
+  .status { padding: 0.05rem 0.5rem; border-radius: var(--radius-full); background: var(--color-warm-gray); color: var(--color-text-muted); }
+  .status-replied, .status-quoted, .status-booked { background: #e7f3ec; color: var(--color-success); }
+  .unread { padding: 0.05rem 0.5rem; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-accent-light); font-weight: 600; }
+  .conversation { min-width: 0; }
+  .conversation-head { border-bottom: 1px solid rgba(196, 162, 87, 0.45); padding-bottom: var(--space-3); margin-bottom: var(--space-4); }
+  .messages { list-style: none; margin: 0 0 var(--space-6); padding: 0; display: grid; gap: var(--space-3); }
+  .message { padding: var(--space-4); border-radius: var(--radius-md); max-width: 44rem; }
+  .message-couple_to_vendor { background: #fff; border: 1px solid var(--color-gray-200); margin-left: auto; }
+  .message-vendor_to_couple { background: var(--color-surface); border: 1px solid rgba(196, 162, 87, 0.5); }
+  .message-system { background: var(--color-warm-gray); font-size: var(--text-sm); }
+  .message-who { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 600; margin-bottom: var(--space-2); }
+  .message-who span { font-weight: 400; }
+  .message-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .compose-card {
+    background: var(--color-surface); border: 1px solid rgba(196, 162, 87, 0.45);
+    border-radius: var(--radius-lg); padding: var(--space-6) var(--space-5);
+  }
+  .compose-card h3 { font-size: var(--text-2xl); margin-bottom: var(--space-4); }
+  .brief-preview { margin-bottom: var(--space-4); font-size: var(--text-sm); }
+  .brief-preview summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--color-primary); }
+  .muted { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .muted a, .notice a, .form-alert a { color: var(--color-primary); text-decoration: underline; }
+  .form-alert { padding: var(--space-4); border-radius: var(--radius-md); background: #f8e8e8; color: var(--color-error); margin: var(--space-4) 0; }
+  .btn { min-height: 44px; }
+</style>

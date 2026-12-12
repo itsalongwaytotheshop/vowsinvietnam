@@ -1,0 +1,36 @@
+---
+interface Props {
+  current?: 'directory' | 'brief' | 'inbox';
+}
+const { current } = Astro.props;
+const links = [
+  { key: 'directory', href: '/directory', label: 'Directory' },
+  { key: 'brief', href: '/brief', label: 'Wedding brief' },
+  { key: 'inbox', href: '/inbox', label: 'Enquiry inbox' },
+] as const;
+---
+
+<nav class="member-nav" aria-label="Members">
+  {links.map((link) => (
+    <a href={link.href} aria-current={current === link.key ? 'page' : undefined}>{link.label}</a>
+  ))}
+</nav>
+
+<style>
+  .member-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+  }
+  .member-nav a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text-muted);
+    border-bottom: 1px solid transparent;
+  }
+  .member-nav a:hover { color: var(--color-primary); border-bottom-color: var(--color-accent); }
+  .member-nav a[aria-current='page'] { color: var(--color-primary); font-weight: 600; border-bottom-color: var(--color-accent); }
+</style>

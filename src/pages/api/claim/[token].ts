@@ -1,0 +1,137 @@
+import type { APIRoute } from 'astro';
+import { clientKey, json, rateLimiter, readJsonBody } from '../../../lib/api';
+import { lookupClaim, parseClaimSubmission } from '../../../lib/claim';
+import { isSameOriginPost } from '../../../lib/http.mjs';
+import { createServiceClient } from '../../../lib/supabase-admin';
+
+export const prerender = false;
+
+const lookupLimit = rateLimiter(10 * 60 * 1000, 60);
+const submitLimit = rateLimiter(10 * 60 * 1000, 10);
+
+const STATE_STATUS = { invalid: 404, expired: 410, used: 409, unavailable: 503 } as const;
+
+export const GET: APIRoute = async ({ params, request, clientAddress }) => {
+  if (!lookupLimit(clientKey(request, () => clientAddress))) return json({ ok: false, error: 'rate-limit' }, 429);
+  const admin = createServiceClient();
+  if (!admin) return json({ ok: false, state: 'unavailable' }, 503);
+
+  const claim = await lookupClaim(admin, params.token ?? '', { markOpened: true, withSchema: true });
+  if (claim.state !== 'ok' || !claim.vendor) {
+    return json({ ok: false, state: claim.state }, STATE_STATUS[claim.state as keyof typeof STATE_STATUS] ?? 404);
+  }
+  const vendor = claim.vendor;
+  const categoryKey = vendor.category_key;
+  return json({
+    ok: true,
+    state: 'ok',
+    vendor: {
+      id: vendor.id,
+      name: vendor.name,
+      category: vendor.category,
+      category_key: vendor.category_key,
+      city: vendor.city,
+      region: vendor.region,
+      province: vendor.province,
+      description: vendor.description,
+      website: vendor.website,
+      email: vendor.email,
+      phone: vendor.phone,
+      whatsapp: vendor.whatsapp,
+      instagram: vendor.instagram,
+      facebook: vendor.facebook,
+      zalo: vendor.zalo,
+      cities_served: vendor.cities_served,
+      claim_status: vendor.claim_status,
+      attributes: vendor.attributes ?? {},
+    },
+    categories: claim.categories,
+    attribute_defs: claim.defs.filter((def) => def.scope === 'common' || def.scope === categoryKey),
+  });
+};
+
+export const POST: APIRoute = async ({ params, request, clientAddress }) => {
+  if (!isSameOriginPost(request)) return json({ ok: false, error: 'forbidden' }, 403);
+  if (!submitLimit(clientKey(request, () => clientAddress))) {
+    return json({ ok: false, error: 'Too many attempts. Please wait a few minutes and try again.' }, 429);
+  }
+  const admin = createServiceClient();
+  if (!admin) return json({ ok: false, state: 'unavailable', error: 'The form is not available right now.' }, 503);
+
+  const body = await readJsonBody(request, 80_000);
+  if (!body.ok) return json({ ok: false, error: 'The form could not be read. Please try again.' }, body.status);
+
+  const claim = await lookupClaim(admin, params.token ?? '', { withSchema: true });
+  if (claim.state !== 'ok' || !claim.vendor || !claim.tokenId) {
+    return json({ ok: false, state: claim.state }, STATE_STATUS[claim.state as keyof typeof STATE_STATUS] ?? 404);
+  }
+
+  const parsed = parseClaimSubmission(body.value, claim.vendor, claim.categories, claim.defs);
+  if (!parsed.ok) return json({ ok: false, error: parsed.error }, 422);
+  const submission = parsed.value;
+
+  // Same check the vendor_submissions trigger runs, so we can show a friendly message first.
+  const check = await admin.rpc('validate_vendor_attributes', {
+    p_category: submission.categoryKey,
+    p_attrs: submission.attributes,
+  });
+  if (check.error) {
+    console.error('validate_vendor_attributes failed');
+    return json({ ok: false, error: 'We could not check your answers. Please try again.' }, 502);
+  }
+  if (typeof check.data === 'string' && check.data) {
+    return json({ ok: false, error: 'Please check your answers: ' + check.data }, 422);
+  }
+
+  // Consume the token first, conditionally, so a double submit cannot create two submissions.
+  const consumedAt = new Date().toISOString();
+  const consumed = await admin
+    .from('vendor_claim_tokens')
+    .update({ consumed_at: consumedAt })
+    .eq('id', claim.tokenId)
+    .is('consumed_at', null)
+    .is('revoked_at', null)
+    .gt('expires_at', consumedAt)
+    .select('id');
+  if (consumed.error) {
+    console.error('claim token consume failed');
+    return json({ ok: false, error: 'Something went wrong. Please try again.' }, 502);
+  }
+  if (!consumed.data?.length) return json({ ok: false, state: 'used' }, 409);
+
+  const inserted = await admin
+    .from('vendor_submissions')
+    .insert({
+      vendor_id: claim.vendor.id,
+      token_id: claim.tokenId,
+      source: 'magic_link_form',
+      category_key: submission.categoryKey,
+      contact: submission.contact,
+      attributes: submission.attributes,
+      diff: submission.diff,
+      status: 'pending',
+    })
+    .select('id')
+    .single();
+  if (inserted.error) {
+    console.error('vendor submission insert failed', inserted.error.code);
+    await admin.from('vendor_claim_tokens').update({ consumed_at: null }).eq('id', claim.tokenId);
+    return json({ ok: false, error: 'Your details could not be saved. Please try again.' }, 502);
+  }
+
+  // Schema allows unclaimed | invited | claimed | verified. Never downgrade a verified listing.
+  const vendorUpdate = await admin
+    .from('vendors')
+    .update({ claim_status: 'claimed' })
+    .eq('id', claim.vendor.id)
+    .in('claim_status', ['unclaimed', 'invited']);
+  if (vendorUpdate.error) console.error('vendor claim_status update failed');
+
+  const outreachUpdate = await admin
+    .from('vendor_outreach_state')
+    .update({ state: 'claimed', stop_reason: 'claim_form_submitted', next_action_at: null, updated_at: consumedAt })
+    .eq('vendor_id', claim.vendor.id);
+  if (outreachUpdate.error) console.error('vendor outreach state update failed');
+
+  return json({ ok: true, submission_id: inserted.data.id });
+};
