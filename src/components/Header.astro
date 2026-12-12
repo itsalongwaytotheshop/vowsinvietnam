@@ -101,11 +101,11 @@ const destinationsByRegion = {
           <a href="/blog" class="nav-link">Blog</a>
         </li>
         
-        <li class="nav-item">
+        <li class="nav-item nav-item-secondary">
           <a href="/how-it-works" class="nav-link">How It Works</a>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item nav-item-secondary">
           <a href="/our-story" class="nav-link">Our Story</a>
         </li>
         <li class="nav-item" data-auth="in" hidden>
@@ -286,10 +286,18 @@ const destinationsByRegion = {
     font-family: inherit;
   }
 
+  .nav .nav-link {
+    white-space: nowrap;
+  }
+
   /* Signed-in members get more links; keep them on one line on smaller laptops. */
   @media (min-width: 1024px) and (max-width: 1279px) {
     .nav-link {
       padding: var(--space-3) var(--space-2);
+    }
+
+    .nav-list:has(> [data-auth='in']:not([hidden])) .nav-item-secondary {
+      display: none;
     }
   }
 
