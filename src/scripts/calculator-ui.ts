@@ -48,7 +48,19 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-export function mountCalculator() {
+export interface CalculatorRenderState {
+  estimate: Estimate;
+  unlocked: boolean;
+  currency: CurrencyCode;
+  destinationName: string;
+}
+
+export interface CalculatorHooks {
+  /** Runs after every render, once the core panels are painted. */
+  onRender?: (state: CalculatorRenderState) => void;
+}
+
+export function mountCalculator(hooks: CalculatorHooks = {}) {
   const guests = must<HTMLInputElement>('guests');
   const nights = must<HTMLInputElement>('nights');
   const destination = must<HTMLSelectElement>('destination');
@@ -199,6 +211,8 @@ export function mountCalculator() {
       nights: String(input.nights),
       items: encodeItems(input.lines),
     });
+    const mode = new URLSearchParams(location.search).get('mode');
+    if (mode === 'detailed') params.set('mode', mode);
     const next = `${location.pathname}?${params.toString()}`;
     if (`${location.pathname}${location.search}` !== next) {
       history.replaceState(null, '', next);
@@ -380,6 +394,7 @@ export function mountCalculator() {
     writeUrl(input);
     if (unlocked) paintResult(estimate);
     else paintLocked(estimate);
+    hooks.onRender?.({ estimate, unlocked, currency, destinationName: destinationName() });
     return estimate;
   }
 

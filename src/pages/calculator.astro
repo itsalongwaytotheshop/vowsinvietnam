@@ -1,13 +1,12 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { DESTINATION_REGIONS } from '../config';
+import { DESTINATION_REGIONS, type DestinationSlug } from '../config';
 import { CURRENCY_CODES, exchangeRateNote } from '../data/exchange-rates';
 import { PRICE_BOOK, lineBadge } from '../data/price-book';
 import { PRESETS, presetById } from '../data/presets';
-import { MONTHS, seasonFor, seasonSentence } from '../data/seasons';
+import { DESTINATION_FACTOR, MONTHS, seasonFor, seasonSentence } from '../data/seasons';
 import { FLIGHTS_SENTENCE } from '../lib/calculator';
 import { getDestinations } from '../lib/content';
 import { getImage } from '../lib/images';
@@ -15,6 +14,27 @@ import { calculatorJsonLd } from '../lib/seo';
 import { keyPage } from '../lib/site-facts';
 
 const destinations = await getDestinations();
+const FEATURED: DestinationSlug[] = ['hoi-an', 'da-nang', 'phu-quoc', 'nha-trang', 'ha-long-bay', 'da-lat'];
+const regionName = (slug: DestinationSlug) =>
+  (Object.values(DESTINATION_REGIONS).find((region) => region.slugs.includes(slug))?.name ?? '') + ' Vietnam';
+const costTag = (slug: DestinationSlug) => {
+  const factor = DESTINATION_FACTOR[slug];
+  if (factor < 0.95) return 'Good value';
+  if (factor <= 1.06) return 'Typical cost';
+  return 'Premium';
+};
+const destCard = (slug: DestinationSlug) => {
+  const item = destinations.find((destination) => destination.data.slug === slug);
+  return item ? { slug, name: item.data.name, tagline: item.data.tagline as string, region: regionName(slug), cost: costTag(slug) } : undefined;
+};
+const featured = FEATURED.map(destCard).filter((item) => item !== undefined);
+const otherGroups = (['central', 'south', 'north'] as const).map((key) => ({
+  name: DESTINATION_REGIONS[key].name + ' Vietnam',
+  items: DESTINATION_REGIONS[key].slugs
+    .filter((slug) => !FEATURED.includes(slug))
+    .map(destCard)
+    .filter((item) => item !== undefined),
+}));
 const grouped = (['central', 'south', 'north'] as const).map((key) => ({
   name: DESTINATION_REGIONS[key].name,
   items: DESTINATION_REGIONS[key].slugs
@@ -29,6 +49,13 @@ const presets = PRESETS.map((preset) => {
 });
 const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
 const page = keyPage('/calculator');
+const guestPresets = [
+  { label: 'Intimate', value: 20 },
+  { label: 'Classic', value: 50 },
+  { label: 'Celebration', value: 80 },
+  { label: 'Grand', value: 120 },
+];
+const steps = ['Guests', 'Destination', 'Style & month', 'Your estimate'];
 ---
 
 <BaseLayout
@@ -36,38 +63,47 @@ const page = keyPage('/calculator');
   description={page.description}
   jsonLd={calculatorJsonLd()}
 >
-  <PageHero
-    eyebrow="Budget"
-    title="A tighter wedding estimate."
-    lede="Set the guest list, the place and the month, pick a style, then switch each line on or off. The range stays hidden until you leave an email, so we can send it and help you plan. Nothing on this page is a supplier quote."
-  />
-
   <div class="calc-page">
+    <section class="calc-hero">
+      <div class="container">
+        <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Calculator', href: '/calculator' }]} />
+        <p class="calc-badge">Interactive wedding budget calculator</p>
+        <h1 class="calc-title">What would your Vietnam wedding cost?</h1>
+        <p class="calc-sub">Four quick steps to a tailored estimate, built from real Vietnam pricing. Not a supplier quote.</p>
+        <div class="mode-switch" role="group" aria-label="Calculator mode">
+          <button type="button" data-mode-switch="quick" aria-pressed="true">
+            <span class="mode-name">Quick estimate</span><span class="mode-meta">60 seconds</span>
+          </button>
+          <button type="button" data-mode-switch="detailed" aria-pressed="false">
+            <span class="mode-name">Detailed breakdown</span><span class="mode-meta">Every line item</span>
+          </button>
+        </div>
+        <noscript>
+          <p class="form-hint">The total needs JavaScript. You can still <a href="/enquire">ask a planner</a> and they will estimate it with you.</p>
+        </noscript>
+      </div>
+    </section>
+
     <div class="container">
-      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Calculator', href: '/calculator' }]} />
-      <noscript>
-        <p class="form-hint">The total needs JavaScript. You can still <a href="/enquire">ask a planner</a> and they will estimate it with you.</p>
-      </noscript>
-    </div>
+      <div id="calculator" class="calc-shell" data-mode="quick" data-step="1">
+        <div class="calc-main" id="calc-main">
+          <nav class="calc-stepper" aria-label="Calculator steps">
+            <div class="stepper-track" aria-hidden="true"><span id="stepper-fill" class="stepper-fill"></span></div>
+            <ol>
+              {steps.map((name, index) => (
+                <li class={index === 0 ? 'is-current' : ''}>
+                  <button type="button" data-goto-step={index + 1} aria-current={index === 0 ? 'step' : undefined}>
+                    <span class="step-dot" aria-hidden="true"><span class="step-num">{index + 1}</span><span class="step-check">✓</span></span>
+                    <span class="step-name">{name}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p class="step-count" id="step-count" aria-live="polite">Step 1 of 4</p>
+          </nav>
 
-    <div id="calculator">
-      <section class="section" aria-labelledby="basics-title">
-        <div class="container calc-narrow">
-          <h2 id="basics-title">Basics</h2>
-          <p class="calc-intro">{FLIGHTS_SENTENCE}</p>
-
-          <div class="form-group">
-            <label class="form-label" for="guests">Number of guests</label>
-            <div class="stepper">
-              <button type="button" id="guests-dec" aria-label="Fewer guests">−</button>
-              <input id="guests" type="number" inputmode="numeric" min="2" max="200" value="40" />
-              <button type="button" id="guests-inc" aria-label="More guests">+</button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="destination">Destination</label>
-            <select class="form-select" id="destination">
+          <div class="sr-only" aria-hidden="true">
+            <select id="destination" tabindex="-1">
               {grouped.map((group) => (
                 <optgroup label={group.name}>
                   {group.items.map((item) => (
@@ -76,45 +112,131 @@ const page = keyPage('/calculator');
                 </optgroup>
               ))}
             </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="month">Month</label>
-            <select class="form-select" id="month">
+            <select id="month" tabindex="-1">
               {MONTHS.map((item) => (
                 <option value={item.value} selected={item.value === 3}>{item.name}</option>
               ))}
             </select>
           </div>
 
-          <p id="season-readout" class="season-readout" aria-live="polite">{openingSeason}</p>
-        </div>
-      </section>
+          <section class="step-panel is-active" data-step-panel="1" aria-labelledby="step1-title">
+            <p class="step-eyebrow">Step 1 of 4</p>
+            <h2 class="step-title" id="step1-title" tabindex="-1">How many guests are you inviting?</h2>
+            <p class="step-hint">A rough number is fine. You can change it any time.</p>
+            <div class="guest-readout" aria-hidden="true"><span id="guests-readout">40</span> guests</div>
+            <input class="guest-range" id="guests-range" type="range" min="2" max="200" step="1" value="40" aria-label="Number of guests" />
+            <div class="range-scale" aria-hidden="true"><span>2</span><span>100</span><span>200</span></div>
+            <div class="guest-row">
+              <div class="stepper">
+                <button type="button" id="guests-dec" aria-label="Fewer guests">−</button>
+                <label class="sr-only" for="guests">Number of guests</label>
+                <input id="guests" type="number" inputmode="numeric" min="2" max="200" value="40" />
+                <button type="button" id="guests-inc" aria-label="More guests">+</button>
+              </div>
+              <div class="chip-row" role="group" aria-label="Quick guest counts">
+                {guestPresets.map((chip) => (
+                  <button type="button" class="chip" data-guests={chip.value} aria-pressed="false">{chip.label} · {chip.value}</button>
+                ))}
+              </div>
+            </div>
+            <p class="form-hint">{FLIGHTS_SENTENCE}</p>
+            <div class="step-nav">
+              <span></span>
+              <button type="button" class="btn btn-primary step-next" data-next>Next: destination →</button>
+            </div>
+          </section>
 
-      <section class="section section-alt" aria-labelledby="style-title">
-        <div class="container">
-          <h2 id="style-title">Style</h2>
-          <p class="calc-intro">Five starting points. You can change every line afterwards.</p>
-          <div class="preset-grid" role="radiogroup" aria-label="Wedding style">
-            {presets.map(({ preset, image }) => (
-              <label class="preset-card">
-                <input type="radio" name="preset" value={preset.id} checked={preset.id === initial.id} />
-                <Image src={image} alt={preset.imageAlt} widths={[480, 720]} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 45vw, 100vw" />
-                <span class="preset-copy">
-                  <span class="preset-name">{preset.name}</span>
-                  <span class="preset-summary">{preset.summary}</span>
-                </span>
+          <section class="step-panel" data-step-panel="2" aria-labelledby="step2-title">
+            <p class="step-eyebrow">Step 2 of 4</p>
+            <h2 class="step-title" id="step2-title" tabindex="-1">Where in Vietnam?</h2>
+            <p class="step-hint">Six favourites with Australian couples. Prices move with the place.</p>
+            <div class="dest-grid" role="radiogroup" aria-label="Destination">
+              {featured.map((item) => (
+                <label class="dest-card">
+                  <input type="radio" name="dest-choice" value={item.slug} checked={item.slug === 'hoi-an'} />
+                  <span class="dest-top"><span class="dest-name">{item.name}</span><span class="dest-cost">{item.cost}</span></span>
+                  <span class="dest-region">{item.region}</span>
+                  <span class="dest-tagline">{item.tagline}</span>
+                </label>
+              ))}
+            </div>
+            <div id="more-destinations" hidden>
+              {otherGroups.map((group) => (
+                <div class="dest-group">
+                  <p class="dest-group-name">{group.name}</p>
+                  <div class="dest-grid dest-grid-compact" role="radiogroup" aria-label={group.name}>
+                    {group.items.map((item) => (
+                      <label class="dest-card">
+                        <input type="radio" name="dest-choice" value={item.slug} />
+                        <span class="dest-top"><span class="dest-name">{item.name}</span><span class="dest-cost">{item.cost}</span></span>
+                        <span class="dest-tagline">{item.tagline}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button type="button" class="link-btn" id="more-destinations-toggle" aria-expanded="false" aria-controls="more-destinations">Show all 16 destinations</button>
+            <div class="step-nav">
+              <button type="button" class="btn btn-outline step-back" data-back>← Back</button>
+              <button type="button" class="btn btn-primary step-next" data-next>Next: style & month →</button>
+            </div>
+          </section>
+
+          <section class="step-panel" data-step-panel="3" aria-labelledby="step3-title">
+            <p class="step-eyebrow">Step 3 of 4</p>
+            <h2 class="step-title" id="step3-title" tabindex="-1">Your style and timing</h2>
+            <p class="step-hint">Pick the closest feel. Every line can be tuned later in the detailed breakdown.</p>
+            <div class="preset-grid" role="radiogroup" aria-label="Wedding style">
+              {presets.map(({ preset, image }) => (
+                <label class="preset-card">
+                  <input type="radio" name="preset" value={preset.id} checked={preset.id === initial.id} />
+                  <Image src={image} alt={preset.imageAlt} widths={[240, 480]} sizes="(min-width: 1000px) 160px, 40vw" />
+                  <span class="preset-copy">
+                    <span class="preset-name">{preset.name}</span>
+                    <span class="preset-summary">{preset.summary}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            <div class="month-head">
+              <h3 class="month-title">Which month?</h3>
+              <span class="season-badge" data-season-badge data-season="peak">Peak season</span>
+            </div>
+            <div class="month-grid" role="radiogroup" aria-label="Wedding month">
+              {MONTHS.map((item) => (
+                <label class="month-pill" data-season={seasonFor('hoi-an', item.value)}>
+                  <input type="radio" name="month-choice" value={item.value} checked={item.value === 3} />
+                  <span class="month-name">{item.name.slice(0, 3)}</span>
+                  <span class="month-season">{seasonFor('hoi-an', item.value)}</span>
+                </label>
+              ))}
+            </div>
+            <div class="season-legend" aria-hidden="true">
+              <span><i data-season="peak"></i>Peak</span><span><i data-season="shoulder"></i>Shoulder</span><span><i data-season="quiet"></i>Quiet</span>
+            </div>
+            <p id="season-readout" class="season-readout" aria-live="polite">{openingSeason}</p>
+            <p id="season-note" class="sr-only"></p>
+            <div class="step-nav">
+              <button type="button" class="btn btn-outline step-back" data-back>← Back</button>
+              <button type="button" class="btn btn-primary step-next" data-next>See my estimate →</button>
+            </div>
+          </section>
+
+          <section class="step-panel step-lines" id="calc-lines" data-step-panel="lines" aria-labelledby="lines-title">
+            <p class="step-eyebrow">Detailed breakdown</p>
+            <h2 class="step-title" id="lines-title" tabindex="-1">Customise every line item</h2>
+            <p class="step-hint">Switch a line off, pick Budget, Mid or Premium, or type a quote you already have. Figures are dated 10 December 2026.</p>
+            <div class="tax-row">
+              <label class="line-toggle">
+                <input id="include-tax" type="checkbox" />
+                <span>Include tax and service charges (++)</span>
               </label>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="lines-title">
-        <div class="container">
-          <h2 id="lines-title">Line by line</h2>
-          <p class="calc-intro">Switch a line off, pick Budget, Mid or Premium, or type a quote you already have. Figures are dated 10 December 2026.</p>
-          <!-- Placeholder: what guests pay for rooms. Hidden until that note is ready. -->
+              <p class="form-hint">
+                Approximate. Vietnamese hotels often add about 15% on top of a “++” price: 5% service and 10% VAT. This adds that only to hotel lines that are still estimates (venue, meals, drinks and the couple’s room). A figure you type into “I have a quote” is used as you typed it.
+              </p>
+            </div>
           <div class="line-grid">
             {PRICE_BOOK.map((line) => {
               const choice = initial.lines[line.id];
@@ -165,29 +287,23 @@ const page = keyPage('/calculator');
               );
             })}
           </div>
-        </div>
-      </section>
 
-      <section class="section section-alt" id="calculator-result" aria-labelledby="result-title">
-        <div class="container calc-narrow">
-          <h2 id="result-title">Your estimate</h2>
-          <div class="currency-row" role="group" aria-label="Currency">
-            {CURRENCY_CODES.map((code) => (
-              <button type="button" class="currency" data-currency={code} aria-pressed={code === 'AUD' ? 'true' : 'false'}>{code}</button>
-            ))}
-          </div>
-          <p class="form-hint">{exchangeRateNote()}</p>
+          </section>
 
-          <div class="tax-row">
-            <label class="line-toggle">
-              <input id="include-tax" type="checkbox" />
-              <span>Include tax and service charges (++)</span>
-            </label>
-            <p class="form-hint">
-              Approximate. Vietnamese hotels often add about 15% on top of a “++” price: 5% service and 10% VAT. This adds that only to hotel lines that are still estimates (venue, meals, drinks and the couple’s room). A figure you type into “I have a quote” is used as you typed it.
-            </p>
-          </div>
+          <section class="step-panel" id="calculator-result" data-step-panel="4" aria-labelledby="result-title">
+            <p class="step-eyebrow">Step 4 of 4</p>
+            <h2 class="step-title" id="result-title" tabindex="-1">Your Vietnam wedding estimate</h2>
+            <ul class="recap" aria-label="Your choices">
+              <li><button type="button" data-goto-step="1"><span class="recap-k">Guests</span><span id="recap-guests">40 guests</span></button></li>
+              <li><button type="button" data-goto-step="2"><span class="recap-k">Destination</span><span id="recap-destination">Hoi An</span></button></li>
+              <li><button type="button" data-goto-step="3"><span class="recap-k">Style</span><span id="recap-style">{initial.name}</span></button></li>
+              <li><button type="button" data-goto-step="3"><span class="recap-k">Month</span><span id="recap-month">March</span></button></li>
+            </ul>
 
+
+
+            <div id="calculator-gate" class="gate-wrap">
+              <p class="gate-lead"><strong>Your estimate is ready.</strong> Where should we send it? We’ll show it here straight away.</p>
           <form id="calc-gate" class="calc-gate" novalidate>
             <div class="form-honeypot" aria-hidden="true">
               <label for="company_website">Company website</label>
@@ -214,466 +330,395 @@ const page = keyPage('/calculator');
           </form>
           <p id="gate-error" class="form-error" role="alert" hidden></p>
 
-          <div id="calc-result-panel" class="result-panel" hidden>
-            <h3 id="result-heading" tabindex="-1">Your range</h3>
-            <div id="calc-live" aria-live="polite" aria-atomic="true">
-              <p class="calc-total" id="calc-total"></p>
-              <p class="calc-per" id="calc-per"></p>
+
             </div>
-            <p class="form-hint">{FLIGHTS_SENTENCE}</p>
-            <p class="form-hint">Guest room costs aren’t included in this total.</p>
-            <p class="form-hint">These are our estimates, or your own quotes where you typed one. They are not supplier quotes.</p>
 
-            <h3>Line items</h3>
-            <ul class="breakdown" id="breakdown"></ul>
-
-            <h3>What moves the number most</h3>
-            <ul class="drivers" id="drivers"></ul>
-
-            <p id="saved-note" class="form-hint" hidden>This is newer than the copy we saved with your email.</p>
-            <button type="button" class="btn btn-outline no-print" id="save-update" hidden>Save this version too</button>
-
-            <div class="result-actions no-print">
-              <a class="btn btn-primary" id="calc-enquire" href="/enquire">Talk to an English-speaking planner</a>
-              <button type="button" class="btn btn-outline" id="copy-link">Copy link</button>
-              <button type="button" class="btn btn-outline" id="print-estimate">Print</button>
-              <button type="button" class="btn btn-outline" id="pdf-estimate">Save as PDF</button>
+            <div class="anchor-card">
+              <p class="anchor-k">For comparison</p>
+              <p>The average Australian wedding costs <strong>A$38,252</strong> <span class="form-hint">(Easy Weddings national survey, 2026)</span>. Your Vietnam estimate covers the wedding itself; guests book their own flights and rooms.</p>
             </div>
-            <p id="copy-status" class="form-hint" role="status"></p>
-            <p class="form-hint no-print">PDF uses your browser’s print dialog. Choose “Save as PDF”.</p>
 
-            <h3>Compare destinations</h3>
-            <p class="form-hint">Pin up to three estimates on this device. No account.</p>
-            <button type="button" class="btn btn-outline no-print" id="pin-estimate">Pin this estimate</button>
-            <ul class="pins" id="pins"></ul>
-          </div>
+            <div id="calc-result-panel" class="result-panel" hidden>
+              <h3 id="result-heading" tabindex="-1">Your range</h3>
+              <div id="calc-live" aria-live="polite" aria-atomic="true">
+                <p class="calc-total" id="calc-total"></p>
+                <p class="calc-per" id="calc-per"></p>
+              </div>
+              <div class="currency-row" role="group" aria-label="Currency">
+                {CURRENCY_CODES.map((code) => (
+                  <button type="button" class="currency" data-currency={code} aria-pressed={code === 'AUD' ? 'true' : 'false'}>{code}</button>
+                ))}
+              </div>
+              <p class="form-hint">{exchangeRateNote()}</p>
+
+              <div class="share" aria-label="Where the money goes">
+                <div class="share-bar" id="share-bar" aria-hidden="true"></div>
+                <ul class="share-legend" id="share-legend"></ul>
+              </div>
+
+              <div class="compare" id="aus-compare">
+                <p class="anchor-k">Vietnam vs an average Australian wedding</p>
+                <div class="compare-row"><span class="compare-k">Average Australian wedding</span><span class="compare-track"><span class="compare-bar aus" id="aus-bar"></span></span><span class="compare-v" id="aus-value"></span></div>
+                <div class="compare-row"><span class="compare-k">Your Vietnam estimate (midpoint)</span><span class="compare-track"><span class="compare-bar vn" id="vn-bar"></span></span><span class="compare-v" id="vn-value"></span></div>
+                <p class="form-hint">Australian figure: Easy Weddings 2026 survey average, A$38,252. Vietnam figure excludes flights and guest rooms.</p>
+              </div>
+
+              <p class="form-hint">{FLIGHTS_SENTENCE} Guest room costs aren’t included in this total. These are our estimates, or your own quotes where you typed one. They are not supplier quotes.</p>
+
+              <div class="result-actions no-print">
+                <a class="btn btn-primary" id="calc-enquire" href="/enquire">Talk to a planner with this brief</a>
+                <button type="button" class="btn btn-outline" data-open-detailed>Customise every line item</button>
+              </div>
+
+              <h3>Line items</h3>
+              <ul class="breakdown" id="breakdown"></ul>
+
+              <h3>What moves the number most</h3>
+              <ul class="drivers" id="drivers"></ul>
+
+              <p id="saved-note" class="form-hint" hidden>This is newer than the copy we saved with your email.</p>
+              <button type="button" class="btn btn-outline no-print" id="save-update" hidden>Save this version too</button>
+
+              <div class="result-actions no-print">
+                <button type="button" class="btn btn-outline" id="copy-link">Copy link</button>
+                <button type="button" class="btn btn-outline" id="print-estimate">Print</button>
+                <button type="button" class="btn btn-outline" id="pdf-estimate">Save as PDF</button>
+              </div>
+              <p id="copy-status" class="form-hint" role="status"></p>
+              <p class="form-hint no-print">PDF uses your browser’s print dialog. Choose “Save as PDF”.</p>
+
+              <h3>Compare destinations</h3>
+              <p class="form-hint">Pin up to three estimates on this device. No account.</p>
+              <button type="button" class="btn btn-outline no-print" id="pin-estimate">Pin this estimate</button>
+              <ul class="pins" id="pins"></ul>
+            </div>
+
+            <div class="step-nav no-print">
+              <button type="button" class="btn btn-outline step-back" data-back>← Back</button>
+              <button type="button" class="more-btn" data-open-detailed>More options — customise every line item →</button>
+            </div>
+          </section>
         </div>
-      </section>
+
+        <aside class="calc-snapshot" aria-label="Your wedding snapshot">
+          <div class="snap-card">
+            <div class="snap-head">
+              <h2 class="snap-title">Your wedding snapshot</h2>
+              <div class="snap-currency" role="group" aria-label="Currency">
+                {CURRENCY_CODES.map((code) => (
+                  <button type="button" class="currency currency-sm" data-currency={code} aria-pressed={code === 'AUD' ? 'true' : 'false'}>{code}</button>
+                ))}
+              </div>
+            </div>
+            <div class="snap-progress" aria-hidden="true"><span id="snap-progress-fill"></span></div>
+            <p class="snap-progress-label" id="snap-progress-label">0% complete</p>
+            <ul class="snap-rows">
+              <li class="snap-row" data-snap="1"><span class="snap-k">Guests</span><span class="snap-v" id="snap-guests">40 guests</span></li>
+              <li class="snap-row" data-snap="2"><span class="snap-k">Destination</span><span class="snap-v" id="snap-destination">Hoi An</span></li>
+              <li class="snap-row" data-snap="3"><span class="snap-k">Style</span><span class="snap-v" id="snap-style">{initial.name}</span></li>
+              <li class="snap-row" data-snap="3"><span class="snap-k">Month</span><span class="snap-v"><span id="snap-month">March</span> <span class="season-badge season-badge-sm" data-season-badge data-season="peak">Peak season</span></span></li>
+            </ul>
+            <div class="snap-total-wrap">
+              <div id="snap-locked">
+                <p class="snap-k">Estimated total</p>
+                <p class="snap-blur" aria-hidden="true">A$••,••• – ••,•••</p>
+                <p class="form-hint">Unlock your tailored estimate on Step 4.</p>
+              </div>
+              <div id="snap-open" hidden>
+                <p class="snap-k">Estimated total</p>
+                <p class="snap-total" id="snap-total"></p>
+                <p class="form-hint" id="snap-per"></p>
+                <a class="btn btn-primary snap-cta" id="snap-enquire" href="/enquire">Talk to a planner</a>
+              </div>
+            </div>
+            <button type="button" class="snap-detailed" data-open-detailed>Need full control? Switch to Detailed breakdown →</button>
+          </div>
+        </aside>
+      </div>
     </div>
 
-    <div class="calc-sticky" >
-      <p id="sticky-label">Add your email to see the total</p>
-      <a id="sticky-link" href="#calculator-gate">Enter email</a>
+    <div class="calc-sticky">
+      <div class="sticky-progress" aria-hidden="true"><span id="sticky-progress-fill"></span></div>
+      <div class="sticky-text">
+        <p id="sticky-label">Step 1 of 4</p>
+        <p id="sticky-meta" class="sticky-meta"></p>
+      </div>
+      <a id="sticky-link" href="#calculator">Next</a>
     </div>
     <div class="calc-sticky-spacer" aria-hidden="true"></div>
   </div>
 </BaseLayout>
 
 <script>
-  import { mountCalculator } from '../scripts/calculator-ui';
-  mountCalculator();
+  import { mountWizard } from '../scripts/calculator-wizard';
+  mountWizard();
 </script>
 
 <style is:global>
-  .calc-page {
-    overflow-x: clip;
-    max-width: 100%;
-  }
+  .calc-page [hidden] { display: none !important; }
+  .calc-page { overflow-x: clip; max-width: 100%; padding-bottom: 4rem; }
+  .calc-page .calc-hero { background: linear-gradient(180deg, var(--color-cream) 0%, var(--color-bg) 100%); padding: 1.25rem 0 1.75rem; }
+  .calc-page .calc-badge { display: inline-block; margin: 0.75rem 0 0.6rem; padding: 0.3rem 0.8rem; border: 1px solid rgba(196, 162, 87, 0.7); border-radius: 999px; background: var(--color-white); color: var(--color-accent-dark); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .calc-page .calc-title { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.08; margin: 0 0 0.5rem; color: var(--color-primary-dark); }
+  .calc-page .calc-sub { color: var(--color-text-muted); max-width: 40rem; margin: 0 0 1.2rem; font-size: 1.05rem; }
 
-  .calc-page .calc-narrow {
-    max-width: 760px;
-  }
+  .calc-page .mode-switch { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.3rem; background: var(--color-white); border: 1px solid rgba(196, 162, 87, 0.55); border-radius: 999px; box-shadow: var(--shadow-sm); max-width: 100%; }
+  .calc-page .mode-switch button { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.05rem; border: 0; background: transparent; border-radius: 999px; padding: 0.5rem 1.1rem; cursor: pointer; color: var(--color-primary-dark); min-height: 44px; text-align: left; }
+  .calc-page .mode-switch .mode-name { font-weight: 600; font-size: 0.95rem; }
+  .calc-page .mode-switch .mode-meta { font-size: 0.75rem; color: var(--color-text-muted); }
+  .calc-page .mode-switch button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-white); }
+  .calc-page .mode-switch button[aria-pressed='true'] .mode-meta { color: var(--color-accent-light); }
 
-  .calc-page .calc-intro {
-    color: var(--color-text-muted);
-    max-width: 42rem;
-  }
+  .calc-page .calc-shell { display: grid; gap: 1.5rem; align-items: start; margin-top: 0.5rem; }
+  .calc-page .calc-main { background: var(--color-white); border: 1px solid rgba(196, 162, 87, 0.45); border-radius: 1.25rem; box-shadow: var(--shadow-lg); padding: 1.25rem; min-width: 0; scroll-margin-top: 6rem; }
 
-  .calc-page .section-alt {
-    background: var(--color-cream);
-  }
+  /* Connected stepper */
+  .calc-page .calc-stepper { position: relative; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-gray-100); }
+  .calc-page .calc-stepper ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; z-index: 1; }
+  .calc-page .calc-stepper li { display: flex; justify-content: center; }
+  .calc-page .calc-stepper li button { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; background: none; border: 0; cursor: pointer; padding: 0; color: var(--color-text-muted); min-height: 44px; min-width: 44px; }
+  .calc-page .step-dot { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; background: var(--color-white); border: 2px solid var(--color-gray-200); font-weight: 700; font-size: 0.95rem; transition: all 0.25s ease; }
+  .calc-page .step-check { display: none; }
+  .calc-page .step-name { font-size: 0.8rem; font-weight: 600; text-align: center; line-height: 1.2; }
+  .calc-page .calc-stepper li.is-done .step-dot { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-primary-dark); }
+  .calc-page .calc-stepper li.is-done .step-num { display: none; }
+  .calc-page .calc-stepper li.is-done .step-check { display: inline; }
+  .calc-page .calc-stepper li.is-current .step-dot { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-white); box-shadow: 0 0 0 5px rgba(20, 59, 43, 0.12); }
+  .calc-page .calc-stepper li.is-current .step-name { color: var(--color-primary-dark); }
+  .calc-page .stepper-track { position: absolute; top: 1.08rem; left: 12.5%; right: 12.5%; height: 3px; background: var(--color-gray-100); border-radius: 3px; overflow: hidden; }
+  .calc-page .stepper-fill { --progress: 0; display: block; height: 100%; width: calc(var(--progress) * 100%); background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); transition: width 0.4s ease; }
+  .calc-page .step-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; text-align: center; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-dark); font-weight: 600; }
+  .calc-page .calc-shell[data-mode='detailed'] .step-count { display: none; }
 
-  .calc-page .stepper {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    max-width: 16rem;
-  }
+  /* Panels */
+  .calc-page .step-panel { animation: calc-in 0.3s ease; }
+  .calc-page .calc-shell[data-mode='quick'] .step-panel:not(.is-active) { display: none; }
+  .calc-page .calc-shell[data-mode='quick'] .step-lines { display: none; }
+  .calc-page .calc-shell[data-mode='detailed'] .step-panel { padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--color-gray-100); scroll-margin-top: 6rem; }
+  .calc-page .calc-shell[data-mode='detailed'] .step-panel:last-child { border-bottom: 0; margin-bottom: 0; }
+  .calc-page .calc-shell[data-mode='detailed'] .step-nav .step-next,
+  .calc-page .calc-shell[data-mode='detailed'] .step-nav .step-back,
+  .calc-page .calc-shell[data-mode='detailed'] .more-btn,
+  .calc-page .calc-shell[data-mode='detailed'] .result-actions [data-open-detailed] { display: none; }
+  .calc-page .calc-shell[data-mode='detailed'] .step-eyebrow { color: var(--color-accent-dark); }
+  @keyframes calc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .calc-page .step-panel { animation: none; } .calc-page .stepper-fill, .calc-page .step-dot { transition: none; } }
 
-  .calc-page .stepper button,
-  .calc-page .currency,
-  .calc-page .level,
-  .calc-page .line-toggle,
-  .calc-page .calc-sticky a {
-    min-height: 44px;
-    min-width: 44px;
-  }
+  .calc-page .step-eyebrow { margin: 0 0 0.25rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent-dark); }
+  .calc-page .step-title { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; margin: 0 0 0.35rem; color: var(--color-primary-dark); }
+  .calc-page .step-title:focus { outline: none; }
+  .calc-page .step-hint { color: var(--color-text-muted); margin: 0 0 1.25rem; }
+  .calc-page .step-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .calc-page .step-nav .btn { min-height: 48px; }
+  .calc-page .step-next { margin-left: auto; }
+  .calc-page .more-btn, .calc-page .link-btn, .calc-page .snap-detailed { background: none; border: 0; padding: 0.5rem 0; cursor: pointer; color: var(--color-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-accent); min-height: 44px; text-align: left; font-size: 0.95rem; }
 
-  .calc-page .stepper button {
-    border: 1px solid var(--color-border);
-    background: var(--color-white);
-    border-radius: var(--radius-md);
-    font-size: 1.25rem;
-    cursor: pointer;
-    color: var(--color-primary-dark);
-  }
+  /* Step 1 */
+  .calc-page .guest-readout { font-family: var(--font-serif); font-size: 1.4rem; color: var(--color-text-muted); margin-bottom: 0.4rem; }
+  .calc-page .guest-readout span { font-size: clamp(3rem, 7vw, 4.2rem); color: var(--color-primary-dark); font-weight: 600; line-height: 1; margin-right: 0.15em; }
+  .calc-page .guest-range { --fill: 0.19; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; margin: 0.25rem 0 0; cursor: pointer; }
+  .calc-page .guest-range::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--color-accent) 0%, var(--color-primary) calc(var(--fill) * 100%), var(--color-gray-100) calc(var(--fill) * 100%)); }
+  .calc-page .guest-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: var(--color-white); border: 3px solid var(--color-primary); box-shadow: var(--shadow-md); }
+  .calc-page .guest-range::-moz-range-track { height: 8px; border-radius: 999px; background: var(--color-gray-100); }
+  .calc-page .guest-range::-moz-range-progress { height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); }
+  .calc-page .guest-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--color-white); border: 3px solid var(--color-primary); box-shadow: var(--shadow-md); }
+  .calc-page .range-scale { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 1rem; }
+  .calc-page .guest-row { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; margin-bottom: 0.75rem; }
+  .calc-page .stepper { display: flex; align-items: center; gap: 0.4rem; }
+  .calc-page .stepper button { min-height: 44px; min-width: 44px; border: 1px solid var(--color-border); background: var(--color-white); border-radius: var(--radius-md); font-size: 1.25rem; cursor: pointer; color: var(--color-primary-dark); }
+  .calc-page .stepper input { width: 4.5rem; min-height: 44px; text-align: center; font-size: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-white); }
+  .calc-page .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .calc-page .chip { min-height: 44px; padding: 0.4rem 0.85rem; border: 1px solid var(--color-gray-200); border-radius: 999px; background: var(--color-bg); cursor: pointer; font-size: 0.88rem; color: var(--color-primary-dark); }
+  .calc-page .chip[aria-pressed='true'] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-white); }
 
-  .calc-page .stepper input {
-    width: 5rem;
-    min-height: 44px;
-    text-align: center;
-    font-size: 16px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    color: var(--color-text);
-    background: var(--color-white);
-  }
+  /* Step 2 */
+  .calc-page .dest-grid { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+  .calc-page .dest-card { position: relative; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.9rem 1rem; border: 2px solid var(--color-gray-100); border-radius: var(--radius-lg); background: var(--color-bg); cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; min-height: 44px; }
+  .calc-page .dest-card:hover { border-color: var(--color-accent); transform: translateY(-1px); }
+  .calc-page .dest-card input, .calc-page .preset-card input, .calc-page .month-pill input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .calc-page .dest-card:has(input:checked) { border-color: var(--color-primary); background: var(--color-white); box-shadow: 0 0 0 3px rgba(196, 162, 87, 0.35); }
+  .calc-page .dest-card:has(input:checked)::after { content: '✓'; position: absolute; top: -0.6rem; right: -0.6rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--color-primary); color: var(--color-white); display: grid; place-items: center; font-size: 0.8rem; }
+  .calc-page .dest-top { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+  .calc-page .dest-name { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 600; color: var(--color-primary-dark); line-height: 1.1; }
+  .calc-page .dest-cost { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent-dark); white-space: nowrap; }
+  .calc-page .dest-region { font-size: 0.75rem; color: var(--color-text-muted); font-weight: 600; }
+  .calc-page .dest-tagline { font-size: 0.85rem; color: var(--color-text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .calc-page .dest-group { margin-top: 1.1rem; }
+  .calc-page .dest-group-name { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-accent-dark); margin: 0 0 0.5rem; }
+  .calc-page #more-destinations-toggle { margin-top: 0.6rem; }
 
-  .calc-page .season-readout {
-    background: var(--color-surface);
-    border: 1px solid rgba(184, 150, 74, 0.4);
-    border-radius: var(--radius-lg);
-    padding: 1rem 1.1rem;
-    box-shadow: var(--shadow-sm);
-  }
+  /* Step 3 */
+  .calc-page .preset-grid { display: grid; gap: 0.6rem; grid-template-columns: 1fr; margin-bottom: 1.6rem; }
+  .calc-page .preset-card { position: relative; display: flex; flex-direction: row; align-items: stretch; overflow: hidden; min-height: 5.25rem; border: 2px solid var(--color-gray-100); border-radius: var(--radius-lg); background: var(--color-bg); cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+  .calc-page .preset-card img { width: 5.5rem; height: auto; min-height: 100%; object-fit: cover; flex: none; }
+  .calc-page .preset-card:has(input:checked) { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(196, 162, 87, 0.35); background: var(--color-white); }
+  .calc-page .preset-card:has(input:checked) .preset-name::before { content: '✓ '; color: var(--color-accent-dark); }
+  .calc-page .preset-copy { display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; padding: 0.6rem 0.85rem; min-width: 0; }
+  .calc-page .preset-name { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; color: var(--color-primary-dark); line-height: 1.15; }
+  .calc-page .preset-summary { color: var(--color-text-muted); font-size: 0.8rem; line-height: 1.35; }
+  .calc-page .month-head { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+  .calc-page .month-title { margin: 0; font-size: 1.4rem; color: var(--color-primary-dark); }
+  .calc-page .month-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.45rem; }
+  .calc-page .month-pill { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.5rem 0.2rem 0.45rem; border: 2px solid var(--color-gray-100); border-radius: var(--radius-md); background: var(--color-bg); cursor: pointer; min-height: 44px; }
+  .calc-page .month-pill .month-name { font-weight: 600; font-size: 0.9rem; color: var(--color-primary-dark); }
+  .calc-page .month-pill .month-season { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); display: flex; align-items: center; gap: 0.25rem; }
+  .calc-page .month-pill .month-season::before, .calc-page .season-legend i { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-gray-200); }
+  .calc-page [data-season='peak'] .month-season::before, .calc-page .season-legend i[data-season='peak'] { background: var(--color-accent); }
+  .calc-page [data-season='shoulder'] .month-season::before, .calc-page .season-legend i[data-season='shoulder'] { background: #7FA48F; }
+  .calc-page [data-season='quiet'] .month-season::before, .calc-page .season-legend i[data-season='quiet'] { background: var(--color-gray-300); }
+  .calc-page .month-pill:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary); }
+  .calc-page .month-pill:has(input:checked) .month-name, .calc-page .month-pill:has(input:checked) .month-season { color: var(--color-white); }
+  .calc-page .season-legend { display: flex; gap: 1rem; font-size: 0.75rem; color: var(--color-text-muted); margin: 0.6rem 0 0.9rem; }
+  .calc-page .season-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .calc-page .season-badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid transparent; }
+  .calc-page .season-badge[data-season='peak'] { background: rgba(196, 162, 87, 0.2); color: var(--color-accent-dark); border-color: rgba(196, 162, 87, 0.6); }
+  .calc-page .season-badge[data-season='shoulder'] { background: rgba(127, 164, 143, 0.2); color: var(--color-primary-light); border-color: rgba(127, 164, 143, 0.6); }
+  .calc-page .season-badge[data-season='quiet'] { background: var(--color-warm-gray); color: var(--color-gray-400); border-color: var(--color-gray-200); }
+  .calc-page .season-badge-sm { font-size: 0.62rem; padding: 0.1rem 0.45rem; vertical-align: middle; }
+  .calc-page .season-readout { background: var(--color-bg); border-left: 3px solid var(--color-accent); border-radius: var(--radius-md); padding: 0.75rem 1rem; margin: 0; font-size: 0.95rem; }
 
-  .calc-page .preset-grid,
-  .calc-page .line-grid,
-  .calc-page .breakdown,
-  .calc-page .pins {
-    display: grid;
-    gap: 0.9rem;
-  }
+  /* Detailed lines */
+  .calc-page .tax-row { background: var(--color-bg); border-radius: var(--radius-lg); padding: 0.9rem 1rem; margin-bottom: 1rem; }
+  .calc-page .line-grid { display: grid; gap: 0.8rem; }
+  .calc-page .line-card { background: var(--color-bg); border: 1px solid var(--color-gray-100); border-radius: var(--radius-lg); padding: 1rem; }
+  .calc-page .line-card:has(.line-toggle input:not(:checked)) { opacity: 0.7; }
+  .calc-page .line-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; align-items: flex-start; }
+  .calc-page .line-toggle { display: flex; align-items: center; gap: 0.7rem; cursor: pointer; font-weight: 600; min-height: 44px; }
+  .calc-page .line-toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--color-primary); }
+  .calc-page .line-desc { color: var(--color-text-muted); font-size: 0.9rem; margin: 0.2rem 0 0.7rem; }
+  .calc-page .badge { display: inline-block; border: 1px solid rgba(196, 162, 87, 0.7); border-radius: 999px; padding: 0.15rem 0.55rem; font-size: 0.72rem; line-height: 1.3; background: var(--color-white); margin: 0; }
+  .calc-page .levels { display: flex; gap: 0.3rem; margin: 0.4rem 0 0.8rem; }
+  .calc-page .level { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--color-gray-200); border-radius: var(--radius-md); background: var(--color-white); font-size: 0.9rem; }
+  .calc-page .level input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .calc-page .level:has(input:checked) { background: var(--color-primary); color: var(--color-white); border-color: var(--color-primary); }
+  .calc-page .level:has(input:disabled) { opacity: 0.45; }
+  .calc-page .nights-block { margin-bottom: 0.8rem; }
 
-  .calc-page .preset-card,
-  .calc-page .line-card,
-  .calc-page .result-panel,
-  .calc-page .calc-gate,
-  .calc-page .breakdown-card,
-  .calc-page .pin-card {
-    background: var(--color-surface);
-    border: 1px solid rgba(184, 150, 74, 0.4);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-  }
+  /* Step 4 */
+  .calc-page .recap { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: 0.5rem; }
+  .calc-page .recap button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0.55rem 0.75rem; border: 1px solid var(--color-gray-100); border-radius: var(--radius-md); background: var(--color-bg); cursor: pointer; text-align: left; color: var(--color-primary-dark); font-weight: 600; min-height: 44px; }
+  .calc-page .recap button:hover { border-color: var(--color-accent); }
+  .calc-page .recap-k, .calc-page .anchor-k, .calc-page .snap-k { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-dark); font-weight: 700; margin: 0; }
+  .calc-page .anchor-card { background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary)); color: var(--color-white); border-radius: var(--radius-lg); padding: 1rem 1.1rem; margin-bottom: 1rem; }
+  .calc-page .anchor-card p { margin: 0.2rem 0 0; color: var(--color-white); }
+  .calc-page .anchor-card .anchor-k { color: var(--color-accent-light); }
+  .calc-page .anchor-card .form-hint { color: var(--color-accent-light); }
+  .calc-page .currency-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.25rem; }
+  .calc-page .currency { min-height: 44px; min-width: 44px; border: 1px solid var(--color-gray-200); background: var(--color-white); border-radius: 999px; padding: 0.3rem 0.85rem; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: var(--color-primary-dark); }
+  .calc-page .currency[aria-pressed='true'] { background: var(--color-primary); color: var(--color-white); border-color: var(--color-primary); }
+  .calc-page .gate-wrap { margin-top: 1rem; background: var(--color-bg); border: 1px solid rgba(196, 162, 87, 0.55); border-radius: var(--radius-lg); padding: 1.1rem; }
+  .calc-page .gate-wrap:has(#calc-gate[hidden]) { display: none; }
+  .calc-page .gate-lead { margin: 0 0 0.75rem; }
+  .calc-page .privacy-notice { font-size: 0.85rem; color: var(--color-text-muted); margin: 0.25rem 0 1rem; }
+  .calc-page .privacy-notice a { color: var(--color-primary); font-weight: 600; text-decoration: underline; }
+  .calc-page .marketing { font-weight: 500; margin-bottom: 1rem; font-size: 0.9rem; }
+  .calc-page #gate-submit { min-height: 48px; width: 100%; }
+  .calc-page .result-panel { margin-top: 1rem; }
+  .calc-page .calc-total { font-family: var(--font-serif); font-size: clamp(2rem, 4.5vw, 2.9rem); font-weight: 600; line-height: 1.1; color: var(--color-primary-dark); margin: 0.2rem 0; }
+  .calc-page .calc-per { color: var(--color-text-muted); margin-bottom: 0.9rem; }
+  .calc-page .share-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--color-gray-100); }
+  .calc-page .share-seg { display: block; min-width: 4px; }
+  .calc-page .share-legend { list-style: none; padding: 0; margin: 0.6rem 0 1.2rem; display: grid; gap: 0.3rem; font-size: 0.85rem; }
+  .calc-page .share-legend li { display: flex; align-items: center; gap: 0.5rem; }
+  .calc-page .share-dot { width: 0.7rem; height: 0.7rem; border-radius: 3px; flex: none; }
+  .calc-page .share-0 { background: var(--color-primary); }
+  .calc-page .share-1 { background: var(--color-primary-light); }
+  .calc-page .share-2 { background: var(--color-accent); }
+  .calc-page .share-3 { background: #7FA48F; }
+  .calc-page .share-4 { background: var(--color-accent-light); }
+  .calc-page .share-5 { background: var(--color-gray-300); }
+  .calc-page .compare { background: var(--color-bg); border-radius: var(--radius-lg); padding: 1rem; margin-bottom: 1rem; }
+  .calc-page .compare-row { display: grid; grid-template-columns: 1fr; gap: 0.25rem; margin-top: 0.6rem; }
+  .calc-page .compare-k { font-size: 0.85rem; font-weight: 600; }
+  .calc-page .compare-track { height: 10px; background: var(--color-gray-100); border-radius: 999px; overflow: hidden; }
+  .calc-page .compare-bar { display: block; height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+  .calc-page .compare-bar.aus { background: var(--color-gray-300); }
+  .calc-page .compare-bar.vn { background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); }
+  .calc-page .compare-v { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; color: var(--color-primary-dark); }
+  .calc-page .result-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0 1.2rem; }
+  .calc-page .result-actions .btn, .calc-page #pin-estimate, .calc-page #save-update { min-height: 44px; }
+  .calc-page .breakdown, .calc-page .pins { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+  .calc-page .breakdown-card, .calc-page .pin-card { background: var(--color-bg); border: 1px solid var(--color-gray-100); border-radius: var(--radius-md); padding: 0.8rem; }
+  .calc-page .pin-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  .calc-page .breakdown-label { font-weight: 600; margin: 0; }
+  .calc-page .breakdown-amount { font-family: var(--font-serif); font-size: 1.25rem; color: var(--color-primary-dark); margin: 0.3rem 0 0; }
+  .calc-page .drivers { padding-left: 1.1rem; list-style: disc; margin-bottom: 1rem; }
+  .calc-page #copy-status { overflow-wrap: anywhere; }
 
-  .calc-page .preset-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-    cursor: pointer;
-    border: 2px solid rgba(184, 150, 74, 0.4);
-    min-height: 44px;
-  }
+  /* Snapshot */
+  .calc-page .calc-snapshot { min-width: 0; }
+  .calc-page .snap-card { background: var(--color-white); border: 1px solid rgba(196, 162, 87, 0.55); border-radius: 1.25rem; box-shadow: var(--shadow-lg); padding: 1.2rem; }
+  .calc-page .snap-head { display: flex; flex-direction: column; gap: 0.6rem; }
+  .calc-page .snap-title { font-size: 1.5rem; margin: 0; color: var(--color-primary-dark); }
+  .calc-page .snap-currency { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .calc-page .currency-sm { min-height: 36px; min-width: 44px; padding: 0.2rem 0.55rem; font-size: 0.75rem; }
+  .calc-page .snap-progress { height: 6px; border-radius: 999px; background: var(--color-gray-100); overflow: hidden; margin-top: 1rem; }
+  .calc-page .snap-progress span, .calc-page .sticky-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); transition: width 0.4s ease; }
+  .calc-page .snap-progress-label { font-size: 0.75rem; color: var(--color-text-muted); margin: 0.3rem 0 0.6rem; }
+  .calc-page .snap-rows { list-style: none; padding: 0; margin: 0; }
+  .calc-page .snap-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.6rem 0 0.6rem 0.75rem; border-left: 3px solid var(--color-gray-100); margin-left: 0.2rem; transition: border-color 0.3s, background 0.3s; }
+  .calc-page .snap-row + .snap-row { border-top: 1px dashed var(--color-gray-100); }
+  .calc-page .snap-row.is-set { border-left-color: var(--color-accent); }
+  .calc-page .snap-row.is-editing { border-left-color: var(--color-primary); background: rgba(196, 162, 87, 0.08); }
+  .calc-page .snap-row .snap-v { font-weight: 600; color: var(--color-gray-300); text-align: right; font-size: 0.92rem; }
+  .calc-page .snap-row.is-set .snap-v, .calc-page .snap-row.is-editing .snap-v { color: var(--color-primary-dark); }
+  .calc-page .snap-total-wrap { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-gray-100); }
+  .calc-page .snap-blur { font-family: var(--font-serif); font-size: 1.8rem; font-weight: 600; color: var(--color-primary-dark); filter: blur(5px); user-select: none; margin: 0.2rem 0; }
+  .calc-page .snap-total { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 600; line-height: 1.15; color: var(--color-primary-dark); margin: 0.2rem 0; }
+  .calc-page .snap-cta { width: 100%; margin-top: 0.4rem; min-height: 44px; }
+  .calc-page .snap-detailed { margin-top: 0.5rem; }
 
-  .calc-page .preset-card img {
-    width: 100%;
-    height: 9.5rem;
-    object-fit: cover;
-  }
+  .calc-page .stepper button:focus-visible, .calc-page button:focus-visible, .calc-page input:focus-visible, .calc-page select:focus-visible, .calc-page a:focus-visible,
+  .calc-page .dest-card:focus-within, .calc-page .preset-card:focus-within, .calc-page .month-pill:focus-within, .calc-page .level:focus-within { outline: 2px solid var(--color-accent-dark); outline-offset: 3px; }
 
-  .calc-page .preset-card input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    opacity: 0;
-  }
-
-  .calc-page .preset-card:focus-within,
-  .calc-page .level:focus-within,
-  .calc-page button:focus-visible,
-  .calc-page input:focus-visible,
-  .calc-page select:focus-visible,
-  .calc-page a:focus-visible {
-    outline: 2px solid var(--color-accent-dark);
-    outline-offset: 3px;
-  }
-
-  .calc-page .preset-card:has(input:checked) {
-    border-color: var(--color-primary);
-  }
-
-  .calc-page .preset-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.9rem 1rem 1.1rem;
-  }
-
-  .calc-page .preset-name {
-    font-family: var(--font-serif);
-    font-size: 1.45rem;
-    color: var(--color-primary-dark);
-    line-height: 1.15;
-  }
-
-  .calc-page .preset-summary {
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-  }
-
-  .calc-page .line-card,
-  .calc-page .calc-gate,
-  .calc-page .result-panel,
-  .calc-page .pin-card,
-  .calc-page .breakdown-card {
-    padding: 1rem;
-  }
-
-  .calc-page .line-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.75rem;
-    align-items: flex-start;
-  }
-
-  .calc-page .pin-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
-  .calc-page .line-toggle {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    cursor: pointer;
-    font-weight: 600;
-  }
-
-  .calc-page .line-desc {
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-    margin: 0.35rem 0 0.8rem;
-  }
-
-  .calc-page .badge {
-    display: inline-block;
-    border: 1px solid rgba(184, 150, 74, 0.7);
-    border-radius: 999px;
-    padding: 0.2rem 0.55rem;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    color: var(--color-text);
-    background: var(--color-cream);
-    margin: 0;
-    white-space: normal;
-  }
-
-  .calc-page .levels {
-    display: flex;
-    gap: 0.35rem;
-    margin: 0.4rem 0 0.9rem;
-  }
-
-  .calc-page .level {
-    position: relative;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-white);
-    font-size: 0.95rem;
-  }
-
-  .calc-page .level input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  .calc-page .level:has(input:checked) {
-    background: var(--color-primary);
-    color: white;
-    border-color: var(--color-primary);
-  }
-
-  .calc-page .level:has(input:disabled) {
-    opacity: 0.45;
-  }
-
-  .calc-page .nights-block {
-    margin-bottom: 0.8rem;
-  }
-
-  .calc-page .currency-row,
-  .calc-page .result-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin: 0.75rem 0 1rem;
-  }
-
-  .calc-page .currency {
-    border: 1px solid var(--color-border);
-    background: var(--color-white);
-    border-radius: 999px;
-    padding: 0.35rem 0.9rem;
-    cursor: pointer;
-  }
-
-  .calc-page .currency[aria-pressed='true'] {
-    background: var(--color-primary);
-    color: white;
-    border-color: var(--color-primary);
-  }
-
-  .calc-page .privacy-notice {
-    font-size: 0.95rem;
-    color: var(--color-text);
-    margin: 0.25rem 0 1rem;
-  }
-
-  .calc-page .privacy-notice a {
-    color: var(--color-primary);
-    font-weight: 600;
-    text-decoration: underline;
-  }
-
-  .calc-page .marketing {
-    font-weight: 500;
-    margin-bottom: 1rem;
-  }
-
-  .calc-page .calc-total {
-    font-family: var(--font-serif);
-    font-size: clamp(1.8rem, 4vw, 2.7rem);
-    line-height: 1.15;
-    color: var(--color-primary-dark);
-    margin: 0.2rem 0;
-  }
-
-  .calc-page .calc-per {
-    color: var(--color-text-muted);
-    margin-bottom: 0.75rem;
-  }
-
-  .calc-page .breakdown-label,
-  .calc-page .breakdown-amount {
-    margin: 0;
-  }
-
-  .calc-page .breakdown-label {
-    font-weight: 600;
-  }
-
-  .calc-page .breakdown-amount {
-    font-family: var(--font-serif);
-    font-size: 1.35rem;
-    color: var(--color-primary-dark);
-    margin-top: 0.35rem;
-  }
-
-  .calc-page .drivers {
-    padding-left: 1.1rem;
-    list-style: disc;
-    margin-bottom: 1rem;
-  }
-
-  .calc-page .drivers li {
-    margin: 0.35rem 0;
-  }
-
-  .calc-page .result-actions .btn,
-  .calc-page #gate-submit,
-  .calc-page #pin-estimate,
-  .calc-page #save-update {
-    min-height: 44px;
-  }
-
-  .calc-page .calc-sticky {
-    display: none;
-  }
-
-  .calc-page #copy-status {
-    overflow-wrap: anywhere;
-  }
+  .calc-page .calc-sticky { display: none; }
 
   @media (min-width: 700px) {
-    .calc-page .preset-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .calc-page .line-grid,
-    .calc-page .breakdown {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .calc-page .calc-main { padding: 1.75rem 2rem 2rem; }
+    .calc-page .line-grid, .calc-page .breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .calc-page .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .calc-page .preset-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .calc-page .compare-row { grid-template-columns: 13rem 1fr 6.5rem; align-items: center; gap: 0.75rem; }
+    .calc-page .compare-v { text-align: right; }
   }
-
-  @media (min-width: 1100px) {
-    .calc-page .preset-grid {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
+  @media (min-width: 1024px) {
+    .calc-page .calc-shell { grid-template-columns: minmax(0, 1fr) 330px; }
+    .calc-page .calc-snapshot { position: sticky; top: 6rem; }
   }
-
+  @media (max-width: 560px) {
+    .calc-page .calc-hero { padding: 0.5rem 0 1rem; }
+    .calc-page .calc-badge { font-size: 0.62rem; letter-spacing: 0.1em; margin: 0.5rem 0 0.4rem; }
+    .calc-page .calc-title { font-size: 1.85rem; }
+    .calc-page .calc-sub { font-size: 0.95rem; margin-bottom: 0.8rem; }
+    .calc-page .mode-switch .mode-meta { display: none; }
+    .calc-page .mode-switch button { align-items: center; text-align: center; }
+    .calc-page .calc-stepper li:not(.is-current) .step-name { visibility: hidden; }
+    .calc-page .calc-stepper { margin-bottom: 1rem; }
+    .calc-page .guest-readout span { font-size: 3rem; }
+    .calc-page .month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .calc-page .step-name { font-size: 0.7rem; }
+    .calc-page .calc-main { padding: 1rem; border-radius: 1rem; }
+    .calc-page .step-nav .step-next { flex: 1; }
+    .calc-page .mode-switch { display: flex; border-radius: 1rem; }
+    .calc-page .mode-switch button { flex: 1; border-radius: 0.8rem; padding: 0.45rem 0.7rem; }
+  }
   @media (max-width: 767px) {
-    body:has(.calc-page) {
-      padding-bottom: 5.5rem;
-    }
-
-    .calc-page .calc-sticky {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 250;
-      padding: 0.65rem var(--gutter);
-      padding-bottom: calc(0.65rem + env(safe-area-inset-bottom));
-      background: var(--color-bg);
-      border-top: 1px solid rgba(184, 150, 74, 0.55);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .calc-page .calc-sticky p {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: 1.2rem;
-      line-height: 1.2;
-      color: var(--color-primary-dark);
-      min-width: 0;
-    }
-
-    .calc-page .calc-sticky a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.4rem 0.8rem;
-      background: var(--color-primary);
-      color: white;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .calc-page .calc-sticky-spacer {
-      height: 5rem;
-    }
+    .calc-page .calc-snapshot { display: none; }
+    body:has(.calc-page) { padding-bottom: 4.5rem; }
+    .calc-page .calc-sticky { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 250; padding: 0.7rem var(--gutter); padding-bottom: calc(0.7rem + env(safe-area-inset-bottom)); background: var(--color-white); border-top: 1px solid rgba(196, 162, 87, 0.55); box-shadow: 0 -6px 18px rgba(14, 42, 30, 0.08); }
+    .calc-page .sticky-progress { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--color-gray-100); }
+    .calc-page .sticky-text { min-width: 0; }
+    .calc-page .calc-sticky p { margin: 0; }
+    .calc-page #sticky-label { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; line-height: 1.15; color: var(--color-primary-dark); }
+    .calc-page .sticky-meta { font-size: 0.75rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .calc-page .calc-sticky a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0.4rem 1rem; background: var(--color-primary); color: var(--color-white); border-radius: 999px; font-size: 0.85rem; font-weight: 600; flex: none; }
+    .calc-page .calc-sticky-spacer { height: 1rem; }
   }
-
   @media print {
-    header.header,
-    footer.footer,
-    .calc-page .calc-sticky,
-    .calc-page .calc-sticky-spacer,
-    .calc-page .no-print,
-    .calc-page .calc-gate {
-      display: none !important;
-    }
-
-    .calc-page .result-panel[hidden] {
-      display: none !important;
-    }
-
-    .calc-page .line-card,
-    .calc-page .preset-card,
-    .calc-page .breakdown-card {
-      break-inside: avoid;
-      box-shadow: none;
-      border: 1px solid #ccc;
-    }
+    header.header, footer.footer, .calc-page .calc-sticky, .calc-page .calc-sticky-spacer, .calc-page .no-print, .calc-page .gate-wrap, .calc-page .calc-snapshot, .calc-page .calc-stepper, .calc-page .mode-switch { display: none !important; }
+    .calc-page .result-panel[hidden] { display: none !important; }
+    .calc-page .calc-shell .step-panel { display: none !important; }
+    .calc-page .calc-shell .step-panel[data-step-panel='4'] { display: block !important; }
+    .calc-page .calc-main { box-shadow: none; border: 0; }
   }
 </style>
