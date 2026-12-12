@@ -2,7 +2,7 @@
 
 A static site for couples anywhere in the world who want to marry in Vietnam. It introduces them to an English-speaking wedding planner. It does not name planner companies.
 
-Built with [Astro](https://astro.build) (`output: 'static'`), so Vercel can deploy it with no extra adapter.
+Built with [Astro](https://astro.build). Public pages stay prerendered (`output: 'static'`). The `@astrojs/vercel` adapter serves routes that set `export const prerender = false`: the member directory and sign-in pages, and `POST /api/calculator-lead`.
 
 ## Develop
 
@@ -52,8 +52,64 @@ heroAlt: "A shaded alley in the ancient town of Hội An"
 - Use a free commercial licence from Unsplash, Pexels or Wikimedia Commons. Open the source page and confirm the photo was taken in Vietnam before you add it.
 - Add a row to `CREDITS.md`: file, what it shows, creator, licence, and the source URL.
 
+## Vendor directory
+
+The directory at `/directory` is for invited members. There is no public sign-up. Supabase Auth stores the session in cookies, and Row Level Security applies to reads. The service role key is not used by the website. Member queries select public vendor columns only. `source_urls` and `source_notes` stay in the table for the import script and are never returned to the directory.
+
+Before a password reset email will return to this site, add these redirect URLs in the Supabase project (Authentication → URL configuration):
+
+- `https://vowsinvietnam.com/auth/callback`
+- `http://localhost:4321/auth/callback`
+- the preview deployment’s `https://…vercel.app/auth/callback`
+
+The current directory terms version is `2026-12-11`. Changing `TERMS_VERSION` in `src/lib/terms.ts` asks every member to accept again.
+
+### Import vendors
+
+`scripts/import-vendors.mjs` reads a JSON or CSV file and upserts rows in `public.vendors` by `slug`. Run it on your machine. It uses `SUPABASE_SERVICE_ROLE_KEY` from the environment. Do not prefix that key with `PUBLIC_`, and do not commit it.
+
+```bash
+node --env-file=.env scripts/import-vendors.mjs vendors.json
+node --env-file=.env scripts/import-vendors.mjs vendors.csv --dry-run
+```
+
+If `slug` is empty, the script builds one from the name and city. Array fields (`services`, `languages`, `source_urls`, `tags`) can be a JSON array or, in CSV, a quoted cell split on `|` when the cell contains a pipe, otherwise on commas. `english_speaking` and `verified` accept `true`/`false`, `yes`/`no`, or `1`/`0`. A blank `country` becomes `Vietnam`. Columns you leave out of a row are left unchanged on update.
+
+```json
+[
+  {
+    "name": "Sample Florist",
+    "city": "Hoi An",
+    "category": "Florist",
+    "region": "Central",
+    "description": "Ceremony flowers in the old town.",
+    "services": ["Bridal bouquets", "Ceremony flowers"],
+    "languages": "Vietnamese|English",
+    "english_speaking": true,
+    "price_tier": "$$",
+    "website": "https://example.com",
+    "verified": false
+  }
+]
+```
+
+CSV uses a header row with the same field names.
+
 ## Calculator
 
-Figures are estimates in US dollars, shown in USD by default and in AUD, GBP, EUR and SGD at fixed approximate rates noted on the page. They are not quotes.
+The page at `/calculator` builds a tight range (about plus or minus 20% around one Budget, Mid or Premium point). Figures are estimates, not quotes. Each line is badged. Flights are not an input and are not in the total. Guest hotel rooms are not in the total.
 
-Photographs and licences are listed in `CREDITS.md`.
+The range stays hidden until the visitor submits an email. The browser posts to `/api/calculator-lead`, which inserts a row into Supabase `public.calculator_leads`.
+
+Server-only environment variables, set on Vercel for Production and Preview:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+Do not prefix either with `PUBLIC_`. If either is missing, the endpoint returns 503 and the page keeps the estimate hidden. The visitor’s choices stay on the page.
+
+The production table already exists. `supabase/migrations/20261210200000_calculator_leads.sql` creates it only if it is missing, with row level security on and no policies. The service role is the writer.
+
+Price book, exchange rates and the research notes are in `src/data/` and `docs/calculator-research/`.
+
+Style presets use photographs already stored for this site. Each one shows a place in Vietnam. Credits are in `CREDITS.md`.

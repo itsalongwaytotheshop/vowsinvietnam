@@ -1,9 +1,16 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { CURRENCIES, DESTINATION_REGIONS } from '../config';
+import { DESTINATION_REGIONS } from '../config';
+import { CURRENCY_CODES, exchangeRateNote } from '../data/exchange-rates';
+import { PRICE_BOOK, lineBadge } from '../data/price-book';
+import { PRESETS, presetById } from '../data/presets';
+import { MONTHS, seasonFor, seasonSentence } from '../data/seasons';
+import { FLIGHTS_SENTENCE } from '../lib/calculator';
 import { getDestinations } from '../lib/content';
+import { getImage } from '../lib/images';
 
 const destinations = await getDestinations();
 const grouped = (['central', 'south', 'north'] as const).map((key) => ({
@@ -12,32 +19,46 @@ const grouped = (['central', 'south', 'north'] as const).map((key) => ({
     .map((slug) => destinations.find((destination) => destination.data.slug === slug))
     .filter((item) => item !== undefined),
 }));
-
-const rates = (Object.keys(CURRENCIES) as Array<keyof typeof CURRENCIES>)
-  .filter((code) => code !== 'USD')
-  .map((code) => `1 USD ≈ ${CURRENCIES[code].rate} ${code}`)
-  .join(', ');
+const initial = presetById('resort');
+const presets = PRESETS.map((preset) => {
+  const image = getImage(preset.image);
+  if (!image) throw new Error(`Missing calculator image: ${preset.image}`);
+  return { preset, image };
+});
+const openingSeason = seasonSentence('Hoi An', 3, seasonFor('hoi-an', 3));
 ---
 
 <BaseLayout
-  title="Wedding budget calculator"
-  description="Estimate a Vietnam destination wedding budget. Adjust guests, destination, season, venue style and what you want included. Figures are estimates in USD, with AUD, GBP, EUR and SGD for comparison."
+  title="Wedding cost calculator"
+  description="Estimate a Vietnam wedding, line by line. A tight range in your currency, with an email before the total. Figures are estimates, not quotes. Flights are not included."
 >
   <PageHero
     eyebrow="Budget"
-    title="A budget you can argue with."
-    lede="Move the pieces that actually change the number: how many people, which part of Vietnam, the season, and whether you are in a villa, a resort, or somewhere more extravagant. The result is a range, not a quote."
+    title="A tighter wedding estimate."
+    lede="Set the guest list, the place and the month, pick a style, then switch each line on or off. The range stays hidden until you leave an email, so we can send it and help you plan. Nothing on this page is a supplier quote."
   />
 
-  <section class="section">
+  <div class="calc-page">
     <div class="container">
       <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Calculator', href: '/calculator' }]} />
+      <noscript>
+        <p class="form-hint">The total needs JavaScript. You can still <a href="/enquire">ask a planner</a> and they will estimate it with you.</p>
+      </noscript>
+    </div>
 
-      <div class="calc" id="calculator">
-        <div class="calc-controls">
+    <div id="calculator">
+      <section class="section" aria-labelledby="basics-title">
+        <div class="container calc-narrow">
+          <h2 id="basics-title">Basics</h2>
+          <p class="calc-intro">{FLIGHTS_SENTENCE}</p>
+
           <div class="form-group">
-            <label class="form-label" for="guests">Number of guests <output id="guests-out">40</output></label>
-            <input id="guests" type="range" min="2" max="160" value="40" />
+            <label class="form-label" for="guests">Number of guests</label>
+            <div class="stepper">
+              <button type="button" id="guests-dec" aria-label="Fewer guests">−</button>
+              <input id="guests" type="number" inputmode="numeric" min="2" max="200" value="40" />
+              <button type="button" id="guests-inc" aria-label="More guests">+</button>
+            </div>
           </div>
 
           <div class="form-group">
@@ -45,320 +66,610 @@ const rates = (Object.keys(CURRENCIES) as Array<keyof typeof CURRENCIES>)
             <select class="form-select" id="destination">
               {grouped.map((group) => (
                 <optgroup label={group.name}>
-                  {group.items.map((destination) => (
-                    <option value={destination.data.slug}>{destination.data.name}</option>
+                  {group.items.map((item) => (
+                    <option value={item.data.slug} selected={item.data.slug === 'hoi-an'}>{item.data.name}</option>
                   ))}
                 </optgroup>
               ))}
             </select>
           </div>
 
-          <fieldset class="form-group">
-            <legend class="form-label">Season</legend>
-            <label class="choice"><input type="radio" name="season" value="peak" /> Peak — the driest, most requested months</label>
-            <label class="choice"><input type="radio" name="season" value="shoulder" checked /> Shoulder — either side of the rush</label>
-            <label class="choice"><input type="radio" name="season" value="quiet" /> Quieter — wetter or cooler, with more backup plans</label>
-          </fieldset>
-
-          <fieldset class="form-group">
-            <legend class="form-label">Venue tier</legend>
-            <label class="choice"><input type="radio" name="tier" value="boutique" /> Boutique — a villa, garden, beach club or small hotel</label>
-            <label class="choice"><input type="radio" name="tier" value="resort" checked /> Resort — a 4 or 5 star hotel with an events team</label>
-            <label class="choice"><input type="radio" name="tier" value="luxury" /> Luxury — exclusive use, a flagship resort, or a private cruise</label>
-          </fieldset>
-
           <div class="form-group">
-            <label class="form-label" for="nights">Nights for the couple’s room <output id="nights-out">3</output></label>
-            <input id="nights" type="range" min="0" max="7" value="3" />
-            <p class="form-hint">Only counted if you include the couple’s accommodation below. Guest rooms are usually paid by guests, so they are not added here.</p>
-          </div>
-
-          <fieldset class="form-group">
-            <legend class="form-label">Include</legend>
-            <label class="choice"><input type="checkbox" id="catering" checked /> Food and drink on the day</label>
-            <label class="choice"><input type="checkbox" id="photography" checked /> Photography and film</label>
-            <label class="choice"><input type="checkbox" id="florals" checked /> Flowers and styling</label>
-            <label class="choice"><input type="checkbox" id="entertainment" /> Music and entertainment</label>
-            <label class="choice"><input type="checkbox" id="planner" checked /> Local planner</label>
-            <label class="choice"><input type="checkbox" id="welcomeDinner" /> A welcome dinner</label>
-            <label class="choice"><input type="checkbox" id="accommodation" /> The couple’s hotel room</label>
-            <label class="choice"><input type="checkbox" id="flights" /> A rough allowance for the couple’s flights</label>
-          </fieldset>
-
-          <div class="form-group">
-            <label class="form-label" for="flight-region">If flights are included, travelling from</label>
-            <select class="form-select" id="flight-region">
-              <option value="southeast-asia">Southeast Asia</option>
-              <option value="australia-nz" selected>Australia or New Zealand</option>
-              <option value="europe">Europe</option>
-              <option value="americas">The Americas</option>
-              <option value="other">Elsewhere</option>
+            <label class="form-label" for="month">Month</label>
+            <select class="form-select" id="month">
+              {MONTHS.map((item) => (
+                <option value={item.value} selected={item.value === 3}>{item.name}</option>
+              ))}
             </select>
-            <p class="form-hint">Two return tickets, as a band, not a fare search. Guest flights stay out of the total.</p>
           </div>
-        </div>
 
-        <aside class="calc-result" aria-live="polite">
-          <p class="eyebrow">Estimated range</p>
-          <div class="currency-row" role="group" aria-label="Currency">
-            {Object.entries(CURRENCIES).map(([code]) => (
-              <button type="button" class="currency" data-currency={code} aria-pressed={code === 'USD' ? 'true' : 'false'}>{code}</button>
+          <p id="season-readout" class="season-readout" aria-live="polite">{openingSeason}</p>
+        </div>
+      </section>
+
+      <section class="section section-alt" aria-labelledby="style-title">
+        <div class="container">
+          <h2 id="style-title">Style</h2>
+          <p class="calc-intro">Five starting points. You can change every line afterwards.</p>
+          <div class="preset-grid" role="radiogroup" aria-label="Wedding style">
+            {presets.map(({ preset, image }) => (
+              <label class="preset-card">
+                <input type="radio" name="preset" value={preset.id} checked={preset.id === initial.id} />
+                <Image src={image} alt={preset.imageAlt} widths={[480, 720]} sizes="(min-width: 1000px) 18vw, (min-width: 600px) 45vw, 100vw" />
+                <span class="preset-copy">
+                  <span class="preset-name">{preset.name}</span>
+                  <span class="preset-summary">{preset.summary}</span>
+                </span>
+              </label>
             ))}
           </div>
-          <p class="calc-total" id="calc-total">—</p>
-          <p class="calc-per" id="calc-per"></p>
-          <table>
-            <caption class="sr-only">Budget lines</caption>
-            <thead>
-              <tr>
-                <th scope="col">Item</th>
-                <th scope="col">Low</th>
-                <th scope="col">High</th>
-              </tr>
-            </thead>
-            <tbody id="calc-lines"></tbody>
-          </table>
-          <a class="btn btn-primary" id="calc-enquire" href="/enquire">Ask a planner about this</a>
-          <p class="form-hint">
-            Estimates are modelled in US dollars from published 2026 Vietnam wedding budgets: intimate celebrations often discussed around USD 9,000–18,000, resort weddings for roughly 60–80 guests around USD 22,000–45,000, and luxury multi-day events well above that. Venue, season and island logistics move the number. Service charge and tax are folded into the venue and catering lines as an allowance, not a bill.
-          </p>
-          <p class="form-hint">Comparison rates, fixed and approximate, not a live exchange rate: {rates}.</p>
-        </aside>
-      </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="lines-title">
+        <div class="container">
+          <h2 id="lines-title">Line by line</h2>
+          <p class="calc-intro">Switch a line off, pick Budget, Mid or Premium, or type a quote you already have. Figures are dated 10 December 2026.</p>
+          <!-- Placeholder: what guests pay for rooms. Hidden until that note is ready. -->
+          <div class="line-grid">
+            {PRICE_BOOK.map((line) => {
+              const choice = initial.lines[line.id];
+              return (
+                <article class="line-card">
+                  <div class="line-head">
+                    <label class="line-toggle">
+                      <input id={`on-${line.id}`} type="checkbox" checked={choice?.enabled ?? false} />
+                      <span>{line.label}</span>
+                    </label>
+                    <p class="badge">{lineBadge(line)}</p>
+                  </div>
+                  <p class="line-desc">{line.description}</p>
+                  {line.plannerNote && (
+                    <p class="form-hint">An estimate only. The real fee comes from the planner.</p>
+                  )}
+                  {line.id === 'stay' && (
+                    <div class="nights-block">
+                      <label class="form-label" for="nights">Nights for the couple’s room</label>
+                      <div class="stepper">
+                        <button type="button" id="nights-dec" aria-label="Fewer nights">−</button>
+                        <input id="nights" type="number" inputmode="numeric" min="0" max="10" value="3" />
+                        <button type="button" id="nights-inc" aria-label="More nights">+</button>
+                      </div>
+                      <p class="form-hint">Guest room costs aren’t included in this total.</p>
+                    </div>
+                  )}
+                  <div class="levels" role="radiogroup" aria-label={`Level for ${line.label}`}>
+                    {(['budget', 'mid', 'premium'] as const).map((level) => (
+                      <label class="level">
+                        <input type="radio" name={`level-${line.id}`} value={level} checked={choice?.level === level} />
+                        <span>{level === 'budget' ? 'Budget' : level === 'mid' ? 'Mid' : 'Premium'}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <label class="form-label" for={`quote-${line.id}`}>
+                    I have a quote (<span data-quote-currency={line.id}>AUD</span>)
+                  </label>
+                  <input
+                    class="form-input"
+                    id={`quote-${line.id}`}
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder="Optional line total"
+                  />
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="calculator-result" aria-labelledby="result-title">
+        <div class="container calc-narrow">
+          <h2 id="result-title">Your estimate</h2>
+          <div class="currency-row" role="group" aria-label="Currency">
+            {CURRENCY_CODES.map((code) => (
+              <button type="button" class="currency" data-currency={code} aria-pressed={code === 'AUD' ? 'true' : 'false'}>{code}</button>
+            ))}
+          </div>
+          <p class="form-hint">{exchangeRateNote()}</p>
+
+          <div class="tax-row">
+            <label class="line-toggle">
+              <input id="include-tax" type="checkbox" />
+              <span>Include tax and service charges (++)</span>
+            </label>
+            <p class="form-hint">
+              Approximate. Vietnamese hotels often add about 15% on top of a “++” price: 5% service and 10% VAT. This adds that only to hotel lines that are still estimates (venue, meals, drinks and the couple’s room). A figure you type into “I have a quote” is used as you typed it.
+            </p>
+          </div>
+
+          <form id="calc-gate" class="calc-gate" novalidate>
+            <div class="form-honeypot" aria-hidden="true">
+              <label for="company_website">Company website</label>
+              <input id="company_website" type="text" name="company_website" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="calc-name">Name</label>
+              <input class="form-input" id="calc-name" name="name" type="text" autocomplete="name" />
+              <p class="form-hint">Optional.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label form-label-required" for="calc-email">Email</label>
+              <input class="form-input" id="calc-email" name="email" type="email" autocomplete="email" required />
+            </div>
+            <p class="privacy-notice">
+              We collect your email, and your name if you leave one, plus this estimate (guest count, destination, month, the lines you chose and the figures), so we can send you the estimate and help with planning. It is stored securely and not sold.
+              Read the <a href="/privacy">privacy note</a>.
+            </p>
+            <label class="line-toggle marketing">
+              <input id="calc-marketing" type="checkbox" name="marketing_opt_in" value="yes" />
+              <span>Send me occasional planning notes by email. This is optional and is not ticked for you.</span>
+            </label>
+            <button class="btn btn-primary" id="gate-submit" type="submit">Show my estimate</button>
+          </form>
+          <p id="gate-error" class="form-error" role="alert" hidden></p>
+
+          <div id="calc-result-panel" class="result-panel" hidden>
+            <h3 id="result-heading" tabindex="-1">Your range</h3>
+            <div id="calc-live" aria-live="polite" aria-atomic="true">
+              <p class="calc-total" id="calc-total"></p>
+              <p class="calc-per" id="calc-per"></p>
+            </div>
+            <p class="form-hint">{FLIGHTS_SENTENCE}</p>
+            <p class="form-hint">Guest room costs aren’t included in this total.</p>
+            <p class="form-hint">These are our estimates, or your own quotes where you typed one. They are not supplier quotes.</p>
+
+            <h3>Line items</h3>
+            <ul class="breakdown" id="breakdown"></ul>
+
+            <h3>What moves the number most</h3>
+            <ul class="drivers" id="drivers"></ul>
+
+            <p id="saved-note" class="form-hint" hidden>This is newer than the copy we saved with your email.</p>
+            <button type="button" class="btn btn-outline no-print" id="save-update" hidden>Save this version too</button>
+
+            <div class="result-actions no-print">
+              <a class="btn btn-primary" id="calc-enquire" href="/enquire">Talk to an English-speaking planner</a>
+              <button type="button" class="btn btn-outline" id="copy-link">Copy link</button>
+              <button type="button" class="btn btn-outline" id="print-estimate">Print</button>
+              <button type="button" class="btn btn-outline" id="pdf-estimate">Save as PDF</button>
+            </div>
+            <p id="copy-status" class="form-hint" role="status"></p>
+            <p class="form-hint no-print">PDF uses your browser’s print dialog. Choose “Save as PDF”.</p>
+
+            <h3>Compare destinations</h3>
+            <p class="form-hint">Pin up to three estimates on this device. No account.</p>
+            <button type="button" class="btn btn-outline no-print" id="pin-estimate">Pin this estimate</button>
+            <ul class="pins" id="pins"></ul>
+          </div>
+        </div>
+      </section>
     </div>
-  </section>
+
+    <div class="calc-sticky" >
+      <p id="sticky-label">Add your email to see the total</p>
+      <a id="sticky-link" href="#calculator-gate">Enter email</a>
+    </div>
+    <div class="calc-sticky-spacer" aria-hidden="true"></div>
+  </div>
 </BaseLayout>
 
 <script>
-  import { CURRENCIES, type CurrencyCode, type DestinationSlug } from '../config';
-  import {
-    budgetRangeKey,
-    estimateWedding,
-    formatMoney,
-    type FlightRegion,
-    type Season,
-    type VenueTier,
-  } from '../lib/calculator';
-
-  const guests = document.getElementById('guests') as HTMLInputElement;
-  const guestsOut = document.getElementById('guests-out') as HTMLOutputElement;
-  const nights = document.getElementById('nights') as HTMLInputElement;
-  const nightsOut = document.getElementById('nights-out') as HTMLOutputElement;
-  const destination = document.getElementById('destination') as HTMLSelectElement;
-  const linesBody = document.getElementById('calc-lines') as HTMLTableSectionElement;
-  const totalEl = document.getElementById('calc-total') as HTMLElement;
-  const perEl = document.getElementById('calc-per') as HTMLElement;
-  const enquire = document.getElementById('calc-enquire') as HTMLAnchorElement;
-  let currency: CurrencyCode = 'USD';
-
-  function readSeason(): Season {
-    const checked = document.querySelector<HTMLInputElement>('input[name="season"]:checked');
-    return (checked?.value as Season) || 'shoulder';
-  }
-
-  function readTier(): VenueTier {
-    const checked = document.querySelector<HTMLInputElement>('input[name="tier"]:checked');
-    return (checked?.value as VenueTier) || 'resort';
-  }
-
-  function render() {
-    guestsOut.textContent = guests.value;
-    nightsOut.textContent = nights.value;
-    const estimate = estimateWedding({
-      guests: Number(guests.value),
-      destination: destination.value as DestinationSlug,
-      season: readSeason(),
-      tier: readTier(),
-      nights: Number(nights.value),
-      catering: (document.getElementById('catering') as HTMLInputElement).checked,
-      photography: (document.getElementById('photography') as HTMLInputElement).checked,
-      florals: (document.getElementById('florals') as HTMLInputElement).checked,
-      entertainment: (document.getElementById('entertainment') as HTMLInputElement).checked,
-      planner: (document.getElementById('planner') as HTMLInputElement).checked,
-      welcomeDinner: (document.getElementById('welcomeDinner') as HTMLInputElement).checked,
-      accommodation: (document.getElementById('accommodation') as HTMLInputElement).checked,
-      flights: (document.getElementById('flights') as HTMLInputElement).checked,
-      flightRegion: (document.getElementById('flight-region') as HTMLSelectElement).value as FlightRegion,
-    });
-
-    totalEl.textContent = `${formatMoney(estimate.low, currency)} – ${formatMoney(estimate.high, currency)}`;
-    perEl.textContent = `About ${formatMoney(estimate.perGuestLow, currency)} – ${formatMoney(estimate.perGuestHigh, currency)} a guest, across everything included above.`;
-    linesBody.replaceChildren();
-    estimate.lines.forEach((line) => {
-      const row = document.createElement('tr');
-      const name = document.createElement('th');
-      name.scope = 'row';
-      name.textContent = line.label;
-      const low = document.createElement('td');
-      low.textContent = formatMoney(line.low, currency);
-      const high = document.createElement('td');
-      high.textContent = formatMoney(line.high, currency);
-      row.append(name, low, high);
-      linesBody.append(row);
-    });
-
-    const params = new URLSearchParams({
-      destination: destination.value,
-      guests: guests.value,
-      budgetMin: String(estimate.low),
-      budgetMax: String(estimate.high),
-      season: readSeason(),
-      budget: budgetRangeKey(estimate.low, estimate.high),
-    });
-    enquire.href = `/enquire?${params.toString()}`;
-  }
-
-  function applyQuery() {
-    const params = new URLSearchParams(window.location.search);
-    const dest = params.get('destination');
-    if (dest && [...destination.options].some((option) => option.value === dest)) {
-      destination.value = dest;
-    }
-    const guestCount = params.get('guests');
-    if (guestCount) guests.value = guestCount;
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('.currency').forEach((button) => {
-    button.addEventListener('click', () => {
-      currency = button.dataset.currency as CurrencyCode;
-      document.querySelectorAll<HTMLButtonElement>('.currency').forEach((item) => {
-        item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
-      });
-      render();
-    });
-  });
-
-  document.getElementById('calculator')?.addEventListener('input', render);
-  document.getElementById('calculator')?.addEventListener('change', render);
-  applyQuery();
-  render();
-
-  // Keep the currencies import used so the type stays aligned with the buttons.
-  void CURRENCIES;
+  import { mountCalculator } from '../scripts/calculator-ui';
+  mountCalculator();
 </script>
 
-<style>
-  .calc {
-    display: grid;
-    gap: 2rem;
-    align-items: start;
+<style is:global>
+  .calc-page {
+    overflow-x: clip;
+    max-width: 100%;
   }
 
-  @media (min-width: 980px) {
-    .calc {
-      grid-template-columns: 1.1fr 0.9fr;
-    }
-
-    .calc-result {
-      position: sticky;
-      top: calc(var(--header-height) + 1.25rem);
-    }
+  .calc-page .calc-narrow {
+    max-width: 760px;
   }
 
-  .calc-controls,
-  .calc-result {
+  .calc-page .calc-intro {
+    color: var(--color-text-muted);
+    max-width: 42rem;
+  }
+
+  .calc-page .section-alt {
+    background: var(--color-cream);
+  }
+
+  .calc-page .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 16rem;
+  }
+
+  .calc-page .stepper button,
+  .calc-page .currency,
+  .calc-page .level,
+  .calc-page .line-toggle,
+  .calc-page .calc-sticky a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .calc-page .stepper button {
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    border-radius: var(--radius-md);
+    font-size: 1.25rem;
+    cursor: pointer;
+    color: var(--color-primary-dark);
+  }
+
+  .calc-page .stepper input {
+    width: 5rem;
+    min-height: 44px;
+    text-align: center;
+    font-size: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    background: var(--color-white);
+  }
+
+  .calc-page .season-readout {
     background: var(--color-surface);
     border: 1px solid rgba(184, 150, 74, 0.4);
-    border-radius: 1rem;
-    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .calc-page .preset-grid,
+  .calc-page .line-grid,
+  .calc-page .breakdown,
+  .calc-page .pins {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .calc-page .preset-card,
+  .calc-page .line-card,
+  .calc-page .result-panel,
+  .calc-page .calc-gate,
+  .calc-page .breakdown-card,
+  .calc-page .pin-card {
+    background: var(--color-surface);
+    border: 1px solid rgba(184, 150, 74, 0.4);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
   }
 
-  fieldset {
-    border: 0;
-    padding: 0;
-    margin: 0 0 1.25rem;
+  .calc-page .preset-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    border: 2px solid rgba(184, 150, 74, 0.4);
+    min-height: 44px;
   }
 
-  .choice {
+  .calc-page .preset-card img {
+    width: 100%;
+    height: 9.5rem;
+    object-fit: cover;
+  }
+
+  .calc-page .preset-card input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .calc-page .preset-card:focus-within,
+  .calc-page .level:focus-within,
+  .calc-page button:focus-visible,
+  .calc-page input:focus-visible,
+  .calc-page select:focus-visible,
+  .calc-page a:focus-visible {
+    outline: 2px solid var(--color-accent-dark);
+    outline-offset: 3px;
+  }
+
+  .calc-page .preset-card:has(input:checked) {
+    border-color: var(--color-primary);
+  }
+
+  .calc-page .preset-copy {
     display: flex;
-    gap: 0.55rem;
-    align-items: flex-start;
-    margin: 0.4rem 0;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.9rem 1rem 1.1rem;
+  }
+
+  .calc-page .preset-name {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    color: var(--color-primary-dark);
+    line-height: 1.15;
+  }
+
+  .calc-page .preset-summary {
+    color: var(--color-text-muted);
     font-size: 0.95rem;
   }
 
-  .choice input {
-    margin-top: 0.25rem;
-    accent-color: var(--color-primary);
+  .calc-page .line-card,
+  .calc-page .calc-gate,
+  .calc-page .result-panel,
+  .calc-page .pin-card,
+  .calc-page .breakdown-card {
+    padding: 1rem;
   }
 
-  input[type='range'] {
-    width: 100%;
-    accent-color: var(--color-primary);
-  }
-
-  output {
-    font-weight: 600;
-    color: var(--color-primary);
-  }
-
-  .currency-row {
+  .calc-page .line-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 0.75rem 0 1rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: flex-start;
   }
 
-  .currency {
-    border: 1px solid var(--color-border);
-    background: white;
+  .calc-page .pin-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .calc-page .line-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .calc-page .line-desc {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    margin: 0.35rem 0 0.8rem;
+  }
+
+  .calc-page .badge {
+    display: inline-block;
+    border: 1px solid rgba(184, 150, 74, 0.7);
     border-radius: 999px;
-    padding: 0.35rem 0.7rem;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--color-text);
+    background: var(--color-cream);
+    margin: 0;
+    white-space: normal;
+  }
+
+  .calc-page .levels {
+    display: flex;
+    gap: 0.35rem;
+    margin: 0.4rem 0 0.9rem;
+  }
+
+  .calc-page .level {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    font-size: 0.95rem;
+  }
+
+  .calc-page .level input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
     cursor: pointer;
   }
 
-  @media (max-width: 767px) {
-    .currency {
-      min-height: 44px;
-      padding-inline: 0.9rem;
-    }
-
-    td {
-      white-space: normal;
-    }
-  }
-
-  .currency[aria-pressed='true'] {
+  .calc-page .level:has(input:checked) {
     background: var(--color-primary);
     color: white;
     border-color: var(--color-primary);
   }
 
-  .calc-total {
+  .calc-page .level:has(input:disabled) {
+    opacity: 0.45;
+  }
+
+  .calc-page .nights-block {
+    margin-bottom: 0.8rem;
+  }
+
+  .calc-page .currency-row,
+  .calc-page .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.75rem 0 1rem;
+  }
+
+  .calc-page .currency {
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    cursor: pointer;
+  }
+
+  .calc-page .currency[aria-pressed='true'] {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+  }
+
+  .calc-page .privacy-notice {
+    font-size: 0.95rem;
+    color: var(--color-text);
+    margin: 0.25rem 0 1rem;
+  }
+
+  .calc-page .privacy-notice a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .calc-page .marketing {
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  .calc-page .calc-total {
     font-family: var(--font-serif);
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
     line-height: 1.15;
     color: var(--color-primary-dark);
-    margin-bottom: 0.4rem;
+    margin: 0.2rem 0;
   }
 
-  .calc-per {
+  .calc-page .calc-per {
     color: var(--color-text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .calc-page .breakdown-label,
+  .calc-page .breakdown-amount {
+    margin: 0;
+  }
+
+  .calc-page .breakdown-label {
+    font-weight: 600;
+  }
+
+  .calc-page .breakdown-amount {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    color: var(--color-primary-dark);
+    margin-top: 0.35rem;
+  }
+
+  .calc-page .drivers {
+    padding-left: 1.1rem;
+    list-style: disc;
     margin-bottom: 1rem;
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 1.25rem;
-    font-size: 0.92rem;
+  .calc-page .drivers li {
+    margin: 0.35rem 0;
   }
 
-  th,
-  td {
-    text-align: left;
-    padding: 0.45rem 0.3rem;
-    border-bottom: 1px solid var(--color-gray-100);
-    vertical-align: top;
+  .calc-page .result-actions .btn,
+  .calc-page #gate-submit,
+  .calc-page #pin-estimate,
+  .calc-page #save-update {
+    min-height: 44px;
   }
 
-  td {
-    white-space: nowrap;
+  .calc-page .calc-sticky {
+    display: none;
   }
 
-  .calc-result .btn {
-    width: 100%;
-    margin-bottom: 1rem;
+  .calc-page #copy-status {
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 700px) {
+    .calc-page .preset-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .calc-page .line-grid,
+    .calc-page .breakdown {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .calc-page .preset-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    body:has(.calc-page) {
+      padding-bottom: 5.5rem;
+    }
+
+    .calc-page .calc-sticky {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 250;
+      padding: 0.65rem var(--gutter);
+      padding-bottom: calc(0.65rem + env(safe-area-inset-bottom));
+      background: var(--color-bg);
+      border-top: 1px solid rgba(184, 150, 74, 0.55);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .calc-page .calc-sticky p {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      line-height: 1.2;
+      color: var(--color-primary-dark);
+      min-width: 0;
+    }
+
+    .calc-page .calc-sticky a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem 0.8rem;
+      background: var(--color-primary);
+      color: white;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .calc-page .calc-sticky-spacer {
+      height: 5rem;
+    }
+  }
+
+  @media print {
+    header.header,
+    footer.footer,
+    .calc-page .calc-sticky,
+    .calc-page .calc-sticky-spacer,
+    .calc-page .no-print,
+    .calc-page .calc-gate {
+      display: none !important;
+    }
+
+    .calc-page .result-panel[hidden] {
+      display: none !important;
+    }
+
+    .calc-page .line-card,
+    .calc-page .preset-card,
+    .calc-page .breakdown-card {
+      break-inside: avoid;
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
   }
 </style>

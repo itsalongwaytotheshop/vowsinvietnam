@@ -4,6 +4,8 @@ interface Props {
   text?: string;
   href?: string;
   label?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
 }
 
 const {
@@ -11,6 +13,8 @@ const {
   text = 'Tell us where you are thinking of marrying, and roughly when. We will introduce you to an English-speaking wedding planner in Vietnam. The introduction is free, and you are not obliged to go ahead.',
   href = '/enquire',
   label = 'Start an enquiry',
+  secondaryHref,
+  secondaryLabel,
 } = Astro.props;
 ---
 
@@ -20,7 +24,12 @@ const {
       <h2>{title}</h2>
       <p>{text}</p>
     </div>
-    <a class="btn btn-primary" href={href}>{label}</a>
+    <div class="cta-actions">
+      <a class="btn btn-primary" href={href}>{label}</a>
+      {secondaryHref && secondaryLabel && (
+        <a class="btn btn-outline cta-secondary" href={secondaryHref}>{secondaryLabel}</a>
+      )}
+    </div>
   </div>
 </section>
 
@@ -50,9 +59,37 @@ const {
     margin: 0;
   }
 
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .cta-secondary {
+    color: white;
+    border-color: white;
+  }
+
+  .cta-secondary:hover {
+    background: white;
+    color: var(--color-primary-dark);
+  }
+
   @media (max-width: 767px) {
     .cta-band {
       padding: 3rem 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .cta-actions {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .cta-actions .btn {
+      width: 100%;
     }
   }
 

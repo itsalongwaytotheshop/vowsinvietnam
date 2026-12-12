@@ -1,0 +1,207 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../config';
+import { TERMS_EFFECTIVE, TERMS_TITLE, TERMS_VERSION } from '../lib/terms';
+---
+
+<BaseLayout
+  title={TERMS_TITLE}
+  description="Terms of use and disclaimer for the members-only Vows in Vietnam vendor directory. The operator is in New South Wales, Australia."
+>
+  <PageHero
+    eyebrow="Directory"
+    title="Directory terms and disclaimer."
+    lede={`Effective ${TERMS_EFFECTIVE}. Version ${TERMS_VERSION}. These terms cover the members-only vendor directory. They are written in plain English.`}
+  />
+  <article class="section">
+    <div class="container prose-page">
+      <!-- This Directory Terms of Use and Disclaimer is a plain-English draft for an operator in New South Wales, Australia. It should be reviewed by an Australian solicitor before a wider launch. -->
+      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: TERMS_TITLE, href: '/directory-terms' }]} />
+
+      <p>
+        These terms are between you and Vows in Vietnam (“we”, “us”). We operate from New South Wales, Australia.
+        The directory is aimed mainly at couples in Australia who are planning a wedding, and it lists vendors who work in Vietnam.
+        If you do not agree, do not use the directory.
+      </p>
+
+      <h2>1. What these terms cover</h2>
+      <p>
+        These terms apply to the members-only vendor directory, the account we create for you to use it, and the acceptance record we store when you agree.
+        They do not make us a party to any contract you sign with a vendor. The separate enquiry form on this website is a different service: it asks a planner to contact you. That introduction is still not a contract with a vendor, and it is described on the enquiry page.
+      </p>
+      <p>Nothing in the directory is legal, financial, insurance, or travel advice.</p>
+
+      <h2>2. We are an information service only</h2>
+      <p>
+        We publish information to help you research wedding vendors in Vietnam. We are not your agent. We are not a broker. We are not a party to any contract, booking, deposit, or payment between you and a vendor.
+        A listing is not an introduction we have arranged for a fee, and it is not a recommendation that you hire that vendor.
+        You deal with vendors on your own account.
+      </p>
+
+      <h2>3. No endorsement, verification, or warranty</h2>
+      <p>
+        We do not endorse any vendor. We do not verify, and we do not warrant, any vendor’s identity, licences, qualifications, quality, safety, insurance, pricing, staff, subcontractors, or availability.
+        A “Verified” badge only means we have recorded a check against a public source on the date shown as last checked. It is not a promise that the vendor is suitable, licensed, insured, solvent, or still trading.
+        An “Unverified listing” has not had even that limited check. Neither label is a recommendation.
+      </p>
+      <p>
+        To the maximum extent permitted by law, the directory is provided as it is and as it is available. We exclude all warranties and representations that the law allows us to exclude, including warranties of accuracy, completeness, fitness for a particular purpose, and non-infringement.
+      </p>
+
+      <h2>4. Public sources, and information that may be wrong</h2>
+      <p>
+        Listings are compiled from public sources. They may be incomplete, out of date, or inaccurate. Prices, packages, dates, and contact details change. A vendor may have closed, changed name, or stopped taking weddings.
+        We do not promise to update a listing, or to tell you when something changes. The “last checked” date is the date we recorded, not a promise that the information was correct on that date or is correct now.
+      </p>
+
+      <h2>5. You must do your own checks</h2>
+      <p>Before you pay anyone, send a deposit, or sign anything, you must make your own checks. That includes:</p>
+      <ul>
+        <li>a written contract that says what is included, what happens if plans change, and who keeps a deposit;</li>
+        <li>recent reviews and references you trust, not only the ones a vendor sends you;</li>
+        <li>who you are paying, and whether a deposit is held by the vendor, a venue, or someone else;</li>
+        <li>licences, insurance, and safety arrangements that matter for your event;</li>
+        <li>travel insurance for the wedding trip, including cover if a vendor cancels or the date moves.</li>
+      </ul>
+      <p>Ask the vendor for proof of anything that matters to you. If you are unsure, get independent advice before you pay.</p>
+
+      <h2>6. Limitation of liability</h2>
+      <p>
+        To the maximum extent permitted by law, we are not liable for any indirect or consequential loss, or for loss of profit, opportunity, reputation, or data, whether or not we were told it might happen.
+      </p>
+      <p>
+        To the maximum extent permitted by law, we are not liable for any loss arising from a vendor’s acts, omissions, cancellations, delays, insolvency, or fraud, or from your dealings, contract, deposit, or dispute with a vendor.
+        We are not liable for decisions you make using the directory, or for relying on a listing.
+      </p>
+      <p>
+        To the maximum extent permitted by law, our total liability to you in connection with the directory, other than liability that cannot legally be limited, is limited to the amount you paid us specifically for access to the directory in the three months before the claim. If you paid us nothing for the directory, that amount is zero.
+      </p>
+
+      <h2>7. Australian Consumer Law</h2>
+      <p>
+        Nothing in these terms excludes, restricts, or modifies any consumer guarantee, right, or remedy that the Australian Consumer Law (Schedule 2 of the Competition and Consumer Act 2010 (Cth)) or any other law says we cannot exclude.
+      </p>
+      <p>
+        Where the law lets us limit our liability for a breach of a non-excludable consumer guarantee, we limit that liability, at our option, to supplying the service again or paying the cost of having the service supplied again.
+      </p>
+
+      <h2>8. Your indemnity</h2>
+      <p>
+        You indemnify us against claims, losses, damages, and reasonable costs (including reasonable legal costs) that arise from your use of the directory, your breach of these terms, your sharing of a login, or your dealings with a vendor, except to the extent we caused them by our own negligence, fraud, or breach of a non-excludable law.
+      </p>
+
+      <h2>9. Acceptable use</h2>
+      <p>
+        The directory is for your own wedding planning. You may view listings while you are signed in and use what you learn to contact a vendor for your own event.
+      </p>
+      <p>You must not:</p>
+      <ul>
+        <li>scrape, crawl, harvest, copy, download in bulk, or systematically collect the directory or any substantial part of it;</li>
+        <li>copy, republish, sell, or redistribute the listings, in whole or in part, including into another website, directory, dataset, or mailing list;</li>
+        <li>use the listings to advertise to vendors or to couples, or to build a competing service;</li>
+        <li>share your login, or let someone else use your account. The login is personal to you;</li>
+        <li>try to break, probe, or bypass the sign-in, the access controls, or any technical limit;</li>
+        <li>use the directory in a way that is unlawful, misleading, or that infringes someone else’s rights.</li>
+      </ul>
+
+      <h2>10. Accounts, and suspension</h2>
+      <p>
+        There is no public registration. We create accounts by invitation. You must give us an email address we can use for the account, and you must keep your password confidential.
+      </p>
+      <p>
+        We may suspend or close an account if we reasonably believe these terms have been broken, the login has been shared, the account is being misused, or we need to do so for security or to comply with the law.
+        We may also withdraw the directory, or a listing, at any time. We will not be liable for that withdrawal, except where the law says we must be.
+      </p>
+
+      <h2>11. Vendor corrections and removal</h2>
+      <p>
+        If you are a vendor and a listing about you is wrong, or you want it changed or removed, contact us through the <a href="/enquire">enquiry page</a> or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+        Tell us the listing name and what you want corrected or removed. We will review a reasonable request and correct or remove the listing where we are satisfied it is appropriate to do so.
+        Removal from the directory does not require us to delete copies that other people have already made, or backups we keep for a short time for security.
+      </p>
+
+      <h2>12. Privacy</h2>
+      <p>
+        Our <a href="/privacy">privacy note</a> explains what we do with personal information. For the directory, we store the email address on the account and a record that you accepted a named version of these terms, including the time and the browser user-agent sent with that acceptance.
+        We use that record to know which version you agreed to. If these terms change in a material way, we use it to ask you to accept the new version.
+      </p>
+
+      <h2>13. Third-party links</h2>
+      <p>
+        Listings may link to websites, social media, email addresses, phone numbers, and maps that we do not control. Those links are for convenience. We do not endorse the destination, and we are not responsible for its content, privacy practices, security, or availability.
+        Your use of a third-party site is governed by that site’s own terms. Contacting a vendor is a dealing with that vendor, not with us.
+      </p>
+
+      <h2>14. Force majeure</h2>
+      <p>
+        We are not liable for a failure or delay caused by something beyond our reasonable control. That includes outages of hosting, email, or authentication providers, failure of public sources, internet or power failures, natural events, epidemic, war, civil unrest, government action, and changes in law.
+      </p>
+
+      <h2>15. Changes to these terms</h2>
+      <p>
+        We may update these terms. The version id and the effective date on this page will change when we do. The current version id is {TERMS_VERSION}.
+        If a change is material, we will ask you to accept the new version before you use the directory again. The directory stays closed to you until you accept that version.
+        A change that is not material, such as a correction of grammar or a contact detail, does not require a new acceptance. Your continued use after the effective date of a non-material change is your agreement to that change.
+        Each accepted version is identified by its version id, so we can tell what you agreed to.
+      </p>
+
+      <h2>16. Severability</h2>
+      <p>
+        If a court decides that one part of these terms cannot be enforced, that part is read down to the extent needed to make it enforceable, or removed if it cannot be read down. The rest of these terms still apply.
+      </p>
+
+      <h2>17. Governing law and courts</h2>
+      <p>
+        These terms are governed by the laws of New South Wales, Australia. The courts of New South Wales have exclusive jurisdiction over disputes about these terms or the directory.
+        You and we submit to that jurisdiction. This does not take away any non-excludable right you have to bring a claim in a court or tribunal that the Australian Consumer Law says must remain available to you.
+      </p>
+
+      <h2>18. Entire agreement</h2>
+      <p>
+        These terms, together with the privacy note, are the whole agreement between you and us about the directory. They replace earlier discussions, representations, and agreements about the directory, except for any representation that cannot legally be excluded.
+        You have not relied on any statement that is not in these terms or the privacy note.
+      </p>
+
+      <h2>19. Contact</h2>
+      <p>
+        Questions about these terms, a listing, or an account: use the <a href="/enquire">enquiry page</a> or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      </p>
+      <p>Effective date: {TERMS_EFFECTIVE}. Version id: {TERMS_VERSION}.</p>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .prose-page {
+    max-width: 740px;
+    overflow-x: clip;
+  }
+
+  .prose-page h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: clamp(1.45rem, 4vw, 1.8rem);
+  }
+
+  .prose-page p,
+  .prose-page li {
+    overflow-wrap: anywhere;
+  }
+
+  .prose-page ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin: 0 0 var(--space-4);
+  }
+
+  .prose-page li {
+    margin-bottom: 0.4rem;
+  }
+
+  .prose-page a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

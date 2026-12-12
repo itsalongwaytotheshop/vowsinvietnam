@@ -1,0 +1,150 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { friendlyAuthError } from '../../lib/auth-errors';
+import { isSameOriginPost, safeNext } from '../../lib/http.mjs';
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+let errorMessage = '';
+const signedIn = Boolean(Astro.locals.user);
+
+if (Astro.request.method === 'POST') {
+  if (!isSameOriginPost(Astro.request)) {
+    return new Response('This form can only be sent from the site.', {
+      status: 403,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store' },
+    });
+  }
+  if (!Astro.locals.supabase || !Astro.locals.user) {
+    errorMessage = 'This reset link is invalid or has expired. Request a new one from the sign-in page.';
+  } else {
+    const form = await Astro.request.formData();
+    const password = String(form.get('password') ?? '');
+    const confirm = String(form.get('confirm') ?? '');
+    if (password.length < 8 || password.length > 200) {
+      errorMessage = 'Use at least 8 characters.';
+    } else if (password !== confirm) {
+      errorMessage = 'Those passwords do not match.';
+    } else {
+      const { error } = await Astro.locals.supabase.auth.updateUser({ password });
+      if (error) {
+        errorMessage = friendlyAuthError(error, 'password');
+      } else {
+        return Astro.redirect(next);
+      }
+    }
+  }
+}
+---
+
+<BaseLayout title="Choose a new password" description="Set a new directory password." noindex>
+  <section class="auth-wrap">
+    <div class="auth-card">
+      <p class="eyebrow">Members</p>
+      <h1>Choose a new password</h1>
+
+      {!Astro.locals.supabase && (
+        <p class="form-alert" role="alert">Password reset is temporarily unavailable. Please try again shortly.</p>
+      )}
+
+      {Astro.locals.supabase && !signedIn && !errorMessage && (
+        <p class="form-alert" role="alert">
+          This reset link is invalid or has expired. Request a new one from the <a href="/login#reset">sign-in page</a>.
+          Open the email link in the same browser you used to request it.
+        </p>
+      )}
+
+      {errorMessage && <p class="form-alert" role="alert">{errorMessage}</p>}
+
+      {signedIn && (
+        <form method="post" data-once>
+          <div class="form-group">
+            <label class="form-label" for="password">New password</label>
+            <input
+              class="form-input"
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              maxlength="200"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirm">Confirm password</label>
+            <input
+              class="form-input"
+              id="confirm"
+              name="confirm"
+              type="password"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              maxlength="200"
+            />
+          </div>
+          <button class="btn btn-primary" type="submit">Save password</button>
+          <p class="form-hint">Too many tries will pause this for a few minutes.</p>
+        </form>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll('form[data-once]').forEach((form) => {
+    form.addEventListener('submit', () => {
+      const button = form.querySelector('[type="submit"]');
+      if (button instanceof HTMLButtonElement) button.disabled = true;
+    });
+  });
+</script>
+
+<style>
+  .auth-wrap {
+    background: var(--color-cream);
+    padding: var(--space-10) var(--gutter) var(--space-16);
+    overflow-x: clip;
+  }
+
+  .auth-card {
+    max-width: 32rem;
+    margin: 0 auto;
+    background: var(--color-bg);
+    border: 1px solid rgba(184, 150, 74, 0.4);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8) var(--space-6);
+    box-shadow: var(--shadow-md);
+    min-width: 0;
+  }
+
+  .auth-card h1 {
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    margin: 0.35rem 0 0.75rem;
+  }
+
+  .form-alert {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-4);
+    background: #f8e8e8;
+    color: var(--color-error);
+    font-size: var(--text-sm);
+  }
+
+  .form-alert a,
+  .auth-card a {
+    color: var(--color-primary);
+  }
+
+  .auth-card .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .auth-card .form-input {
+    font-size: 16px;
+  }
+</style>

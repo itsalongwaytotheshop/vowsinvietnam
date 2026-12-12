@@ -13,6 +13,16 @@ export function getImage(filename?: string): ImageMetadata | undefined {
   return found?.[1].default;
 }
 
+/**
+ * Placeholder for the Our Story page and the homepage teaser.
+ * TODO: Swap this for a photo from our own wedding, then update the credit in CREDITS.md.
+ * Until then this is an existing Wikimedia photograph already used on a journal post.
+ */
+export const OUR_STORY_PLACEHOLDER = {
+  file: 'blog-sapa-rice-terrace-wedding.jpg',
+  alt: 'Rice terraces at Sa Pa, Vietnam, with mist on the hills',
+} as const;
+
 export const CATEGORY_IMAGES: Record<BlogCategory, string> = {
   Planning: 'blog-vietnam-wedding-6-month-checklist.jpg',
   Destinations: 'ha-long.jpg',
