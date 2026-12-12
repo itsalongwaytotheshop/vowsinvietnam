@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { normalizeWebsite } from './website-url';
 import { EMAIL_RE, cleanString, isRecord } from './api';
 import { TOKEN_PATTERN, sha256Hex } from './crypto';
 
@@ -314,6 +315,9 @@ export function parseClaimSubmission(
   for (const [field, max] of Object.entries(CORE_TEXT_LIMITS)) text[field] = cleanString(core[field], max);
   if (!text.name) return { ok: false, error: 'Business name is required.' };
   if (text.email && !EMAIL_RE.test(text.email)) return { ok: false, error: 'Enter a valid email address.' };
+  const website = normalizeWebsite(text.website);
+  if (!website.ok) return { ok: false, error: website.error };
+  text.website = website.value;
   if (!text.email && !text.whatsapp && !text.phone && !text.zalo) {
     return { ok: false, error: 'Give at least one way for couples to reach you (email, WhatsApp, Zalo or phone).' };
   }

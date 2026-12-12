@@ -210,6 +210,10 @@ const has = (list: string[] | null | undefined, value: string) => (list ?? []).i
         });
         const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
         if (response.ok && data.ok) {
+          if (errorBox) {
+            errorBox.hidden = true;
+            errorBox.textContent = '';
+          }
           const next = form.dataset.next;
           if (next) {
             window.location.assign(next);

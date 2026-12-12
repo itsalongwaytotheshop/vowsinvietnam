@@ -18,13 +18,7 @@ npm run preview
 
 ## Enquiry form
 
-The form posts to `PUBLIC_FORM_ENDPOINT` when that environment variable is set. Otherwise it uses the placeholder in `src/config.ts`:
-
-```
-https://formspree.io/f/YOUR_FORM_ID
-```
-
-**TODO:** replace that with the real Formspree endpoint (project setting or `.env`). Until then, the form explains that it is not connected to a live inbox and asks people to email hello@vowsinvietnam.com. Copy `.env.example` to `.env` for local use.
+`/enquire` posts JSON to `/api/enquire-lead`, which validates the fields and saves a row to Supabase `public.public_enquiries` with the service role (migration `20261212070000_public_enquiries.sql`). When `RESEND_API_KEY` and `HANDOFF_EMAIL` are set, it also sends an internal heads-up to `HANDOFF_EMAIL` only (never to a vendor or planner). Submissions whose name contains `[QA TEST]` or whose email is at example.com are saved but not emailed.
 
 ## WhatsApp assistant
 

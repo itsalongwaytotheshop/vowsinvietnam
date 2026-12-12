@@ -10,17 +10,9 @@ export const SITE = {
   defaultLocale: 'en',
 };
 
-/**
- * Enquiry form endpoint.
- * TODO: William — set PUBLIC_FORM_ENDPOINT to the real Formspree URL
- * (https://formspree.io/f/xxxxxxxx). Until then the placeholder is used and
- * the form explains that it is not yet connected to a live inbox.
- */
+/** The public /enquire form posts JSON here; the route saves to Supabase public_enquiries. */
 const publicEnv = import.meta.env ?? {};
-export const FORM_ENDPOINT =
-  publicEnv.PUBLIC_FORM_ENDPOINT || 'https://formspree.io/f/YOUR_FORM_ID';
-
-export const FORM_ENDPOINT_IS_PLACEHOLDER = FORM_ENDPOINT.includes('YOUR_FORM_ID');
+export const FORM_ENDPOINT = '/api/enquire-lead';
 
 /**
  * WhatsApp click-to-chat. Empty until PUBLIC_WHATSAPP_NUMBER is set at build
