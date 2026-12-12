@@ -15,6 +15,9 @@ export interface WhatsappContact {
   handoff: boolean;
 }
 
+/** Every Supabase call on the reply path is bounded so a slow database can't stall a reply. */
+export const STORE_TIMEOUT_MS = 2_500;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function config(): { url: string; key: string } | null {
@@ -42,6 +45,7 @@ async function rest(
     method: init.method,
     headers,
     body: init.body,
+    signal: AbortSignal.timeout(STORE_TIMEOUT_MS),
   });
 }
 
@@ -97,13 +101,19 @@ export async function insertInbound(input: {
         channel: input.channel,
       }),
     });
-    if (response.status === 409) return 'duplicate';
+    if (response.status === 409) {
+      console.warn('whatsapp inbound duplicate (409)', input.twilioSid);
+      return 'duplicate';
+    }
     if (!response.ok) {
       console.error('whatsapp inbound insert failed', response.status);
       return 'failed';
     }
     const rows = (await response.json()) as unknown;
-    if (Array.isArray(rows) && rows.length === 0) return 'duplicate';
+    if (Array.isArray(rows) && rows.length === 0) {
+      console.warn('whatsapp inbound duplicate (already stored)', input.twilioSid);
+      return 'duplicate';
+    }
     return 'ok';
   } catch (error) {
     console.error('whatsapp inbound insert failed', error instanceof Error ? error.message : 'error');
@@ -133,7 +143,7 @@ export async function recentMessages(contactId: string): Promise<HistoryMessage[
   if (!config() || !UUID.test(contactId)) return [];
   try {
     const response = await rest(
-      `whatsapp_messages?contact_id=eq.${contactId}&select=direction,body&order=created_at.desc&limit=20`,
+      `whatsapp_messages?contact_id=eq.${contactId}&select=direction,body,channel,created_at&order=created_at.desc&limit=20`,
       { method: 'GET' },
     );
     if (!response.ok) return [];
@@ -144,10 +154,14 @@ export async function recentMessages(contactId: string): Promise<HistoryMessage[
       if (!row || typeof row !== 'object') continue;
       const record = row as Record<string, unknown>;
       if ((record.direction !== 'in' && record.direction !== 'out') || typeof record.body !== 'string') continue;
-      messages.push({ direction: record.direction, body: record.body });
+      const message: HistoryMessage = { direction: record.direction, body: record.body };
+      if (record.channel === 'whatsapp' || record.channel === 'sms') message.channel = record.channel;
+      if (typeof record.created_at === 'string') message.at = record.created_at;
+      messages.push(message);
     }
     return messages.reverse();
-  } catch {
+  } catch (error) {
+    console.error('whatsapp history load failed', error instanceof Error ? error.message : 'error');
     return [];
   }
 }

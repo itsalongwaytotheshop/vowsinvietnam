@@ -3,22 +3,16 @@ import personaText from '../../../lib/assistant/persona.md?raw';
 import { defer } from '../../../lib/whatsapp/background';
 import { serverEnv } from '../../../lib/whatsapp/env';
 import { notifyHandoff } from '../../../lib/whatsapp/handoff';
-import { channelFromAddress, e164FromWhatsapp, hashPhone, type MessageChannel } from '../../../lib/whatsapp/phone';
-import {
-  FALLBACK_REPLY,
-  FREE_LIMIT_REPLY,
-  SMS_REPLY_LIMIT,
-  buildChatMessages,
-  emptyTurn,
-  humanReplyDelayMs,
-  isOverFreeLimit,
-  parseFreeMessageLimit,
-  trimReply,
-  type AssistantTurn,
-  type HistoryMessage,
-} from '../../../lib/whatsapp/prompt';
+import { channelFromAddress } from '../../../lib/whatsapp/phone';
 import { completeWithGrok } from '../../../lib/whatsapp/grok';
-import { sendChannelMessage } from '../../../lib/whatsapp/send';
+import {
+  RESPONSE_DEADLINE_MS,
+  cadenceWaitMs,
+  fallbackReply,
+  replyToInbound,
+  type ReplyDeps,
+  type ReplyResult,
+} from '../../../lib/whatsapp/reply';
 import { formParams, isValidTwilioSignature, twilioWebhookUrl } from '../../../lib/whatsapp/signature';
 import {
   countInbound,
@@ -27,24 +21,16 @@ import {
   recentMessages,
   saveLead,
   upsertContact,
-  type WhatsappContact,
 } from '../../../lib/whatsapp/store';
 import { emptyTwiml, messageTwiml, xmlResponse } from '../../../lib/whatsapp/twiml';
 import {
   findLeadProfiles,
   leadProfileClient,
   upsertWeddingLeadProfile,
-  type LeadProfileRow,
+  type LeadProfileClient,
 } from '../../../lib/lead-profile';
 
 export const prerender = false;
-
-/**
- * Generation budget for an inline TwiML reply. Past this we answer Twilio with empty TwiML and
- * send the reply over the REST API in the background, so Twilio's 15 s webhook timeout (11200)
- * is never hit.
- */
-const REPLY_BUDGET_MS = 10_000;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const MAX_BODY = 100_000;
@@ -62,7 +48,35 @@ const DELIVERY_STATUSES = new Set([
   'cancelled',
 ]);
 
-type ReplyResult = { kind: 'silent' } | { kind: 'message'; text: string };
+/** Lead-profile REST calls on the reply path get the same short timeout as the message store. */
+function boundedProfileClient(): LeadProfileClient | null {
+  const client = leadProfileClient(serverEnv);
+  if (!client) return null;
+  return {
+    ...client,
+    fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(2_500) }),
+  };
+}
+
+function liveDeps(): ReplyDeps {
+  const profileClient = boundedProfileClient();
+  return {
+    persona: personaText,
+    freeMessageLimit: serverEnv('FREE_MESSAGE_LIMIT'),
+    upsertContact,
+    insertInbound,
+    recentMessages,
+    countInbound,
+    findProfile: async (phone) =>
+      profileClient ? ((await findLeadProfiles(profileClient, { phone }))[0] ?? null) : null,
+    complete: (messages, options) => completeWithGrok(messages, options),
+    saveLead,
+    insertOutbound: (contactId, body, channel) => insertOutbound(contactId, body, channel),
+    upsertProfile: (input) => upsertWeddingLeadProfile(profileClient, input),
+    notifyHandoff,
+    defer,
+  };
+}
 
 export const GET: APIRoute = () =>
   new Response('Method not allowed', {
@@ -114,172 +128,32 @@ export const POST: APIRoute = async ({ request }) => {
   // WhatsApp senders arrive as `whatsapp:+E.164`; plain SMS arrives as `+E.164`.
   const channel = channelFromAddress(from);
 
-  const work = replyToInbound({ messageSid, from, body, profileName, channel }).catch((error: unknown): ReplyResult => {
-    console.error('whatsapp reply failed', error instanceof Error ? error.message : 'error');
-    return { kind: 'message', text: FALLBACK_REPLY };
-  });
-
+  // The reply is always answered inline as TwiML. Every step inside is time-boxed; this outer
+  // deadline is a last line of defence so Twilio (15 s) always gets a reply, never silence.
+  const work = replyToInbound({ messageSid, from, body, profileName, channel, receivedAt }, liveDeps()).catch(
+    (error: unknown): ReplyResult => {
+      console.error('whatsapp reply crashed, sending fallback', error instanceof Error ? error.message : 'error');
+      return { kind: 'message', text: fallbackReply(false), source: 'fallback' };
+    },
+  );
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<'timeout'>((resolve) => {
-    timer = setTimeout(() => resolve('timeout'), REPLY_BUDGET_MS);
+  const deadline = new Promise<ReplyResult>((resolve) => {
+    timer = setTimeout(() => {
+      console.error('whatsapp reply hit the response deadline, sending fallback', messageSid);
+      resolve({ kind: 'message', text: fallbackReply(false), source: 'fallback' });
+    }, RESPONSE_DEADLINE_MS - (Date.now() - receivedAt));
   });
-  const winner = await Promise.race([work.then((result) => ({ result })), timeout]);
+  const result = await Promise.race([work, deadline]);
   if (timer) clearTimeout(timer);
 
-  if (winner === 'timeout') {
-    defer(
-      work.then(async (result) => {
-        if (result.kind !== 'message') return;
-        await sendChannelMessage({ to: from, body: result.text, channel });
-      }),
-    );
+  if (result.kind === 'silent') {
+    console.warn('whatsapp no reply: duplicate delivery', messageSid);
     return xmlResponse(emptyTwiml());
   }
 
-  if (winner.result.kind === 'silent') return xmlResponse(emptyTwiml());
-
-  // Human texting cadence: don't fire back a sub-second reply. Pad to a jittered ~5–9 s from
-  // when the message arrived (generation time counts toward it). Always well under 15 s.
-  const wait = humanReplyDelayMs(winner.result.text) - (Date.now() - receivedAt);
+  // Human texting cadence: a short jittered pause (~3–5 s from arrival, generation time included).
+  const wait = cadenceWaitMs(result.text, Date.now() - receivedAt);
   if (wait > 0) await sleep(wait);
-  return xmlResponse(messageTwiml(winner.result.text));
+  console.info('whatsapp replied', channel, result.source, Date.now() - receivedAt, 'ms');
+  return xmlResponse(messageTwiml(result.text));
 };
-
-async function replyToInbound(input: {
-  messageSid: string;
-  from: string;
-  body: string;
-  profileName: string;
-  channel: MessageChannel;
-}): Promise<ReplyResult> {
-  const phone = e164FromWhatsapp(input.from);
-  const contact = phone
-    ? await upsertContact({
-        phoneHash: hashPhone(phone),
-        phone,
-        profileName: input.profileName,
-        channel: input.channel,
-      })
-    : null;
-
-  if (contact) {
-    const inserted = await insertInbound({
-      contactId: contact.id,
-      body: input.body,
-      twilioSid: input.messageSid,
-      channel: input.channel,
-    });
-    if (inserted === 'duplicate') return { kind: 'silent' };
-  }
-
-  const limit = parseFreeMessageLimit(serverEnv('FREE_MESSAGE_LIMIT'));
-  let history: HistoryMessage[] = [{ direction: 'in', body: input.body }];
-  let inboundCount = 1;
-  let profile: LeadProfileRow | null = null;
-  const profileClient = leadProfileClient(serverEnv);
-  if (contact) {
-    const [stored, counted, profiles] = await Promise.all([
-      recentMessages(contact.id),
-      countInbound(contact.id),
-      profileClient
-        ? findLeadProfiles(profileClient, { phone: contact.phone }).catch(() => [] as LeadProfileRow[])
-        : Promise.resolve([] as LeadProfileRow[]),
-    ]);
-    if (stored.length > 0) history = stored;
-    if (counted != null) inboundCount = counted;
-    profile = profiles[0] ?? null;
-  }
-  if (history[history.length - 1]?.body !== input.body) {
-    history = [...history, { direction: 'in', body: input.body }];
-  }
-
-  const over = isOverFreeLimit(inboundCount, limit);
-  const answered = over ? emptyTurn(FREE_LIMIT_REPLY) : await answer(history, contact, profile, input.profileName, input.channel);
-  const turn =
-    input.channel === 'sms' ? { ...answered, reply: trimReply(answered.reply, SMS_REPLY_LIMIT) } : answered;
-
-  if (contact) {
-    const status = turn.handoff || contact.handoff ? 'handed_off' : over ? 'limited' : 'chatting';
-    await saveLead(contact, turn, status);
-    // Unified couple profile for planner handoff. Background + fail-soft: never delays or breaks the reply.
-    defer(
-      upsertWeddingLeadProfile(profileClient, {
-        source_channel: input.channel,
-        phone: contact.phone,
-        whatsapp_contact_id: contact.id,
-        email: turn.email || contact.email,
-        couple_names: turn.name || contact.name,
-        origin_country: turn.originCountry,
-        preferred_destination: turn.destination || contact.destination,
-        approximate_date: turn.weddingDate || contact.wedding_date,
-        guest_count: turn.guestCount || contact.guest_count,
-        budget_range: turn.budget || contact.budget,
-        planning_mode: turn.planningMode,
-        notes: turn.notes,
-        planner_summary: turn.plannerSummary,
-        profile_json: {
-          ...(input.profileName ? { whatsapp_profile_name: input.profileName } : {}),
-          ...(turn.guestCount ? { guest_count_text: turn.guestCount } : {}),
-          ...(turn.handoff ? { linh_handoff_reason: turn.handoffReason || 'ready' } : {}),
-        },
-      }).then((result) => {
-        if (!result.ok) console.error('lead profile upsert failed', result.error);
-      }),
-    );
-    if (turn.handoff && !contact.handoff) {
-      try {
-        await notifyHandoff({
-          contactId: contact.id,
-          phone: contact.phone,
-          profileName: input.profileName || contact.profile_name || '',
-          name: turn.name || contact.name || '',
-          email: turn.email || contact.email || '',
-          weddingDate: turn.weddingDate || contact.wedding_date || '',
-          destination: turn.destination || contact.destination || '',
-          guestCount: turn.guestCount || contact.guest_count || '',
-          budget: turn.budget || contact.budget || '',
-          reason: turn.handoffReason,
-          history: [...history, { direction: 'out', body: turn.reply }],
-        });
-      } catch (error) {
-        console.error('whatsapp handoff failed', error instanceof Error ? error.message : 'error');
-      }
-    }
-    await insertOutbound(contact.id, turn.reply, input.channel);
-  }
-
-  return { kind: 'message', text: turn.reply };
-}
-
-async function answer(
-  history: HistoryMessage[],
-  contact: WhatsappContact | null,
-  profile: LeadProfileRow | null,
-  profileName: string,
-  channel: MessageChannel,
-): Promise<AssistantTurn> {
-  try {
-    return await completeWithGrok(
-      buildChatMessages({
-        persona: personaText,
-        history,
-        lead: {
-          name: contact?.name,
-          email: contact?.email,
-          weddingDate: contact?.wedding_date,
-          destination: contact?.destination,
-          guestCount: contact?.guest_count,
-          budget: contact?.budget,
-          originCountry: profile?.origin_country,
-          planningMode: profile?.planning_mode,
-          profileName: profileName || contact?.profile_name,
-          handoff: contact?.handoff,
-        },
-        channel,
-      }),
-    );
-  } catch (error) {
-    console.error('whatsapp grok failed', error instanceof Error ? error.message : 'error');
-    return emptyTurn(FALLBACK_REPLY);
-  }
-}
