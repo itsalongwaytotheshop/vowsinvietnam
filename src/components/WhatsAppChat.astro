@@ -152,6 +152,13 @@ const { variant = 'inline' } = Astro.props;
     }
   }
 
+  /* The calculator has its own fixed bottom bar on small screens: sit above it. */
+  @media (max-width: 767px) {
+    :global(body:has(.calc-page)) .floating {
+      bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   @media print {
     .floating {
       display: none;

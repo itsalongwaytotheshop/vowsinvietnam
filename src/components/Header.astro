@@ -280,6 +280,19 @@ const destinationsByRegion = {
     margin: 0;
   }
 
+  .nav .nav-link.nav-button {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    font-family: inherit;
+  }
+
+  /* Signed-in members get more links; keep them on one line on smaller laptops. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .nav-link {
+      padding: var(--space-3) var(--space-2);
+    }
+  }
+
   .nav-button {
     width: 100%;
     background: none;
