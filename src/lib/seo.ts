@@ -8,8 +8,8 @@ export const LOGO_ID = `${SITE.url}/#logo`;
 export const CONTACT_ID = `${SITE.url}/#contact`;
 export const BLOG_ID = `${SITE.url}/blog#blog`;
 
-/** The only logo asset on the site: the monogram used as the favicon. */
-const LOGO_PATH = '/favicon.svg';
+/** Lotus lockup used as the organisation logo. */
+const LOGO_PATH = '/images/brand/vows-in-vietnam-logo.jpg';
 
 export interface EntryBodySource {
   body?: unknown;
@@ -134,7 +134,9 @@ function logoNode() {
     '@id': LOGO_ID,
     url: absoluteUrl(LOGO_PATH),
     contentUrl: absoluteUrl(LOGO_PATH),
-    caption: 'Vows in Vietnam monogram',
+    width: 1024,
+    height: 1024,
+    caption: 'Vows in Vietnam lotus lockup',
   };
 }
 

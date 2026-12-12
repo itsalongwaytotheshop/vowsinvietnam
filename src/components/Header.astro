@@ -1,6 +1,7 @@
 ---
-import { SITE, DESTINATION_REGIONS } from '../config';
+import { DESTINATION_REGIONS } from '../config';
 import { getCollection } from 'astro:content';
+import BrandLockup from './BrandLockup.astro';
 
 const destinations = await getCollection('destinations');
 
@@ -19,8 +20,8 @@ const destinationsByRegion = {
 
 <header class="header">
   <div class="header-inner container-wide">
-    <a href="/" class="logo" aria-label="Vows in Vietnam - Home">
-      <span class="logo-text">{SITE.name}</span>
+    <a href="/" class="logo">
+      <BrandLockup />
     </a>
     
     <nav class="nav" aria-label="Main navigation">
@@ -103,6 +104,18 @@ const destinationsByRegion = {
         <li class="nav-item">
           <a href="/how-it-works" class="nav-link">How It Works</a>
         </li>
+
+        <li class="nav-item">
+          <a href="/our-story" class="nav-link">Our Story</a>
+        </li>
+        <li class="nav-item" data-auth="in" hidden>
+          <a href="/directory" class="nav-link">Directory</a>
+        </li>
+        <li class="nav-item" data-auth="in" hidden>
+          <form method="post" action="/logout" class="nav-auth-form">
+            <button type="submit" class="nav-link nav-button">Sign out</button>
+          </form>
+        </li>
       </ul>
     </nav>
     
@@ -159,6 +172,11 @@ const destinationsByRegion = {
       <a href="/calculator" class="mobile-nav-link">Calculator</a>
       <a href="/blog" class="mobile-nav-link">Blog</a>
       <a href="/how-it-works" class="mobile-nav-link">How It Works</a>
+      <a href="/our-story" class="mobile-nav-link">Our Story</a>
+      <a href="/directory" class="mobile-nav-link" data-auth="in" hidden>Directory</a>
+      <form method="post" action="/logout" class="nav-auth-form" data-auth="in" hidden>
+        <button type="submit" class="mobile-nav-link nav-button">Sign out</button>
+      </form>
       <a href="/about" class="mobile-nav-link">About</a>
       <a href="/faq" class="mobile-nav-link">FAQ</a>
       
@@ -170,39 +188,34 @@ const destinationsByRegion = {
 </header>
 
 <style>
+  [hidden] {
+    display: none !important;
+  }
+
   .header {
     position: sticky;
     top: 0;
     z-index: var(--z-sticky);
-    background-color: var(--color-white);
-    border-bottom: 1px solid var(--color-gray-100);
+    background-color: var(--color-bg);
+    border-bottom: 1px solid rgba(184, 150, 74, 0.55);
   }
   
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 72px;
+    height: var(--header-height);
     gap: var(--space-6);
     width: 100%;
-  }
-
-  @media (max-width: 1023px) {
-    .header-inner {
-      padding-inline: var(--gutter);
-    }
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
   
   .logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
     text-decoration: none;
-  }
-  
-  .logo-text {
-    font-family: var(--font-serif);
-    font-size: var(--text-xl);
-    font-weight: 500;
-    color: var(--color-primary-dark);
-    letter-spacing: var(--tracking-tight);
   }
   
   /* Desktop Navigation */
@@ -237,7 +250,27 @@ const destinationsByRegion = {
   }
   
   .nav-link:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-dark);
+    box-shadow: inset 0 -1px 0 var(--color-accent);
+  }
+
+  .nav-item[data-auth='in'] .nav-link,
+  .mobile-nav-link[data-auth='in'],
+  form[data-auth='in'] .nav-button {
+    min-height: 44px;
+  }
+
+  .nav-auth-form {
+    margin: 0;
+  }
+
+  .nav-button {
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
   }
   
   .nav-chevron {
@@ -254,8 +287,8 @@ const destinationsByRegion = {
     top: 100%;
     left: 0;
     right: 0;
-    background-color: var(--color-white);
-    border-top: 1px solid var(--color-gray-100);
+    background-color: var(--color-bg);
+    border-top: 1px solid rgba(184, 150, 74, 0.45);
     box-shadow: var(--shadow-xl);
     opacity: 0;
     visibility: hidden;
@@ -272,7 +305,8 @@ const destinationsByRegion = {
   }
   
   .mega-menu-inner {
-    padding: var(--space-8) var(--space-6);
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter);
   }
   
   .mega-menu-grid {
@@ -306,7 +340,9 @@ const destinationsByRegion = {
   }
   
   .mega-menu-link:hover {
-    color: var(--color-accent);
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   
   .mega-menu-cta {
@@ -380,11 +416,11 @@ const destinationsByRegion = {
   .mobile-menu {
     display: none;
     position: fixed;
-    top: 72px;
+    top: var(--header-height);
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: var(--color-white);
+    background-color: var(--color-bg);
     overflow-y: auto;
     z-index: var(--z-fixed);
   }
@@ -489,6 +525,37 @@ const destinationsByRegion = {
 </style>
 
 <script>
+  // Signed-in links stay hidden until this sees the Supabase auth cookie.
+  // Prerendered pages do not call Supabase. The server still checks getUser().
+  const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || 'https://xfskibaipxvjtyjlkmex.supabase.co';
+
+  function memberCookiePresent() {
+    if (!supabaseUrl) return false;
+    let ref = '';
+    try {
+      ref = new URL(supabaseUrl).hostname.split('.')[0] ?? '';
+    } catch {
+      return false;
+    }
+    if (!ref) return false;
+    const exact = `sb-${ref}-auth-token`;
+    return document.cookie.split(';').some((part) => {
+      const name = part.trim().split('=')[0] ?? '';
+      if (name === exact) return true;
+      if (!name.startsWith(`${exact}.`)) return false;
+      return /^\d+$/.test(name.slice(exact.length + 1));
+    });
+  }
+
+  if (memberCookiePresent()) {
+    document.querySelectorAll('[data-auth="in"]').forEach((element) => {
+      element.removeAttribute('hidden');
+    });
+    document.querySelectorAll('[data-auth="out"]').forEach((element) => {
+      element.setAttribute('hidden', '');
+    });
+  }
+
   // Desktop dropdown
   const dropdownTriggers = document.querySelectorAll('.nav-dropdown-trigger');
   

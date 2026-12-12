@@ -23,18 +23,14 @@ export const FORM_ENDPOINT =
 export const FORM_ENDPOINT_IS_PLACEHOLDER = FORM_ENDPOINT.includes('YOUR_FORM_ID');
 
 /**
- * Currency configuration for the calculator
- * Rates are approximate and noted as such to users
+ * Calculator currencies. Rates live in one dated file.
  */
-export const CURRENCIES = {
-  USD: { symbol: '$', rate: 1, name: 'US Dollar' },
-  AUD: { symbol: 'A$', rate: 1.55, name: 'Australian Dollar' },
-  GBP: { symbol: '£', rate: 0.79, name: 'British Pound' },
-  EUR: { symbol: '€', rate: 0.92, name: 'Euro' },
-  SGD: { symbol: 'S$', rate: 1.35, name: 'Singapore Dollar' },
-} as const;
-
-export type CurrencyCode = keyof typeof CURRENCIES;
+export {
+  EXCHANGE_RATES as CURRENCIES,
+  EXCHANGE_RATE_DATE,
+  EXCHANGE_RATE_LABEL,
+  type CurrencyCode,
+} from './data/exchange-rates';
 
 /**
  * Vietnam wedding destination slugs (canonical list)

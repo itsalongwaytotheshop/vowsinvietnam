@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getImage, OUR_STORY_PLACEHOLDER } from '../lib/images';
+import { webPageJsonLd } from '../lib/seo';
+import { keyPage } from '../lib/site-facts';
+
+const page = keyPage('/our-story');
+
+const storyPhoto = getImage(OUR_STORY_PLACEHOLDER.file);
+if (!storyPhoto) {
+  throw new Error(`Missing Our Story image: ${OUR_STORY_PLACEHOLDER.file}`);
+}
+---
+
+<BaseLayout
+  title={page.documentTitle}
+  description={page.description}
+  image={storyPhoto.src}
+  imageAlt={OUR_STORY_PLACEHOLDER.alt}
+  jsonLd={webPageJsonLd('/our-story')}
+>
+  <PageHero
+    eyebrow="Our story"
+    title="We got married in Vietnam."
+    lede="We visited on a trip, fell in love with the country, and later got married there. It was more affordable than a wedding at home, and more memorable. This is why we built Vows in Vietnam."
+  />
+  <article class="section">
+    <div class="container prose-page">
+      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Our story', href: '/our-story' }]} />
+      <figure class="story-figure">
+        {/* TODO: Replace this Wikimedia placeholder with our own wedding photo. Credit for the current file is in CREDITS.md. */}
+        <Image
+          src={storyPhoto}
+          alt={OUR_STORY_PLACEHOLDER.alt}
+          widths={[640, 960, 1400]}
+          sizes="(min-width: 800px) 740px, 100vw"
+          loading="eager"
+        />
+      </figure>
+      <div class="prose">
+        <p>We are Australians. We went to Vietnam on a trip, and somewhere along the way we fell in love with it. With the people who made us welcome. With the food, which we are still talking about. With landscapes that did not look like anywhere we had been. We came home with the country still in our heads.</p>
+        <p>When it came time to plan our wedding, we looked at getting married in Australia. The cost was eye-watering. We decided to get married in Vietnam instead, and we did. It was more affordable than a wedding at home, and it was more memorable. We will not put a number on our day. Yours will not match it. Guest count, season and setting all move the budget, which is what the calculator is for.</p>
+        <p>Getting there took more than a good feeling. We learned how to navigate planners, venues, paperwork, and guests travelling from Australia. Some of it was straightforward once someone on the ground explained it. Some of it we only understood by doing it.</p>
+        <p>That is why we built Vows in Vietnam: to help other Aussie couples do the same. We introduce you to an English-speaking wedding planner in Vietnam, and we keep the practical guides here so you are not starting from a blank page. We are not the people styling the tables. We are the couple who has already done the bewildering first part, and who would like the next couple to have an easier beginning.</p>
+        <p>If you are weighing it up, estimate a budget, then send an enquiry and tell us the shape of the day you want.</p>
+      </div>
+    </div>
+  </article>
+  <CtaBand
+    title="Start where we started"
+    text="Estimate a budget with the calculator, then send an enquiry. We will introduce you to an English-speaking wedding planner in Vietnam. There is no fee, and no obligation to go ahead."
+    href="/enquire"
+    label="Start an enquiry"
+    secondaryHref="/calculator"
+    secondaryLabel="Estimate a budget"
+  />
+</BaseLayout>
+
+<style>
+  .prose-page {
+    max-width: 740px;
+  }
+
+  .story-figure {
+    margin: 0 0 1.75rem;
+  }
+
+  .story-figure :global(img) {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 1rem;
+    border: 1px solid rgba(184, 150, 74, 0.4);
+  }
+
+  @media (min-width: 640px) {
+    .story-figure :global(img) {
+      height: 420px;
+    }
+  }
+</style>

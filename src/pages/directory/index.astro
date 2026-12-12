@@ -1,0 +1,432 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Disclaimer from '../../components/directory/Disclaimer.astro';
+import {
+  PAGE_SIZE,
+  PUBLIC_VENDOR_COLUMNS,
+  blankFilters,
+  directoryHref,
+  excerpt,
+  filtersAreActive,
+  ilikeTerm,
+  parseLocation,
+  placeLine,
+  sortedUnique,
+  type FilterOptions,
+  type Vendor,
+} from '../../lib/vendors';
+
+const filters = blankFilters(Astro.url.searchParams);
+let vendors: Vendor[] = [];
+let total = 0;
+let loadError = false;
+let options: FilterOptions = { categories: [], cities: [], regions: [], provinces: [], prices: [] };
+
+const supabase = Astro.locals.supabase;
+if (!supabase || !Astro.locals.user) {
+  loadError = true;
+} else {
+  const optionResult = await supabase.from('vendors').select('category, city, region, province, price_tier');
+  if (!optionResult.error && optionResult.data) {
+    options = {
+      categories: sortedUnique(optionResult.data.map((row) => row.category)),
+      cities: sortedUnique(optionResult.data.map((row) => row.city)),
+      regions: sortedUnique(optionResult.data.map((row) => row.region)),
+      provinces: sortedUnique(optionResult.data.map((row) => row.province)),
+      prices: sortedUnique(optionResult.data.map((row) => row.price_tier)),
+    };
+  }
+
+  let query = supabase.from('vendors').select(PUBLIC_VENDOR_COLUMNS, { count: 'exact' });
+  const term = ilikeTerm(filters.q);
+  if (term) {
+    query = query.or(`name.ilike."%${term}%",description.ilike."%${term}%"`);
+  }
+  if (filters.category) query = query.eq('category', filters.category);
+  if (filters.price) query = query.eq('price_tier', filters.price);
+  if (filters.english) query = query.eq('english_speaking', true);
+  const location = parseLocation(filters.location);
+  if (location?.kind === 'city') query = query.eq('city', location.name);
+  if (location?.kind === 'region') query = query.eq('region', location.name);
+  if (location?.kind === 'province') query = query.eq('province', location.name);
+
+  if (filters.sort === 'name-desc') {
+    query = query.order('name', { ascending: false }).order('id', { ascending: true });
+  } else if (filters.sort === 'city') {
+    query = query.order('city', { ascending: true, nullsFirst: false }).order('name', { ascending: true });
+  } else if (filters.sort === 'price') {
+    query = query.order('price_tier', { ascending: true, nullsFirst: false }).order('name', { ascending: true });
+  } else if (filters.sort === 'updated') {
+    query = query.order('updated_at', { ascending: false }).order('name', { ascending: true });
+  } else {
+    query = query.order('name', { ascending: true }).order('id', { ascending: true });
+  }
+
+  const from = (filters.page - 1) * PAGE_SIZE;
+  const { data, count, error } = await query.range(from, from + PAGE_SIZE - 1);
+  if (error) {
+    console.error('vendor list failed');
+    loadError = true;
+  } else {
+    vendors = (data ?? []) as Vendor[];
+    total = count ?? 0;
+  }
+}
+
+const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+const outOfRange = !loadError && total > 0 && vendors.length === 0;
+const showingFrom = total === 0 ? 0 : (filters.page - 1) * PAGE_SIZE + 1;
+const showingTo = (filters.page - 1) * PAGE_SIZE + vendors.length;
+const active = filtersAreActive(filters);
+
+function optionValue(kind: 'city' | 'region' | 'province', name: string) {
+  return `${kind}:${name}`;
+}
+---
+
+<BaseLayout
+  title="Vendor directory"
+  description="Members-only listings of wedding vendors in Vietnam, compiled from public sources."
+  noindex
+>
+  <Disclaimer />
+  <PageHero
+    eyebrow="Members"
+    title="Vendor directory."
+    lede="A private list of wedding vendors in Vietnam. Search it while you plan, then check each business yourself."
+  />
+
+  <section class="section directory-page">
+    <div class="container">
+      <Breadcrumbs crumbs={[{ name: 'Home', href: '/' }, { name: 'Directory', href: '/directory' }]} />
+
+      <form class="filters" method="get" action="/directory">
+        <div class="form-group">
+          <label class="form-label" for="q">Search</label>
+          <input class="form-input" id="q" name="q" type="search" value={filters.q} maxlength="120" placeholder="Name or description" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="category">Category</label>
+          <select class="form-select" id="category" name="category">
+            <option value="">All categories</option>
+            {options.categories.map((category) => (
+              <option value={category} selected={category === filters.category}>{category}</option>
+            ))}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="location">City or region</label>
+          <select class="form-select" id="location" name="location">
+            <option value="">All places</option>
+            {options.cities.length > 0 && (
+              <optgroup label="Cities">
+                {options.cities.map((city) => (
+                  <option value={optionValue('city', city)} selected={filters.location === optionValue('city', city)}>{city}</option>
+                ))}
+              </optgroup>
+            )}
+            {options.regions.length > 0 && (
+              <optgroup label="Regions">
+                {options.regions.map((region) => (
+                  <option value={optionValue('region', region)} selected={filters.location === optionValue('region', region)}>{region}</option>
+                ))}
+              </optgroup>
+            )}
+            {options.provinces.length > 0 && (
+              <optgroup label="Provinces">
+                {options.provinces.map((province) => (
+                  <option value={optionValue('province', province)} selected={filters.location === optionValue('province', province)}>{province}</option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="price">Price tier</label>
+          <select class="form-select" id="price" name="price">
+            <option value="">Any price</option>
+            {options.prices.map((price) => (
+              <option value={price} selected={price === filters.price}>{price}</option>
+            ))}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sort">Sort</label>
+          <select class="form-select" id="sort" name="sort">
+            <option value="name" selected={filters.sort === 'name'}>Name A–Z</option>
+            <option value="name-desc" selected={filters.sort === 'name-desc'}>Name Z–A</option>
+            <option value="city" selected={filters.sort === 'city'}>City</option>
+            <option value="price" selected={filters.sort === 'price'}>Price tier</option>
+            <option value="updated" selected={filters.sort === 'updated'}>Recently updated</option>
+          </select>
+        </div>
+        <div class="form-group filter-english">
+          <label class="form-checkbox-group" for="english">
+            <input class="form-checkbox" id="english" name="english" type="checkbox" value="1" checked={filters.english} />
+            <span>English-speaking</span>
+          </label>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-primary" type="submit">Apply</button>
+          {active && <a class="btn btn-outline" href="/directory">Clear</a>}
+        </div>
+      </form>
+
+      {loadError && (
+        <p class="form-alert" role="alert">
+          The directory could not be loaded. Please refresh the page. If this keeps happening, contact us via the <a href="/enquire">enquiry page</a>.
+        </p>
+      )}
+
+      {!loadError && total === 0 && !active && (
+        <div class="empty-state">
+          <h2>No vendors are listed yet.</h2>
+          <p>
+            When suppliers are added, you will be able to search them here by name, place, and price.
+            Listings are compiled from public sources and are not endorsements. Check every vendor yourself before you enquire, pay a deposit, or sign a contract.
+          </p>
+          <p>If you are a vendor and a listing about you appears later, you can ask for a correction or removal on the <a href="/enquire">enquiry page</a>.</p>
+        </div>
+      )}
+
+      {!loadError && total === 0 && active && (
+        <div class="empty-state">
+          <h2>No vendors match these filters.</h2>
+          <p>Try a broader search, or <a href="/directory">clear the filters</a>.</p>
+        </div>
+      )}
+
+      {!loadError && outOfRange && (
+        <div class="empty-state">
+          <h2>No vendors on this page.</h2>
+          <p><a href={directoryHref(filters, 1)}>Back to the first page</a>.</p>
+        </div>
+      )}
+
+      {!loadError && vendors.length > 0 && (
+        <>
+          <p class="result-count">
+            Showing {showingFrom}–{showingTo} of {total}
+          </p>
+          <div class="vendor-grid">
+            {vendors.map((vendor) => (
+              <a class="vendor-card" href={`/directory/${encodeURIComponent(vendor.slug)}`}>
+                <div class="vendor-card-top">
+                  {vendor.verified ? (
+                    <span class="badge badge-verified">Verified</span>
+                  ) : (
+                    <span class="badge badge-unverified">Unverified listing</span>
+                  )}
+                  {vendor.english_speaking && <span class="badge badge-english">English-speaking</span>}
+                </div>
+                <h2>{vendor.name}</h2>
+                <p class="vendor-meta">
+                  {[vendor.category, placeLine(vendor), vendor.price_tier].filter(Boolean).join(' · ') || 'Details on the listing'}
+                </p>
+                {excerpt(vendor.description) && <p class="vendor-excerpt">{excerpt(vendor.description)}</p>}
+              </a>
+            ))}
+          </div>
+          {pageCount > 1 && (
+            <nav class="pager" aria-label="Pagination">
+              {filters.page > 1 ? (
+                <a href={directoryHref(filters, filters.page - 1)}>Previous</a>
+              ) : (
+                <span aria-disabled="true">Previous</span>
+              )}
+              <span>Page {Math.min(filters.page, pageCount)} of {pageCount}</span>
+              {filters.page < pageCount ? (
+                <a href={directoryHref(filters, filters.page + 1)}>Next</a>
+              ) : (
+                <span aria-disabled="true">Next</span>
+              )}
+            </nav>
+          )}
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .directory-page {
+    overflow-x: clip;
+  }
+
+  .filters {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-8) 0 var(--space-10);
+    min-width: 0;
+  }
+
+  .filters .form-group {
+    margin-bottom: 0;
+    min-width: 0;
+  }
+
+  .filter-english .form-checkbox-group {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .filter-actions .btn {
+    min-height: 44px;
+  }
+
+  @media (min-width: 800px) {
+    .filters {
+      grid-template-columns: 1.3fr 1fr 1fr;
+    }
+
+    .filter-actions {
+      align-items: end;
+    }
+  }
+
+  .form-alert {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: #f8e8e8;
+    color: var(--color-error);
+    margin-bottom: var(--space-6);
+  }
+
+  .form-alert a,
+  .empty-state a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .empty-state {
+    max-width: 40rem;
+    background: var(--color-surface);
+    border: 1px solid rgba(184, 150, 74, 0.4);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .empty-state h2 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    margin-bottom: var(--space-4);
+  }
+
+  .result-count {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-4);
+  }
+
+  .vendor-grid {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 700px) {
+    .vendor-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .vendor-grid {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+  }
+
+  .vendor-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid rgba(184, 150, 74, 0.4);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    color: inherit;
+  }
+
+  .vendor-card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .vendor-card h2 {
+    font-size: var(--text-2xl);
+    overflow-wrap: anywhere;
+  }
+
+  .vendor-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0.1rem 0.55rem;
+    border-radius: var(--radius-full);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
+  .badge-verified {
+    background: #e7f3ec;
+    color: var(--color-success);
+  }
+
+  .badge-unverified,
+  .badge-english {
+    background: var(--color-warm-gray);
+    color: var(--color-text-muted);
+  }
+
+  .vendor-meta,
+  .vendor-excerpt {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .pager a,
+  .pager span {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .pager a {
+    color: var(--color-primary);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .pager [aria-disabled='true'] {
+    color: var(--color-text-muted);
+  }
+</style>

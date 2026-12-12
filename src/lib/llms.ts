@@ -96,8 +96,9 @@ function costLine(label: string, range: { min: number; max: number; guestCount: 
 const SUMMARY = [
   'Vows in Vietnam introduces couples planning a destination wedding in Vietnam, including couples travelling from Australia, to an English-speaking wedding planner who works in the country.',
   'The introduction is free and there is no obligation to continue.',
-  'The site does not plan the wedding, sell packages, or name planner companies.',
-  'Guides and the budget calculator give practical notes and estimate ranges, not quotes or legal advice.',
+  'The public guides do not plan the wedding, sell packages, or name planner companies.',
+  'A members-only vendor directory exists for invited accounts. Its listings are not included in this file, and a listing is not a recommendation.',
+  'Guides and the budget calculator give practical notes and estimate ranges, not quotes or legal advice. The calculator shows the total after an email address is given.',
 ].join(' ');
 
 function llmsHeader(full: boolean): string {
@@ -113,7 +114,7 @@ function llmsHeader(full: boolean): string {
     lines.push(
       'This file is the full-text companion to /llms.txt. It is regenerated at build time from the published destination records and journal posts. It repeats only what those pages say.',
       '',
-      'Budget figures copied below are indicative estimates for the celebration itself, in US dollars. They are not quotes. They leave out international flights for guests, and usually the guests’ own hotel rooms. Luxury multi-day events, exclusive use and private boats can sit above the top of a published range. This site does not publish star ratings, reviews, or a directory of planner companies.',
+      'Budget figures copied below are indicative estimates for the celebration itself, in US dollars. They are not quotes. They leave out international flights for guests, and usually the guests’ own hotel rooms. Luxury multi-day events, exclusive use and private boats can sit above the top of a published range. This file does not publish star ratings or reviews. Vendor records from the members-only directory are not copied here.',
       '',
     );
   } else {

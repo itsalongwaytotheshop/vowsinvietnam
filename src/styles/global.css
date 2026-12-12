@@ -1,6 +1,6 @@
 /**
  * Vows in Vietnam — global styles
- * Editorial type, warm paper, deep teal, gold used for small accents.
+ * Editorial serif, warm ivory, deep emerald, gold for rules and the lotus.
  */
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/500.css';
@@ -13,32 +13,39 @@
    CSS Custom Properties
    ============================================ */
 :root {
-  /* Primary palette - warm, elegant */
-  --color-primary: #1a4a4f;
-  --color-primary-light: #2d6b72;
-  --color-primary-dark: #0f2e31;
-  
-  /* Accent — gold for rules and large type; darker gold for small text */
-  --color-accent: #c9a227;
-  --color-accent-light: #dbb94a;
-  --color-accent-dark: #6b5010;
-  
-  /* Neutrals */
+  /* Ivory page and linen cards, from the brand mark */
+  --color-bg: #FAF6F0;
+  --color-surface: #F5EFE6;
+  --header-height: 4.75rem;
+
+  /* Deep emerald — ink, headings, buttons */
+  --color-primary: #143B2B;
+  --color-primary-light: #1E5240;
+  --color-primary-dark: #0E2A1E;
+
+  /* Gold for the lotus, hairlines, and text on emerald.
+     Antique gold is the only gold that stays AA for small text on ivory. */
+  --color-accent: #C4A257;
+  --color-accent-light: #E8D5A3;
+  --color-accent-dark: #6E5420;
+
+  /* Neutrals, warmed to the linen ground */
   --color-white: #ffffff;
-  --color-cream: #faf8f5;
-  --color-warm-gray: #f5f3f0;
-  --color-gray-100: #e8e6e3;
-  --color-gray-200: #d1cec9;
-  --color-gray-300: #a8a4a0;
-  --color-gray-400: #7a7672;
-  --color-gray-500: #5c5955;
-  --color-gray-600: #3d3b38;
-  --color-text: #2c2a27;
-  --color-text-muted: #5c5955;
-  
+  --color-cream: #F5EFE6;
+  --color-warm-gray: #EFE6DA;
+  --color-gray-100: #E7DDD0;
+  --color-gray-200: #D5C6B2;
+  --color-gray-300: #A89880;
+  --color-gray-400: #7A6A58;
+  --color-gray-500: #3E564C;
+  --color-gray-600: #143B2B;
+  --color-text: #143B2B;
+  --color-text-muted: #3E564C;
+  --color-border: #8C7B68;
+
   /* Semantic */
-  --color-success: #2d6b4a;
-  --color-error: #b54040;
+  --color-success: #1E5240;
+  --color-error: #9B2F2F;
   
   /* Typography */
   --font-serif: 'Cormorant Garamond', 'Georgia', 'Times New Roman', serif;
@@ -96,10 +103,10 @@
   --radius-lg: 1rem;
   --radius-full: 9999px;
   
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 2px rgba(14, 42, 30, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(14, 42, 30, 0.07), 0 2px 4px -2px rgba(14, 42, 30, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(14, 42, 30, 0.08), 0 4px 6px -4px rgba(14, 42, 30, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(14, 42, 30, 0.1), 0 8px 10px -6px rgba(14, 42, 30, 0.05);
   
   /* Transitions */
   --transition-fast: 150ms ease;
@@ -135,7 +142,7 @@ body {
   font-size: var(--text-base);
   line-height: var(--leading-relaxed);
   color: var(--color-text);
-  background-color: var(--color-white);
+  background-color: var(--color-bg);
   min-height: 100vh;
   overflow-wrap: break-word;
 }
@@ -167,7 +174,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 500;
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
-  color: var(--color-primary-dark);
+  color: var(--color-primary);
 }
 
 h1 {
@@ -223,13 +230,24 @@ p:last-child {
 
 .hero .eyebrow,
 .bg-primary .eyebrow,
-.bg-primary-dark .eyebrow {
-  color: #f0d78c;
+.bg-primary-dark .eyebrow,
+.split-copy .eyebrow,
+.cta-band .eyebrow {
+  color: #F3E6C4;
 }
 
-a:focus-visible {
-  outline: 2px solid var(--color-accent-dark);
+a:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+.hero a:focus-visible,
+.footer a:focus-visible,
+.footer .btn:focus-visible,
+.cta-band a:focus-visible,
+.split-copy a:focus-visible {
+  outline-color: #F3E6C4;
 }
 
 /* ============================================
@@ -298,11 +316,6 @@ a:focus-visible {
   transition: all var(--transition-base);
 }
 
-.btn:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .btn-primary {
   background-color: var(--color-primary);
   color: var(--color-white);
@@ -334,6 +347,25 @@ a:focus-visible {
 .btn-outline:hover {
   background-color: var(--color-primary);
   color: var(--color-white);
+}
+
+/* Emerald buttons disappear on emerald bands and on dark photographs. */
+.hero .btn-primary,
+.cta-band .btn-primary,
+.footer .btn-primary,
+.split-copy .btn-primary {
+  background-color: var(--color-bg);
+  color: var(--color-primary);
+  border-color: var(--color-bg);
+}
+
+.hero .btn-primary:hover,
+.cta-band .btn-primary:hover,
+.footer .btn-primary:hover,
+.split-copy .btn-primary:hover {
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+  border-color: var(--color-accent);
 }
 
 .btn-ghost {
@@ -385,7 +417,7 @@ a:focus-visible {
   font-size: 1rem;
   color: var(--color-text);
   background-color: var(--color-white);
-  border: 1px solid var(--color-gray-200);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -395,12 +427,12 @@ a:focus-visible {
 .form-textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(26, 74, 79, 0.1);
+  box-shadow: 0 0 0 3px rgba(20, 59, 43, 0.16);
 }
 
 .form-input::placeholder,
 .form-textarea::placeholder {
-  color: var(--color-gray-300);
+  color: var(--color-gray-400);
 }
 
 .form-textarea {
@@ -410,7 +442,7 @@ a:focus-visible {
 
 .form-select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235c5955' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233E564C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right var(--space-4) center;
   padding-right: var(--space-12);
@@ -460,7 +492,8 @@ a:focus-visible {
    Cards
    ============================================ */
 .card {
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
+  border: 1px solid rgba(184, 150, 74, 0.4);
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -530,8 +563,8 @@ a:focus-visible {
   z-index: -1;
   background: linear-gradient(
     to bottom,
-    rgba(15, 46, 49, 0.4) 0%,
-    rgba(15, 46, 49, 0.6) 100%
+    rgba(14, 42, 30, 0.42) 0%,
+    rgba(14, 42, 30, 0.66) 100%
   );
 }
 
@@ -633,7 +666,7 @@ a:focus-visible {
 }
 
 .prose a:hover {
-  color: var(--color-accent);
+  color: var(--color-primary-dark);
 }
 
 .prose blockquote {

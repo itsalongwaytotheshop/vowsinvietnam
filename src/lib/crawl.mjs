@@ -1,8 +1,10 @@
 /**
  * Paths that must not be crawled or listed in the sitemap.
- * Segment matches only: `/auth` does not hide a public URL such as `/author`.
+ * Members-only routes live in private-routes.mjs. `/api` is added here so it
+ * stays out of the sitemap without changing who may sign in.
+ * `/directory-terms` is public and must stay allowed.
  */
-export const PRIVATE_PATHS = ['/directory', '/login', '/account', '/auth', '/api'];
+import { isPrivatePath } from './private-routes.mjs';
 
 /** AI search and answer-engine crawlers the site explicitly allows. */
 export const AI_CRAWLERS = [
@@ -17,29 +19,37 @@ export const AI_CRAWLERS = [
   'GrokBot',
 ];
 
-export function isPrivatePath(pathname) {
-  const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-  return PRIVATE_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+function barePath(pathname) {
+  return pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+}
+
+function isApiPath(pathname) {
+  const path = barePath(pathname);
+  return path === '/api' || path.startsWith('/api/');
 }
 
 /** @param {string} pageUrl Absolute page URL from the sitemap integration. */
 export function isIndexableUrl(pageUrl) {
   try {
-    return !isPrivatePath(new URL(pageUrl).pathname);
+    const pathname = new URL(pageUrl).pathname;
+    return !isPrivatePath(pathname) && !isApiPath(pathname);
   } catch {
     return false;
   }
 }
 
 /**
- * Specific allows are listed before disallows so first-match crawlers still
- * permit the journal and destination guides. `Allow: /` is last so it does
- * not override a private path. Google uses the longest match either way.
+ * `Allow: /directory-terms` is longer than `Disallow: /directory`, and it is
+ * listed first so first-match crawlers still permit the public terms.
+ * `Allow: /` is last so it does not override a private path. Google uses the
+ * longest match either way. `/auth$` and `/api$` are the exact paths.
  */
 const RULES = [
   'Allow: /blog',
   'Allow: /destinations',
   'Allow: /calculator',
+  'Allow: /our-story',
+  'Allow: /directory-terms',
   'Allow: /faq',
   'Allow: /how-it-works',
   'Allow: /about',
@@ -49,6 +59,7 @@ const RULES = [
   'Allow: /llms-full.txt',
   'Disallow: /directory',
   'Disallow: /login',
+  'Disallow: /logout',
   'Disallow: /account',
   'Disallow: /auth$',
   'Disallow: /auth/',
@@ -69,9 +80,10 @@ export function robotsTxt(siteUrl) {
     '# Vows in Vietnam',
     '# Public wedding guides for couples planning a destination wedding in Vietnam.',
     '# AI search crawlers are allowed on public pages and the journal.',
+    '# The vendor directory, accounts and sign-in are members-only.',
+    '# /directory-terms stays public. Allow is longer than Disallow /directory.',
     `# Concise index: ${origin}/llms.txt`,
     `# Full text, regenerated each build: ${origin}/llms-full.txt`,
-    '# /auth$ and /api$ are the exact paths. /auth/ and /api/ cover everything under them.',
     '',
     agents.map(agentBlock).join('\n\n'),
     '',

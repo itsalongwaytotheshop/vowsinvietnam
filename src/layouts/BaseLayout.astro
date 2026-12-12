@@ -42,8 +42,8 @@ const {
 const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
 const canonical = canonicalUrl || new URL(Astro.url.pathname, SITE.url).toString();
 const ogImage = absoluteUrl(image);
-const ogWidth = imageWidth ?? (image === '/og.jpg' ? 1800 : undefined);
-const ogHeight = imageHeight ?? (image === '/og.jpg' ? 1200 : undefined);
+const ogWidth = imageWidth ?? (image === '/og.jpg' ? 1200 : undefined);
+const ogHeight = imageHeight ?? (image === '/og.jpg' ? 630 : undefined);
 const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
@@ -70,7 +70,9 @@ const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     {!noindex && <link rel="describedby" href={absoluteUrl('/llms.txt')} />}
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
@@ -103,7 +105,7 @@ const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
 
-    <meta name="theme-color" content="#1a4a4f" />
+    <meta name="theme-color" content="#143B2B" />
 
     <script type="application/ld+json" set:html={jsonLdScript(baseGraphJsonLd())} />
     {pageJsonLd.map((item) => (

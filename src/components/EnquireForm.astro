@@ -188,7 +188,8 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
 <style>
   .enquire-form,
   .thanks {
-    background: white;
+    background: var(--color-surface);
+    border: 1px solid rgba(184, 150, 74, 0.4);
     border-radius: 1rem;
     padding: 1.5rem;
     box-shadow: var(--shadow-md);
@@ -213,7 +214,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
   }
 
   .form-banner {
-    background: #f8f1dc;
+    background: #F3E6C8;
     border-radius: 0.5rem;
     padding: 0.85rem 1rem;
     margin-bottom: 1.25rem;
@@ -239,7 +240,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     max-height: 280px;
     overflow: auto;
     padding: 0.75rem;
-    border: 1px solid var(--color-gray-200);
+    border: 1px solid var(--color-border);
     border-radius: 0.75rem;
     background: var(--color-cream);
   }
@@ -267,6 +268,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     margin: 0.3rem 0 0.75rem;
   }
 
+  #budget-note,
   .thanks-summary {
     white-space: pre-wrap;
     background: var(--color-cream);
@@ -322,19 +324,6 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
 
     const min = Number(params.get('budgetMin'));
     const max = Number(params.get('budgetMax'));
-    if (min && max) {
-      const select = document.getElementById('budget') as HTMLSelectElement | null;
-      if (select) select.value = budgetRangeKey(min, max);
-      const note = document.getElementById('budget-note');
-      const hidden = document.getElementById('calculator_estimate') as HTMLInputElement | null;
-      const text = `Calculator estimate: about USD ${min.toLocaleString('en-US')}–${max.toLocaleString('en-US')} (an estimate, not a quote).`;
-      if (note) {
-        note.hidden = false;
-        note.textContent = text;
-      }
-      if (hidden) hidden.value = text;
-    }
-
     const season = params.get('season');
     const seasonLabel: Record<string, string> = {
       peak: 'Peak season',
@@ -342,8 +331,45 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
       quiet: 'Quieter months',
     };
     const date = document.getElementById('wedding_date') as HTMLInputElement | null;
-    if (date && season && seasonLabel[season] && !date.value) {
-      date.value = seasonLabel[season];
+    const month = params.get('month');
+    if (date && !date.value) {
+      if (month) {
+        const seasonBit = season && seasonLabel[season] ? `, ${seasonLabel[season].toLowerCase()}` : '';
+        date.value = `${month}${seasonBit}`;
+      } else if (season && seasonLabel[season]) {
+        date.value = seasonLabel[season];
+      }
+    }
+
+    const style = params.get('style');
+    const styleSelect = document.getElementById('ceremony_style') as HTMLSelectElement | null;
+    if (style && styleSelect && [...styleSelect.options].some((option) => option.value === style)) {
+      styleSelect.value = style;
+    }
+
+    if (min && max) {
+      const select = document.getElementById('budget') as HTMLSelectElement | null;
+      if (select) select.value = budgetRangeKey(min, max);
+    }
+
+    const detail = [
+      min && max
+        ? `Calculator estimate: about USD ${min.toLocaleString('en-US')}–${max.toLocaleString('en-US')} (an estimate, not a quote).`
+        : '',
+      params.get('preset') ? `Style preset: ${params.get('preset')}` : '',
+      params.get('currency') ? `Currency on the calculator: ${params.get('currency')}` : '',
+      params.get('tax') ? `Tax and service: ${params.get('tax')}` : '',
+      params.get('lines') ? `Lines: ${params.get('lines')}` : '',
+    ].filter(Boolean);
+    if (detail.length) {
+      const text = detail.join('\n');
+      const note = document.getElementById('budget-note');
+      const hidden = document.getElementById('calculator_estimate') as HTMLInputElement | null;
+      if (note) {
+        note.hidden = false;
+        note.textContent = text;
+      }
+      if (hidden) hidden.value = text;
     }
   }
 

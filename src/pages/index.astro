@@ -5,7 +5,7 @@ import DestinationCard from '../components/DestinationCard.astro';
 import Map from '../components/Map.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { getDestinations, getPublishedPosts, formatDate } from '../lib/content';
-import { getImage, imageForPost } from '../lib/images';
+import { getImage, imageForPost, OUR_STORY_PLACEHOLDER } from '../lib/images';
 import { absoluteUrl, faqPageJsonLd } from '../lib/seo';
 import { HOME_FAQS, IN_SHORT, keyPage } from '../lib/site-facts';
 import { DESTINATION_REGIONS } from '../config';
@@ -28,6 +28,7 @@ const pins = destinations.map((destination) => ({
 
 const hero = getImage('ha-long.jpg');
 const bridge = getImage('golden-bridge.jpg');
+const storyPhoto = getImage(OUR_STORY_PLACEHOLDER.file);
 const destinationBySlug = Object.fromEntries(destinations.map((destination) => [destination.data.slug, destination]));
 
 const page = keyPage('/');
@@ -37,7 +38,7 @@ const page = keyPage('/');
   title={page.documentTitle}
   description={page.description}
   image="/og.jpg"
-  imageAlt="Limestone islands in Ha Long Bay, Vietnam"
+  imageAlt="Vows in Vietnam logo, a gold lotus above the wordmark on warm ivory"
   jsonLd={faqPageJsonLd(HOME_FAQS, absoluteUrl('/'))}
 >
   <section class="hero hero-full">
@@ -90,6 +91,30 @@ const page = keyPage('/');
       </div>
     </div>
   </section>
+
+  {storyPhoto && (
+    <section class="section story-teaser">
+      <div class="container story-teaser-grid">
+        <figure>
+          {/* TODO: Replace this Wikimedia placeholder with our own wedding photo. Credit for the current file is in CREDITS.md. */}
+          <Image
+            src={storyPhoto}
+            alt={OUR_STORY_PLACEHOLDER.alt}
+            widths={[640, 960, 1200]}
+            sizes="(min-width: 860px) 42vw, 100vw"
+          />
+        </figure>
+        <div>
+          <p class="eyebrow">Our story</p>
+          <h2>We got married in Vietnam.</h2>
+          <p>
+            We are Australians. A trip to Vietnam was enough: we fell in love with the country, the people, the food and the landscapes. When a wedding at home looked eye-watering, we got married in Vietnam instead. It was more affordable, and more memorable. We learned how planners, venues, paperwork and guests travelling from Australia actually fit together, and we built Vows in Vietnam so other Aussie couples can do the same.
+          </p>
+          <p><a class="text-link" href="/our-story">Read our story</a></p>
+        </div>
+      </div>
+    </section>
+  )}
 
   <section class="section bg-cream">
     <div class="container">
@@ -231,8 +256,8 @@ const page = keyPage('/');
   }
 
   .hero-secondary:hover {
-    background: white;
-    color: var(--color-primary-dark);
+    background: var(--color-bg);
+    color: var(--color-primary);
   }
 
   .intro-grid,
@@ -252,7 +277,8 @@ const page = keyPage('/');
 
   .intro-copy p,
   .section-head .lead,
-  .facts {
+  .facts,
+  .story-teaser p {
     color: var(--color-text-muted);
   }
 
@@ -273,6 +299,45 @@ const page = keyPage('/');
 
   .facts li {
     margin: 0.35rem 0;
+  }
+
+  .story-teaser {
+    padding-top: 0;
+  }
+
+  .story-teaser-grid {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 860px) {
+    .story-teaser-grid {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 3rem;
+    }
+  }
+
+  .story-teaser figure {
+    margin: 0;
+  }
+
+  .story-teaser :global(img) {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 1rem;
+    border: 1px solid rgba(184, 150, 74, 0.4);
+  }
+
+  @media (min-width: 640px) {
+    .story-teaser :global(img) {
+      height: 360px;
+    }
+  }
+
+  .story-teaser h2 {
+    margin: 0.35rem 0 0.75rem;
   }
 
   .section-head {
@@ -315,7 +380,8 @@ const page = keyPage('/');
   }
 
   .step-list li {
-    background: var(--color-cream);
+    background: var(--color-surface);
+    border: 1px solid rgba(184, 150, 74, 0.4);
     border-radius: 1rem;
     padding: 1.5rem;
   }
@@ -382,11 +448,12 @@ const page = keyPage('/');
   }
 
   .split-copy p {
-    color: rgba(255, 255, 255, 0.86);
+    color: #E7E0D4;
   }
 
   .post-card {
-    background: white;
+    background: var(--color-bg);
+    border: 1px solid rgba(184, 150, 74, 0.4);
     border-radius: 1rem;
     overflow: hidden;
     box-shadow: var(--shadow-md);

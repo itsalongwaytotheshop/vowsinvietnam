@@ -42,10 +42,10 @@ export const KEY_PAGES: KeyPage[] = [
   },
   {
     path: '/calculator',
-    documentTitle: 'Wedding budget calculator',
+    documentTitle: 'Wedding cost calculator',
     label: 'Budget calculator',
     description:
-      'Estimate a Vietnam destination wedding budget. Adjust guests, destination, season, venue style and what you want included. Figures are estimates in USD, with AUD, GBP, EUR and SGD for comparison.',
+      'Estimate a Vietnam wedding, line by line. A tight range in your currency, with an email before the total. Figures are estimates, not quotes. Flights are not included.',
   },
   {
     path: '/destinations',
@@ -69,6 +69,13 @@ export const KEY_PAGES: KeyPage[] = [
       'Vows in Vietnam introduces couples from around the world to English-speaking wedding planners in Vietnam.',
   },
   {
+    path: '/our-story',
+    documentTitle: 'Our story',
+    label: 'Our story',
+    description:
+      'We are Australians who visited Vietnam, fell in love with the country, and got married there. This is why we built Vows in Vietnam for other Aussie couples.',
+  },
+  {
     path: '/enquire',
     documentTitle: 'Enquire',
     label: 'Enquire',
@@ -81,6 +88,13 @@ export const KEY_PAGES: KeyPage[] = [
     label: 'Privacy',
     description: 'How Vows in Vietnam handles the details you send with a wedding enquiry.',
   },
+  {
+    path: '/directory-terms',
+    documentTitle: 'Directory Terms of Use and Disclaimer',
+    label: 'Directory terms',
+    description:
+      'Terms of use and disclaimer for the members-only Vows in Vietnam vendor directory. The operator is in New South Wales, Australia.',
+  },
 ];
 
 export const PRIMARY_PAGE_PATHS = [
@@ -91,10 +105,11 @@ export const PRIMARY_PAGE_PATHS = [
   '/destinations',
   '/blog',
   '/about',
+  '/our-story',
   '/enquire',
 ] as const;
 
-export const OPTIONAL_PAGE_PATHS = ['/privacy'] as const;
+export const OPTIONAL_PAGE_PATHS = ['/privacy', '/directory-terms'] as const;
 
 export function keyPage(path: string): KeyPage {
   const page = KEY_PAGES.find((item) => item.path === path);
@@ -106,7 +121,8 @@ export function keyPage(path: string): KeyPage {
 export const IN_SHORT = [
   'You tell us the shape of the wedding. We introduce you to an English-speaking planner who already works in that part of Vietnam.',
   'The introduction is free, and you are not obliged to continue if the fit is wrong.',
-  'You then plan directly with the planner. This site does not name planner companies, and it does not design the day.',
+  'You then plan directly with the planner. We do not design the day.',
+  'A members-only vendor directory sits behind a sign-in. It is not part of the public guides, and a listing there is not a recommendation.',
   'The calculator, and the figures on destination pages, are estimates. They are not quotes.',
   'Couples travel from many countries, including Australia. Say where you live so the planner knows which flights, time zones and paperwork to expect.',
 ];
@@ -196,7 +212,7 @@ export const SITE_FAQS: Faq[] = [
   {
     question: 'What does the budget calculator include?',
     answer:
-      'Only the lines you tick: venue, food, photography, flowers, music, a planner, a welcome dinner, the couple’s room, and a rough pair of flights. It is a model in US dollars, converted at fixed approximate rates. It is not a supplier quote and it will not match every hotel package.',
+      'The lines you leave on: venue, dinner, drinks, photography, flowers, music, a celebrant, hair and makeup, a welcome or brunch, guest transfers, the couple’s room, and an estimated planner fee. Flights are not included, and neither are guest hotel rooms. The total stays hidden until you leave an email. Figures are estimates, shown in a few currencies at fixed rates. It is not a supplier quote.',
   },
   {
     question: 'How do we get in touch?',
@@ -222,7 +238,7 @@ export function pageNotes(path: string): string {
       return [
         'You send an enquiry with the outline: names, where you live, a destination if you have one, a season, a guest count, and a budget range if you have one. “Not sure yet” is an acceptable budget answer. Calculator figures are a starting point for the conversation, not an agreed price.',
         '',
-        'We read the note and introduce you to a planner who works in Vietnam and can speak with you in English. The introduction is free. You are not obliged to continue, and you are not signing anything with us. Planner companies are not listed on this site.',
+        'We read the note and introduce you to a planner who works in Vietnam and can speak with you in English. The introduction is free. You are not obliged to continue, and you are not signing anything with us. Planner companies are not listed on the public introduction pages. A separate members-only vendor directory exists for invited accounts and is not copied into this file.',
         '',
         'From there you work directly with the planner. Contracts, payments and the creative work sit between you and the planner and the suppliers they bring in.',
         '',
@@ -231,24 +247,32 @@ export function pageNotes(path: string): string {
     case '/faq':
       return faqsToMarkdown(SITE_FAQS);
     case '/calculator':
-      return 'Move guests, destination, season and venue style. The result is a range, not a quote. Figures are modelled in US dollars and can be compared in AUD, GBP, EUR and SGD at fixed approximate rates, not a live exchange rate. The calculator does not add a promise from a hotel or a planner.';
+      return 'Set the guest list, the place and the month, pick a style, then switch each line on or off. The range stays hidden until you leave an email, so it can be sent to you. Nothing on the page is a supplier quote. Flights are not included, and neither are guest hotel rooms. The lines you can leave on include venue, dinner, drinks, photography, flowers, music, a celebrant, hair and makeup, a welcome or brunch, guest transfers, the couple’s room, and an estimated planner fee. This file does not copy the price book.';
+    case '/our-story':
+      return 'We are Australians. We went to Vietnam on a trip and fell in love with the country, the people, the food and the landscapes. When a wedding at home looked eye-watering, we got married in Vietnam instead. It was more affordable than a wedding at home, and more memorable. We do not publish a number for our own day, because guest count, season and setting all move the budget. Getting there meant learning planners, venues, paperwork and guests travelling from Australia. Vows in Vietnam introduces other Aussie couples to an English-speaking wedding planner in Vietnam and keeps the practical guides here. We are not the people styling the tables. The introduction has no fee and no obligation to go ahead.';
+    case '/directory-terms':
+      return 'These public terms cover the members-only vendor directory, the account created to use it, and the record stored when someone accepts them. The operator is in New South Wales, Australia. The directory is aimed mainly at couples in Australia and lists vendors who work in Vietnam. A listing is not an introduction arranged for a fee, not a recommendation, and not a contract. Nothing in the directory is legal, financial, insurance or travel advice. The directory, account pages and vendor records are members-only and are not copied into this file.';
     case '/destinations':
       return 'The destination index lists the places this site covers, from the central coast to the islands and the far north. Each destination page has weather, airports, venue styles, indicative costs and questions. Indicative costs are not quotes.';
     case '/blog':
       return 'Practical notes on marrying in Vietnam. A post is omitted from the site until its publication date, using the calendar day in Australia/Sydney. The full text of every published guide is included later in this file.';
     case '/about':
-      return `Vows in Vietnam is for couples who want to marry in Vietnam and do not already have a planner there. It is an introduction, not a wedding factory. The same Saturday can be a different kind of day in two parts of the country, so the introduction is to a planner who works in the relevant place. Planner brands are not published here. The guides and the calculator exist so the first conversation is a better one. Costs on the site are estimates. Weather notes describe the pattern, not a forecast for a particular weekend. Questions that are not an enquiry yet can go to ${SITE.email}.`;
+      return `Vows in Vietnam is for couples who want to marry in Vietnam and do not already have a planner there. It is an introduction, not a wedding factory. The same Saturday can be a different kind of day in two parts of the country, so the introduction is to a planner who works in the relevant place. Planner brands are not published on the public pages. A members-only vendor directory is separate and is not copied into this file. The guides and the calculator exist so the first conversation is a better one. Costs on the site are estimates. Weather notes describe the pattern, not a forecast for a particular weekend. Questions that are not an enquiry yet can go to ${SITE.email}.`;
     case '/enquire':
       return `Tell us where you are travelling from, the guest count, and the places you are considering. There is no fee for the introduction, and no obligation to go ahead. A planner writes to you, usually by email. You can also write directly to ${SITE.email}.`;
     case '/privacy':
       return [
         `The enquiry form asks for names, email, an optional phone number, the country you are travelling from, destinations, timing, guest count, budget, ceremony style, and a message. Those details are used to make the introduction and to reply. Do not include passport numbers in the form.`,
         '',
+        'The calculator asks for an email before it shows the estimate. Name is optional. A separate checkbox, which is not ticked for you, asks whether you want occasional planning notes by email. Those notes are sent only if you tick it. Asking for the estimate is not a request for marketing email. With the email, the site stores the estimate: destination, guest count, month, the lines switched on, any quotes typed, the currency, the totals, and the browser user agent. That record is not publicly readable and is not sold.',
+        '',
         `The enquiry is delivered to ${SITE.email} and then to the planner who is introduced. Enquiries are not sold and are not added to a newsletter.`,
         '',
-        'The destination map loads tiles in the browser from OpenFreeMap. The site does not set advertising cookies and does not run its own third-party analytics script. The host (Vercel) may keep ordinary server logs.',
+        'The vendor directory is for people who are invited. There is no public sign-up. An account stores the email and a password hash with the authentication provider. The password itself is not visible to the site. Accepting the directory terms stores the account id, the terms version, the date and time, and the browser user agent.',
         '',
-        `You can ask for an enquiry to be deleted by writing to ${SITE.email}.`,
+        'The destination map loads tiles in the browser from OpenFreeMap. The site does not set advertising cookies and does not run its own third-party analytics script. Members who sign in receive cookies that keep that session. The host (Vercel) may keep ordinary server logs.',
+        '',
+        `You can ask for an enquiry, a calculator entry, or a directory account to be deleted by writing to ${SITE.email}.`,
       ].join('\n');
     default:
       return '';
