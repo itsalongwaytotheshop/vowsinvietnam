@@ -134,7 +134,7 @@ const years = Array.from({ length: 5 }, (_, index) => startYear + index);
   </div>
 
   <div class="form-grid">
-    <div class="form-group" role="group" aria-labelledby="wedding-date-label">
+    <div class="form-group date-field" role="group" aria-labelledby="wedding-date-label">
       <span class="form-label" id="wedding-date-label">Approximate date</span>
       <div class="date-pair">
         <select class="form-select" id="wedding_month" name="wedding_month" aria-label="Approximate month">
@@ -255,6 +255,26 @@ const years = Array.from({ length: 5 }, (_, index) => startYear + index);
 
   .date-pair .form-select {
     min-width: 0;
+    padding-left: 0.75rem;
+    padding-right: 2.1rem;
+    background-position: right 0.7rem center;
+  }
+
+  @media (min-width: 720px) {
+    .date-field {
+      grid-column: 1 / -1;
+    }
+
+    .date-field .date-pair {
+      max-width: 32rem;
+    }
+  }
+
+  /* Narrow phones: stack Month and Year so "Month (optional)" / "Flexible / Not sure" are not cut off. */
+  @media (max-width: 479px) {
+    .date-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   #destination,
