@@ -2,9 +2,11 @@
 import {
   BUDGET_RANGES,
   CEREMONY_STYLES,
+  DESTINATION_REGIONS,
   GUEST_COUNTS,
   SITE,
 } from '../config';
+import { MONTHS } from '../data/seasons';
 
 interface DestinationOption {
   slug: string;
@@ -16,7 +18,21 @@ interface Props {
 }
 
 const { destinations } = Astro.props;
-const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
+const grouped = (['central', 'south', 'north'] as const).map((key) => ({
+  name: DESTINATION_REGIONS[key].name,
+  items: DESTINATION_REGIONS[key].slugs
+    .map((slug) => destinations.find((destination) => destination.slug === slug))
+    .filter((item): item is DestinationOption => item !== undefined),
+}));
+const groupedSlugs = new Set(grouped.flatMap((group) => group.items.map((item) => item.slug)));
+const ungrouped = destinations.filter((destination) => !groupedSlugs.has(destination.slug));
+const REGION_LABELS: Record<string, string> = {
+  Central: 'Central Vietnam',
+  South: 'South & Islands',
+  North: 'North Vietnam',
+};
+const startYear = new Date().getFullYear();
+const years = Array.from({ length: 5 }, (_, index) => startYear + index);
 ---
 
 <form
@@ -93,27 +109,50 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     </datalist>
   </div>
 
-  <fieldset class="form-group dest-fieldset">
-    <legend class="form-label">Preferred destination</legend>
-    <p class="form-hint">Choose one or more, or say if you are still deciding.</p>
-    <div class="dest-picks" id="destination-picks">
-      <label class="pick">
-        <input type="checkbox" name="destination" value="Not sure yet" />
-        <span>Not sure yet</span>
-      </label>
-      {sorted.map((destination) => (
-        <label class="pick">
-          <input type="checkbox" name="destination" value={destination.name} data-slug={destination.slug} />
-          <span>{destination.name}</span>
-        </label>
+  <div class="form-group">
+    <label class="form-label" for="destination">Preferred destination</label>
+    <select class="form-select" id="destination" name="destination" aria-describedby="destination-hint">
+      <option value="">Select a destination (optional)</option>
+      <option value="not-sure">Not sure yet — open to suggestions</option>
+      {grouped.map((group) => (
+        <optgroup label={REGION_LABELS[group.name] ?? group.name}>
+          {group.items.map((destination) => (
+            <option value={destination.slug} data-name={destination.name}>{destination.name}</option>
+          ))}
+        </optgroup>
       ))}
-    </div>
-  </fieldset>
+      {ungrouped.length > 0 && (
+        <optgroup label="More destinations">
+          {ungrouped.map((destination) => (
+            <option value={destination.slug} data-name={destination.name}>{destination.name}</option>
+          ))}
+        </optgroup>
+      )}
+      <option value="other">Multiple destinations / Other</option>
+    </select>
+    <p class="form-hint" id="destination-hint">Pick the place you have in mind, or tell us you are still deciding.</p>
+  </div>
 
   <div class="form-grid">
-    <div class="form-group">
-      <label class="form-label" for="wedding_date">Approximate date or season</label>
-      <input class="form-input" id="wedding_date" name="wedding_date" type="text" placeholder="March 2027, or flexible" />
+    <div class="form-group" role="group" aria-labelledby="wedding-date-label">
+      <span class="form-label" id="wedding-date-label">Approximate date</span>
+      <div class="date-pair">
+        <select class="form-select" id="wedding_month" name="wedding_month" aria-label="Approximate month">
+          <option value="">Month (optional)</option>
+          <option value="flexible">Flexible / Not sure</option>
+          {MONTHS.map((month) => (
+            <option value={month.name}>{month.name}</option>
+          ))}
+        </select>
+        <select class="form-select" id="wedding_year" name="wedding_year" aria-label="Approximate year">
+          <option value="">Year (optional)</option>
+          <option value="flexible">Flexible</option>
+          {years.map((year) => (
+            <option value={String(year)}>{year}</option>
+          ))}
+        </select>
+      </div>
+      <input type="hidden" id="wedding_date" name="wedding_date" value="" />
     </div>
     <div class="form-group">
       <label class="form-label" for="guests">Guest count</label>
@@ -208,42 +247,26 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     border-color: #b3261e;
   }
 
-  .dest-fieldset {
-    border: 0;
-    padding: 0;
-    margin: 0 0 1.5rem;
-  }
-
-  .dest-picks {
+  .date-pair {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.4rem;
-    margin-top: 0.75rem;
-    max-height: 280px;
-    overflow: auto;
-    padding: 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    background: var(--color-cream);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 0.6rem;
   }
 
-  @media (min-width: 640px) {
-    .dest-picks {
-      grid-template-columns: 1fr 1fr;
-    }
+  .date-pair .form-select {
+    min-width: 0;
   }
 
-  .pick {
-    display: flex;
-    gap: 0.55rem;
-    align-items: flex-start;
-    font-size: 0.95rem;
+  #destination,
+  .date-pair .form-select {
+    min-height: 48px;
     cursor: pointer;
   }
 
-  .pick input {
-    margin-top: 0.2rem;
-    accent-color: var(--color-primary);
+  #destination:focus-visible,
+  .date-pair .form-select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   .thanks h2 {
@@ -281,21 +304,98 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     thanks.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  const MONTH_NAMES = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
+  function destinationSelect() {
+    return document.getElementById('destination') as HTMLSelectElement | null;
+  }
+
   function selectedDestinations() {
-    return Array.from(document.querySelectorAll<HTMLInputElement>('input[name="destination"]:checked')).map(
-      (input) => input.value,
-    );
+    const select = destinationSelect();
+    if (!select || !select.value) return [];
+    if (select.value === 'not-sure') return ['Not sure yet'];
+    if (select.value === 'other') return ['Multiple destinations / Other'];
+    const option = select.selectedOptions[0];
+    return [option?.dataset.name || option?.textContent?.trim() || select.value];
+  }
+
+  function normaliseKey(value: string) {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  }
+
+  function matchDestination(raw: string) {
+    const select = destinationSelect();
+    if (!select) return '';
+    const key = normaliseKey(raw);
+    if (!key) return '';
+    if (['not-sure', 'not-sure-yet', 'unsure', 'undecided', 'open-to-suggestions'].includes(key)) return 'not-sure';
+    if (['other', 'multiple', 'multiple-destinations', 'multiple-destinations-other'].includes(key)) return 'other';
+    for (const option of Array.from(select.options)) {
+      if (!option.dataset.name) continue;
+      if (normaliseKey(option.value) === key || normaliseKey(option.dataset.name) === key) return option.value;
+    }
+    return '';
+  }
+
+  function monthFromText(raw: string) {
+    const value = raw.trim().toLowerCase();
+    if (!value) return '';
+    if (/flex|not sure|unsure|undecided/.test(value)) return 'flexible';
+    const isoMatch = value.match(/^\d{4}-(\d{1,2})(?:-\d{1,2})?$/);
+    const numberMatch = isoMatch ?? value.match(/^(\d{1,2})$/);
+    if (numberMatch) {
+      const n = Number(numberMatch[1]);
+      return n >= 1 && n <= 12 ? MONTH_NAMES[n - 1] : '';
+    }
+    const found = MONTH_NAMES.find((name) => new RegExp(`\\b(${name.toLowerCase()}|${name.slice(0, 3).toLowerCase()})\\b`).test(value));
+    return found ?? '';
+  }
+
+  function yearFromText(raw: string) {
+    const match = raw.match(/\b(20\d{2})\b/);
+    if (match) return match[1];
+    if (/flex|not sure|unsure/.test(raw.toLowerCase())) return 'flexible';
+    return '';
+  }
+
+  function combinedWeddingDate() {
+    const month = (document.getElementById('wedding_month') as HTMLSelectElement | null)?.value ?? '';
+    const year = (document.getElementById('wedding_year') as HTMLSelectElement | null)?.value ?? '';
+    if (!month && !year) return '';
+    if (month === 'flexible' && (!year || year === 'flexible')) return 'Flexible';
+    if (!month || month === 'flexible') {
+      if (year === 'flexible') return 'Flexible';
+      return month === 'flexible' ? `Flexible ${year}` : year;
+    }
+    if (!year) return month;
+    if (year === 'flexible') return `${month}, flexible year`;
+    return `${month} ${year}`;
   }
 
   function applyQuery() {
     const params = new URLSearchParams(window.location.search);
-    const slugs = params.getAll('destination').flatMap((value) => value.split(',')).filter(Boolean);
-    if (slugs.length) {
-      document.querySelectorAll<HTMLInputElement>('input[name="destination"]').forEach((input) => {
-        const slug = input.dataset.slug;
-        if (slug && slugs.includes(slug)) input.checked = true;
-        if (slugs.includes('not-sure') && input.value === 'Not sure yet') input.checked = true;
-      });
+    const requested = params
+      .getAll('destination')
+      .flatMap((value) => value.split(','))
+      .map((value) => value.trim())
+      .filter(Boolean);
+    const destinationName = params.get('destinationName');
+    if (destinationName) requested.push(destinationName);
+    const select = destinationSelect();
+    if (select && requested.length) {
+      const matches = Array.from(new Set(requested.map(matchDestination).filter(Boolean)));
+      const real = matches.filter((value) => value !== 'not-sure' && value !== 'other');
+      if (real.length > 1 || matches.includes('other')) select.value = 'other';
+      else if (real.length === 1) select.value = real[0];
+      else if (matches.includes('not-sure')) select.value = 'not-sure';
     }
 
     const guests = Number(params.get('guests'));
@@ -312,16 +412,28 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
       shoulder: 'Shoulder season',
       quiet: 'Quieter months',
     };
-    const date = document.getElementById('wedding_date') as HTMLInputElement | null;
-    const month = params.get('month');
-    if (date && !date.value) {
-      if (month) {
-        const seasonBit = season && seasonLabel[season] ? `, ${seasonLabel[season].toLowerCase()}` : '';
-        date.value = `${month}${seasonBit}`;
-      } else if (season && seasonLabel[season]) {
-        date.value = seasonLabel[season];
+    const monthSelect = document.getElementById('wedding_month') as HTMLSelectElement | null;
+    const yearSelect = document.getElementById('wedding_year') as HTMLSelectElement | null;
+    const monthParam = params.get('month') || '';
+    const dateParam = params.get('date') || params.get('wedding_date') || '';
+    const yearParam = params.get('year') || '';
+    if (monthSelect && !monthSelect.value) {
+      const month = monthFromText(monthParam) || monthFromText(dateParam);
+      if (month) monthSelect.value = month;
+    }
+    if (yearSelect && !yearSelect.value) {
+      const year = yearFromText(yearParam) || yearFromText(dateParam) || (/\b20\d{2}\b/.test(monthParam) ? yearFromText(monthParam) : '');
+      if (year && (year === 'flexible' || [...yearSelect.options].some((option) => option.value === year))) {
+        yearSelect.value = year;
+      } else if (year && /^20\d{2}$/.test(year)) {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        yearSelect.appendChild(option);
+        yearSelect.value = year;
       }
     }
+    const seasonNote = season && seasonLabel[season] ? `Season from calculator: ${seasonLabel[season].toLowerCase()}.` : '';
 
     const style = params.get('style');
     const styleSelect = document.getElementById('ceremony_style') as HTMLSelectElement | null;
@@ -338,6 +450,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
       min && max
         ? `Calculator estimate: about USD ${min.toLocaleString('en-US')}–${max.toLocaleString('en-US')} (an estimate, not a quote).`
         : '',
+      seasonNote,
       params.get('preset') ? `Style preset: ${params.get('preset')}` : '',
       params.get('currency') ? `Currency on the calculator: ${params.get('currency')}` : '',
       params.get('tax') ? `Tax and service: ${params.get('tax')}` : '',
@@ -354,19 +467,6 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
       if (hidden) hidden.value = text;
     }
   }
-
-  document.querySelectorAll<HTMLInputElement>('input[name="destination"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      if (input.value === 'Not sure yet' && input.checked) {
-        document.querySelectorAll<HTMLInputElement>('input[name="destination"]').forEach((other) => {
-          if (other !== input) other.checked = false;
-        });
-      } else if (input.checked) {
-        const unsure = document.querySelector<HTMLInputElement>('input[name="destination"][value="Not sure yet"]');
-        if (unsure) unsure.checked = false;
-      }
-    });
-  });
 
   applyQuery();
 
@@ -423,6 +523,9 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
     }
 
     const destinations = selectedDestinations();
+    const weddingDate = combinedWeddingDate();
+    const hiddenDate = document.getElementById('wedding_date') as HTMLInputElement | null;
+    if (hiddenDate) hiddenDate.value = weddingDate;
     const summary = [
       `Name: ${name}`,
       data.get('partner_name') ? `Partner: ${data.get('partner_name')}` : '',
@@ -430,7 +533,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
       data.get('phone') ? `Phone: ${data.get('phone')}` : '',
       `Travelling from: ${country}`,
       `Destinations: ${destinations.join(', ') || 'Not specified'}`,
-      data.get('wedding_date') ? `When: ${data.get('wedding_date')}` : '',
+      weddingDate ? `When: ${weddingDate}` : '',
       data.get('guests') ? `Guests: ${data.get('guests')}` : '',
       data.get('budget') ? `Budget: ${data.get('budget')}` : '',
       data.get('ceremony_style') ? `Ceremony: ${data.get('ceremony_style')}` : '',
@@ -456,7 +559,7 @@ const sorted = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
       phone: String(data.get('phone') || ''),
       country,
       destinations,
-      wedding_date: String(data.get('wedding_date') || ''),
+      wedding_date: weddingDate,
       guests: String(data.get('guests') || ''),
       budget: String(data.get('budget') || ''),
       ceremony_style: String(data.get('ceremony_style') || ''),
