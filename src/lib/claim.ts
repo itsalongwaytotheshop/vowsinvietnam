@@ -12,6 +12,7 @@ import { CURRENCY_OPTIONS } from './i18n/money';
  */
 export const CLAIM_VENDOR_COLUMNS = [
   'id',
+  'slug',
   'name',
   'category',
   'category_key',
@@ -36,6 +37,7 @@ export const ATTRIBUTE_DEF_COLUMNS =
 
 export interface ClaimVendor {
   id: string;
+  slug: string | null;
   name: string;
   category: string | null;
   category_key: string | null;
