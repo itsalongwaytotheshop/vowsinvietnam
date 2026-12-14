@@ -5,6 +5,8 @@ import { isSameOriginPost } from '../../../lib/http.mjs';
 import { createServiceClient } from '../../../lib/supabase-admin';
 import { langFromRequest } from '../../../lib/i18n/lang';
 import { msg } from '../../../lib/i18n/claim-ui';
+import { notifyVendorSignup } from '../../../lib/vendor-signup-webhook';
+import { isTestVendorSlug } from '../../../lib/test-vendors';
 
 export const prerender = false;
 
@@ -116,7 +118,7 @@ export const POST: APIRoute = async ({ params, request, clientAddress }) => {
       diff: submission.diff,
       status: 'pending',
     })
-    .select('id')
+    .select('id, created_at')
     .single();
   if (inserted.error) {
     console.error('vendor submission insert failed', inserted.error.code);
@@ -137,6 +139,25 @@ export const POST: APIRoute = async ({ params, request, clientAddress }) => {
     .update({ state: 'claimed', stop_reason: 'claim_form_submitted', next_action_at: null, updated_at: consumedAt })
     .eq('vendor_id', claim.vendor.id);
   if (outreachUpdate.error) console.error('vendor outreach state update failed');
+
+  // Alert William's sign-up routine. Never blocks or fails the vendor's submission.
+  try {
+    const submittedName = typeof submission.contact.name === 'string' ? submission.contact.name : null;
+    await notifyVendorSignup({
+      submission_id: inserted.data.id,
+      vendor_id: claim.vendor.id,
+      vendor_slug: claim.vendor.slug ?? null,
+      vendor_name: submittedName ?? claim.vendor.name,
+      category: submission.categoryKey,
+      city: claim.vendor.city,
+      region: claim.vendor.region,
+      submitted_at: inserted.data.created_at ?? consumedAt,
+      language: lang,
+      is_test: isTestVendorSlug(claim.vendor.slug),
+    });
+  } catch {
+    console.error('vendor signup webhook scheduling failed', inserted.data.id);
+  }
 
   return json({ ok: true, submission_id: inserted.data.id });
 };
