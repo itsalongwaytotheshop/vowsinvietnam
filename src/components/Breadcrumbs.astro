@@ -58,6 +58,11 @@ const jsonLd = {
   }
 
   .crumbs a {
+    /* 44px tap target without moving the row */
+    display: inline-block;
+    min-width: 44px;
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
     color: var(--color-primary);
     text-decoration: underline;
     text-underline-offset: 2px;

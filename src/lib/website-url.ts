@@ -3,10 +3,15 @@
  * "https://example.com". Returns null for an empty value and an error for
  * anything that is not a plausible public http(s) URL.
  */
-export function normalizeWebsite(raw: string | null | undefined): { ok: true; value: string | null } | { ok: false; error: string } {
+export function normalizeWebsite(raw: string | null | undefined, lang: 'vi' | 'en' = 'en'): { ok: true; value: string | null } | { ok: false; error: string } {
   const trimmed = (raw ?? '').trim();
   if (!trimmed) return { ok: true, value: null };
-  const invalid = { ok: false as const, error: 'Enter a valid website address, like https://yourbusiness.com (or leave it blank).' };
+  const invalid = {
+    ok: false as const,
+    error: lang === 'vi'
+      ? 'Hãy nhập địa chỉ website hợp lệ, ví dụ https://website-cua-ban.com (hoặc để trống).'
+      : 'Enter a valid website address, like https://yourbusiness.com (or leave it blank).',
+  };
   if (/\s/.test(trimmed) || trimmed.length > 500) return invalid;
   const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed.replace(/^\/+/, '');
   let url: URL;

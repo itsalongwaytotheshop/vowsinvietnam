@@ -3,6 +3,8 @@ import { clientKey, json, rateLimiter, readJsonBody } from '../../../lib/api';
 import { lookupClaim, parseClaimSubmission } from '../../../lib/claim';
 import { isSameOriginPost } from '../../../lib/http.mjs';
 import { createServiceClient } from '../../../lib/supabase-admin';
+import { langFromRequest } from '../../../lib/i18n/lang';
+import { msg } from '../../../lib/i18n/claim-ui';
 
 export const prerender = false;
 
@@ -52,21 +54,24 @@ export const GET: APIRoute = async ({ params, request, clientAddress }) => {
 
 export const POST: APIRoute = async ({ params, request, clientAddress }) => {
   if (!isSameOriginPost(request)) return json({ ok: false, error: 'forbidden' }, 403);
+  // Error text follows the vendor's language: the cookie until the body has been read.
+  let lang = langFromRequest(null, request.headers.get('cookie'));
   if (!submitLimit(clientKey(request, () => clientAddress))) {
-    return json({ ok: false, error: 'Too many attempts. Please wait a few minutes and try again.' }, 429);
+    return json({ ok: false, error: msg(lang, 'errRate') }, 429);
   }
   const admin = createServiceClient();
-  if (!admin) return json({ ok: false, state: 'unavailable', error: 'The form is not available right now.' }, 503);
+  if (!admin) return json({ ok: false, state: 'unavailable', error: msg(lang, 'errUnavailable') }, 503);
 
   const body = await readJsonBody(request, 80_000);
-  if (!body.ok) return json({ ok: false, error: 'The form could not be read. Please try again.' }, body.status);
+  if (!body.ok) return json({ ok: false, error: msg(lang, 'errUnreadable') }, body.status);
+  lang = langFromRequest((body.value as { lang?: unknown } | null)?.lang, request.headers.get('cookie'));
 
   const claim = await lookupClaim(admin, params.token ?? '', { withSchema: true });
   if (claim.state !== 'ok' || !claim.vendor || !claim.tokenId) {
     return json({ ok: false, state: claim.state }, STATE_STATUS[claim.state as keyof typeof STATE_STATUS] ?? 404);
   }
 
-  const parsed = parseClaimSubmission(body.value, claim.vendor, claim.categories, claim.defs);
+  const parsed = parseClaimSubmission(body.value, claim.vendor, claim.categories, claim.defs, lang);
   if (!parsed.ok) return json({ ok: false, error: parsed.error }, 422);
   const submission = parsed.value;
 
@@ -77,10 +82,10 @@ export const POST: APIRoute = async ({ params, request, clientAddress }) => {
   });
   if (check.error) {
     console.error('validate_vendor_attributes failed');
-    return json({ ok: false, error: 'We could not check your answers. Please try again.' }, 502);
+    return json({ ok: false, error: msg(lang, 'errCheck') }, 502);
   }
   if (typeof check.data === 'string' && check.data) {
-    return json({ ok: false, error: 'Please check your answers: ' + check.data }, 422);
+    return json({ ok: false, error: msg(lang, 'errCheckAnswers', { detail: check.data }) }, 422);
   }
 
   // Consume the token first, conditionally, so a double submit cannot create two submissions.
@@ -95,7 +100,7 @@ export const POST: APIRoute = async ({ params, request, clientAddress }) => {
     .select('id');
   if (consumed.error) {
     console.error('claim token consume failed');
-    return json({ ok: false, error: 'Something went wrong. Please try again.' }, 502);
+    return json({ ok: false, error: msg(lang, 'errGeneric') }, 502);
   }
   if (!consumed.data?.length) return json({ ok: false, state: 'used' }, 409);
 
@@ -116,7 +121,7 @@ export const POST: APIRoute = async ({ params, request, clientAddress }) => {
   if (inserted.error) {
     console.error('vendor submission insert failed', inserted.error.code);
     await admin.from('vendor_claim_tokens').update({ consumed_at: null }).eq('id', claim.tokenId);
-    return json({ ok: false, error: 'Your details could not be saved. Please try again.' }, 502);
+    return json({ ok: false, error: msg(lang, 'errSave') }, 502);
   }
 
   // Schema allows unclaimed | invited | claimed | verified. Never downgrade a verified listing.

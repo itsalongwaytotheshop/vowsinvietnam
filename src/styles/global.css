@@ -455,9 +455,10 @@ a:focus-visible,
 }
 
 .form-checkbox {
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
+  flex-shrink: 0;
   accent-color: var(--color-primary);
   cursor: pointer;
 }
@@ -838,10 +839,10 @@ a:focus-visible,
 
   input[type='checkbox'],
   input[type='radio'] {
-    width: 1.25rem;
-    height: 1.25rem;
-    min-width: 1.25rem;
-    min-height: 1.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
     flex-shrink: 0;
   }
 
@@ -858,6 +859,24 @@ a:focus-visible,
     display: block;
     max-width: 100%;
     overflow-x: auto;
+  }
+}
+
+/* Touch targets for tablets and any coarse pointer (phones are covered above) */
+@media (min-width: 768px) and (max-width: 1023px), (pointer: coarse) {
+  summary {
+    min-height: 44px;
+    padding-block: 0.65rem;
+  }
+
+  .form-checkbox-group {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .choice,
+  .pick {
+    min-height: 44px;
   }
 }
 

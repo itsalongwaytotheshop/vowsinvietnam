@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { AstroCookies } from 'astro';
 import { createServiceClient } from './supabase-admin';
+import { roundAud, toAud } from './i18n/money';
 
 /**
  * Hidden test vendors (batch "test-william", created 15 Dec 2026 for William's demo).
@@ -167,6 +168,20 @@ const REGION_LABELS: Record<string, string> = {
   'ha-long-bay': 'Ha Long Bay', 'ninh-binh': 'Ninh Binh', 'cam-ranh': 'Cam Ranh', sapa: 'Sa Pa', 'con-dao': 'Con Dao', nationwide: 'Nationwide',
 };
 
+/**
+ * Couples in Australia always see AUD. Vendors quote in VND by default, so VND (and USD)
+ * amounts are converted at the site rate (18,146 VND per AUD) and the quoted amount is kept in brackets.
+ */
+export function formatPriceForCouples(price: Record<string, unknown>): string {
+  const currency = String(price.currency ?? '').toUpperCase();
+  const amount = Number(price.amount);
+  if (!Number.isFinite(amount)) return '';
+  if (currency === 'AUD' || currency === '') return (currency + ' ' + amount.toLocaleString('en-AU')).trim();
+  const aud = toAud(amount, currency);
+  if (aud === null) return (currency + ' ' + amount.toLocaleString('en-AU')).trim();
+  return 'about AUD ' + roundAud(aud).toLocaleString('en-AU') + ' (' + currency + ' ' + amount.toLocaleString('en-AU') + ')';
+}
+
 export function humanize(value: string): string {
   if (REGION_LABELS[value]) return REGION_LABELS[value];
   const text = value.replace(/_/g, ' ');
@@ -186,7 +201,7 @@ export function formatAttribute(def: PreviewDef | undefined, value: unknown): st
   }
   if (typeof value === 'object') {
     const o = value as Record<string, unknown>;
-    if ('amount' in o) return (String(o.currency ?? '') + ' ' + Number(o.amount).toLocaleString('en-AU')).trim();
+    if ('amount' in o) return formatPriceForCouples(o);
     const parts: string[] = [];
     if (o.min !== undefined && o.min !== null) parts.push(String(o.min));
     if (o.max !== undefined && o.max !== null) parts.push(String(o.max));

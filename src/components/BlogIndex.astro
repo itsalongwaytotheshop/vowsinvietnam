@@ -97,8 +97,16 @@ const bySlug = Object.fromEntries(destinations.map((destination) => [destination
     text-underline-offset: 2px;
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 1023px), (pointer: coarse) {
+    .filter {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
     .pager a {
+      min-width: 44px;
+      justify-content: center;
       display: inline-flex;
       align-items: center;
       min-height: 44px;

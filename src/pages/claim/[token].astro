@@ -5,7 +5,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AttributeField from '../../components/forms/AttributeField.astro';
 import { CORE_ATTRIBUTE_KEYS, defFor, lookupClaim, type AttributeDef, type ClaimLookup } from '../../lib/claim';
 import { createServiceClient } from '../../lib/supabase-admin';
+import { resolveVendorLang } from '../../lib/i18n/lang';
+import { clientStrings, msg, trCategory, trSchema } from '../../lib/i18n/claim-ui';
+import { CURRENCY_OPTIONS, DEFAULT_CURRENCY, formatMoneyInput } from '../../lib/i18n/money';
+import { SITE } from '../../config';
 
+const lang = resolveVendorLang(Astro.url, Astro.cookies);
 const token = Astro.params.token ?? '';
 const admin = createServiceClient();
 const claim: ClaimLookup = admin
@@ -13,6 +18,7 @@ const claim: ClaimLookup = admin
   : { state: 'unavailable', categories: [], defs: [] };
 
 Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'Cookie');
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 Astro.response.headers.set('Referrer-Policy', 'no-referrer');
 if (claim.state !== 'ok') Astro.response.status = claim.state === 'unavailable' ? 503 : claim.state === 'expired' ? 410 : 404;
@@ -31,72 +37,79 @@ const baseCityDef = defFor(claim.defs, 'base_city', selectedCategory || null);
 const fluencyDef = defFor(claim.defs, 'english_fluency', selectedCategory || null);
 const served = Array.isArray(attrs.service_regions) ? (attrs.service_regions as string[]) : vendor?.cities_served ?? [];
 const price = (attrs.price_from && typeof attrs.price_from === 'object' ? attrs.price_from : {}) as { amount?: number; currency?: string };
+// Vendors quote in VND unless they already chose another currency.
+const priceCurrency = (CURRENCY_OPTIONS as readonly string[]).includes(price.currency ?? '') ? (price.currency as string) : DEFAULT_CURRENCY;
+const priceText = price.amount == null ? '' : formatMoneyInput(String(price.amount), priceCurrency, lang);
 
 const essentials = (defs: AttributeDef[]) => defs.filter((def) => def.tier === 1);
 const extras = (defs: AttributeDef[]) => defs.filter((def) => def.tier !== 1);
+const tr = (text: string | null | undefined, field?: string) => trSchema(lang, text, field);
+const catLabel = (cat: { key: string; label: string }) => trCategory(lang, cat.key, cat.label);
 
-const STATE_COPY = {
-  invalid: { title: 'This link is not valid.', body: 'The link may have been copied incompletely, or it has been replaced by a newer one.' },
-  expired: { title: 'This link has expired.', body: 'Claim links last 30 days. We are happy to send you a fresh one.' },
-  used: { title: 'This listing has already been claimed.', body: 'Thank you. Your details are with our team for review. If you need to change something, just let us know.' },
-  unavailable: { title: 'The form is not available right now.', body: 'Please try again in a few minutes.' },
-  ok: { title: '', body: '' },
+const STATE_KEYS = {
+  invalid: ['invalidTitle', 'invalidBody'],
+  expired: ['expiredTitle', 'expiredBody'],
+  used: ['usedTitle', 'usedBody'],
+  unavailable: ['unavailableTitle', 'unavailableBody'],
 } as const;
-const copy = STATE_COPY[claim.state];
+const [helpBefore, helpAfter] = msg(lang, 'stateHelp', { email: '\u0000' }).split('\u0000');
+const stateKeys = STATE_KEYS[claim.state === 'ok' ? 'invalid' : claim.state];
+const title = vendor ? msg(lang, 'pageTitleVendor', { name: vendor.name }) : msg(lang, 'pageTitle');
+const i18nJson = JSON.stringify({ lang, supportEmail: SITE.email, ...clientStrings(lang) }).replace(/</g, '\\u003c');
 ---
 
-<BaseLayout title={vendor ? 'Claim your listing: ' + vendor.name : 'Claim your listing'} description="Claim and update your free Vows in Vietnam listing." noindex>
+<BaseLayout title={title} description={msg(lang, 'pageDescription')} noindex vendorLang={lang}>
   <section class="section claim-page">
     <div class="container claim-wrap">
-      <p class="eyebrow">For wedding businesses in Vietnam</p>
+      <p class="eyebrow">{msg(lang, 'eyebrow')}</p>
 
       {claim.state !== 'ok' || !vendor ? (
         <div class="state-card" role="status">
-          <h1>{copy.title}</h1>
-          <p>{copy.body}</p>
-          <p>Email <a href="mailto:hello@vowsinvietnam.com">hello@vowsinvietnam.com</a> or reply to the message we sent you, and we will sort it out.</p>
+          <h1>{msg(lang, stateKeys[0])}</h1>
+          <p>{msg(lang, stateKeys[1])}</p>
+          <p>{helpBefore}<a href={'mailto:' + SITE.email}>{SITE.email}</a>{helpAfter}</p>
         </div>
       ) : (
         <>
-          <h1>Claim your free listing</h1>
+          <h1>{msg(lang, 'heading')}</h1>
           <p class="lead">
-            <strong>{vendor.name}</strong>{vendor.city ? ', ' + vendor.city : ''}. Check the details couples from Australia will see, fix anything that is wrong, and tell us a little more about what you offer.
+            <strong>{vendor.name}</strong>{vendor.city ? ', ' + vendor.city : ''}. {msg(lang, 'lead')}
           </p>
-          <p class="note">Listing is free. We review every update before it goes live, usually within a few days. Fields marked * are required.</p>
+          <p class="note">{msg(lang, 'note')}</p>
 
-          <form id="claim-form" class="claim-form" data-token={token} novalidate>
+          <form id="claim-form" class="claim-form" data-token={token} data-lang={lang} novalidate>
             <fieldset class="panel">
-              <legend>Your business</legend>
+              <legend>{msg(lang, 'legendBusiness')}</legend>
               <div class="form-group">
-                <label class="form-label form-label-required" for="core-name">Business name</label>
+                <label class="form-label form-label-required" for="core-name">{msg(lang, 'businessName')}</label>
                 <input class="form-input" id="core-name" name="name" maxlength="200" required value={vendor.name} />
               </div>
               <div class="form-group">
-                <label class="form-label form-label-required" for="category_key">What do you do?</label>
+                <label class="form-label form-label-required" for="category_key">{msg(lang, 'whatDoYouDo')}</label>
                 <select class="form-select" id="category_key" name="category_key" required>
-                  <option value="">Choose a category…</option>
+                  <option value="">{msg(lang, 'chooseCategory')}</option>
                   {claim.categories.map((cat) => (
-                    <option value={cat.key} selected={cat.key === selectedCategory}>{cat.label}</option>
+                    <option value={cat.key} selected={cat.key === selectedCategory}>{catLabel(cat)}</option>
                   ))}
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="core-description">Describe your business for couples</label>
+                <label class="form-label" for="core-description">{msg(lang, 'describe')}</label>
                 <textarea class="form-textarea" id="core-description" name="description" rows="5" maxlength="4000">{vendor.description ?? ''}</textarea>
-                <p class="form-hint">Two or three short paragraphs in English. What makes you a good fit for a destination wedding?</p>
+                <p class="form-hint">{msg(lang, 'describeHint')}</p>
               </div>
             </fieldset>
 
             <fieldset class="panel">
-              <legend>Where you work and who couples talk to</legend>
+              <legend>{msg(lang, 'legendWhere')}</legend>
               {regionDef && (
                 <fieldset class="attr-choices form-group" id="core-cities">
-                  <legend class="form-label form-label-required">{regionDef.intake_question || regionDef.label}</legend>
+                  <legend class="form-label form-label-required">{tr(regionDef.intake_question || regionDef.label, regionDef.field_key)}</legend>
                   <div class="choice-grid">
                     {(regionDef.options ?? []).map((option) => (
                       <label class="choice">
                         <input type="checkbox" name="cities_served" value={option.value} checked={served.includes(option.value)} />
-                        <span>{option.label}</span>
+                        <span>{tr(option.label, regionDef.field_key)}</span>
                       </label>
                     ))}
                   </div>
@@ -104,71 +117,72 @@ const copy = STATE_COPY[claim.state];
               )}
               {baseCityDef && (
                 <div class="form-group">
-                  <label class="form-label" for="core-base-city">{baseCityDef.label}</label>
+                  <label class="form-label" for="core-base-city">{tr(baseCityDef.label, baseCityDef.field_key)}</label>
                   <select class="form-select" id="core-base-city" name="base_city">
-                    <option value="">Choose…</option>
+                    <option value="">{msg(lang, 'choose')}</option>
                     {(baseCityDef.options ?? []).map((option) => (
-                      <option value={option.value} selected={attrs.base_city === option.value}>{option.label}</option>
+                      <option value={option.value} selected={attrs.base_city === option.value}>{tr(option.label, baseCityDef.field_key)}</option>
                     ))}
                   </select>
                 </div>
               )}
               {fluencyDef && (
                 <div class="form-group">
-                  <label class="form-label form-label-required" for="core-english">{fluencyDef.intake_question || fluencyDef.label}</label>
+                  <label class="form-label form-label-required" for="core-english">{tr(fluencyDef.intake_question || fluencyDef.label, fluencyDef.field_key)}</label>
                   <select class="form-select" id="core-english" name="english_fluency" required>
-                    <option value="">Choose…</option>
+                    <option value="">{msg(lang, 'choose')}</option>
                     {(fluencyDef.options ?? []).map((option) => (
-                      <option value={option.value} selected={attrs.english_fluency === option.value}>{option.label}</option>
+                      <option value={option.value} selected={attrs.english_fluency === option.value}>{tr(option.label, fluencyDef.field_key)}</option>
                     ))}
                   </select>
                 </div>
               )}
               <div class="form-group">
-                <label class="form-label" for="core-price">Starting price</label>
+                <label class="form-label" for="core-price">{msg(lang, 'startingPrice')}</label>
                 <div class="pair">
-                  <input class="form-input" id="core-price" name="price_amount" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1500" value={price.amount ?? ''} />
-                  <select class="form-select" name="price_currency" aria-label="Starting price currency">
-                    {['AUD', 'VND', 'USD'].map((c) => (
-                      <option value={c} selected={(price.currency ?? 'AUD') === c}>{c}</option>
+                  <input class="form-input" id="core-price" name="price_amount" data-money type="text" inputmode={priceCurrency === 'VND' ? 'numeric' : 'decimal'} autocomplete="off" placeholder={msg(lang, priceCurrency === 'VND' ? 'priceExample' : 'priceExampleOther')} value={priceText} />
+                  <select class="form-select" name="price_currency" data-money-currency aria-label={msg(lang, 'priceCurrencyLabel')}>
+                    {CURRENCY_OPTIONS.map((c) => (
+                      <option value={c} selected={priceCurrency === c}>{c}</option>
                     ))}
                   </select>
                 </div>
-                <p class="form-hint">The lowest price a couple can expect to pay. Quote in whichever currency you use.</p>
+                <p class="form-hint">{msg(lang, 'priceHint')}</p>
+                <p class="form-hint price-aud" id="price-aud-hint" aria-live="polite" hidden></p>
               </div>
             </fieldset>
 
             <fieldset class="panel">
-              <legend>How couples reach you</legend>
-              <p class="form-hint">At least one of email, WhatsApp, Zalo or phone is required.</p>
+              <legend>{msg(lang, 'legendContact')}</legend>
+              <p class="form-hint">{msg(lang, 'contactHint')}</p>
               <div class="grid-2">
                 <div class="form-group">
-                  <label class="form-label" for="core-email">Email</label>
-                  <input class="form-input" id="core-email" name="email" type="email" maxlength="254" value={vendor.email ?? ''} />
+                  <label class="form-label" for="core-email">{msg(lang, 'email')}</label>
+                  <input class="form-input" id="core-email" name="email" type="email" maxlength="254" autocomplete="email" value={vendor.email ?? ''} />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="core-whatsapp">WhatsApp (with +84)</label>
+                  <label class="form-label" for="core-whatsapp">{msg(lang, 'whatsapp')}</label>
                   <input class="form-input" id="core-whatsapp" name="whatsapp" type="tel" maxlength="60" value={vendor.whatsapp ?? (attrs.whatsapp_number as string) ?? ''} />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="core-zalo">Zalo number or ID</label>
+                  <label class="form-label" for="core-zalo">{msg(lang, 'zalo')}</label>
                   <input class="form-input" id="core-zalo" name="zalo" maxlength="120" value={vendor.zalo ?? (attrs.zalo_id as string) ?? ''} />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="core-phone">Phone</label>
-                  <input class="form-input" id="core-phone" name="phone" type="tel" maxlength="60" value={vendor.phone ?? ''} />
+                  <label class="form-label" for="core-phone">{msg(lang, 'phone')}</label>
+                  <input class="form-input" id="core-phone" name="phone" type="tel" maxlength="60" autocomplete="tel" value={vendor.phone ?? ''} />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="core-instagram">Instagram</label>
-                  <input class="form-input" id="core-instagram" name="instagram" maxlength="300" placeholder="@yourstudio" value={vendor.instagram ?? ''} />
+                  <label class="form-label" for="core-instagram">{msg(lang, 'instagram')}</label>
+                  <input class="form-input" id="core-instagram" name="instagram" maxlength="300" placeholder={msg(lang, 'instagramPh')} value={vendor.instagram ?? ''} />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="core-facebook">Facebook</label>
+                  <label class="form-label" for="core-facebook">{msg(lang, 'facebook')}</label>
                   <input class="form-input" id="core-facebook" name="facebook" maxlength="300" value={vendor.facebook ?? ''} />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="core-website">Website</label>
-                  <input class="form-input" id="core-website" name="website" inputmode="url" maxlength="500" placeholder="https://yourbusiness.com" value={vendor.website ?? ''} />
+                  <label class="form-label" for="core-website">{msg(lang, 'website')}</label>
+                  <input class="form-input" id="core-website" name="website" inputmode="url" maxlength="500" placeholder={msg(lang, 'websitePh')} value={vendor.website ?? ''} />
                 </div>
               </div>
             </fieldset>
@@ -178,12 +192,12 @@ const copy = STATE_COPY[claim.state];
               if (defs.length === 0) return null;
               return (
                 <fieldset class="panel" data-category={cat.key} hidden={cat.key !== selectedCategory}>
-                  <legend>{cat.label}: your services</legend>
-                  {essentials(defs).map((def) => <AttributeField def={def} value={attrs[def.field_key]} idPrefix={cat.key} />)}
+                  <legend>{msg(lang, 'servicesLegend', { cat: catLabel(cat) })}</legend>
+                  {essentials(defs).map((def) => <AttributeField def={def} value={attrs[def.field_key]} idPrefix={cat.key} lang={lang} />)}
                   {extras(defs).length > 0 && (
                     <details class="more">
-                      <summary>More {cat.label.toLowerCase()} details (optional)</summary>
-                      {extras(defs).map((def) => <AttributeField def={def} value={attrs[def.field_key]} idPrefix={cat.key} />)}
+                      <summary>{msg(lang, 'moreDetails', { cat: lang === 'vi' ? catLabel(cat) : catLabel(cat).toLowerCase() })}</summary>
+                      {extras(defs).map((def) => <AttributeField def={def} value={attrs[def.field_key]} idPrefix={cat.key} lang={lang} />)}
                     </details>
                   )}
                 </fieldset>
@@ -191,18 +205,18 @@ const copy = STATE_COPY[claim.state];
             })}
 
             <fieldset class="panel">
-              <legend>Working with international couples</legend>
+              <legend>{msg(lang, 'legendInternational')}</legend>
               {essentials(common).map((def) => (
                 <div data-overridden-by={overriddenBy(def.field_key)}>
-                  <AttributeField def={def} value={attrs[def.field_key]} idPrefix="common" />
+                  <AttributeField def={def} value={attrs[def.field_key]} idPrefix="common" lang={lang} />
                 </div>
               ))}
               {extras(common).length > 0 && (
                 <details class="more">
-                  <summary>Pricing, payments and policies (optional)</summary>
+                  <summary>{msg(lang, 'pricingPolicies')}</summary>
                   {extras(common).map((def) => (
                     <div data-overridden-by={overriddenBy(def.field_key)}>
-                      <AttributeField def={def} value={attrs[def.field_key]} idPrefix="common" />
+                      <AttributeField def={def} value={attrs[def.field_key]} idPrefix="common" lang={lang} />
                     </div>
                   ))}
                 </details>
@@ -210,24 +224,25 @@ const copy = STATE_COPY[claim.state];
             </fieldset>
 
             <fieldset class="panel">
-              <legend>Confirm</legend>
+              <legend>{msg(lang, 'legendConfirm')}</legend>
               <label class="form-checkbox-group">
                 <input class="form-checkbox" type="checkbox" name="listing_terms_accepted" required />
-                <span>I agree to the listing terms: listing is free, Vows in Vietnam is not my agent, and I can ask for changes or removal at any time. *</span>
+                <span>{msg(lang, 'terms')}</span>
               </label>
               <label class="form-checkbox-group">
                 <input class="form-checkbox" type="checkbox" name="consent_to_contact" required />
-                <span>Couples and Vows in Vietnam may contact me about weddings. *</span>
+                <span>{msg(lang, 'consent')}</span>
               </label>
               <p id="claim-error" class="form-alert" role="alert" hidden></p>
-              <button class="btn btn-primary btn-lg" type="submit">Submit for review</button>
+              <button class="btn btn-primary btn-lg" type="submit">{msg(lang, 'submit')}</button>
             </fieldset>
           </form>
 
           <div id="claim-done" class="state-card" role="status" hidden>
-            <h2>Thank you. Your details are in.</h2>
-            <p>Our team will review them and let you know when your listing is updated. You don't need to do anything else.</p>
+            <h2>{msg(lang, 'doneTitle')}</h2>
+            <p>{msg(lang, 'doneBody')}</p>
           </div>
+          <script id="claim-i18n" type="application/json" set:html={i18nJson}></script>
         </>
       )}
     </div>
@@ -236,64 +251,168 @@ const copy = STATE_COPY[claim.state];
 
 <script>
   import { normalizeWebsite } from '../../lib/website-url';
+  import { formatMoney, formatMoneyInput, parseMoneyInput, roundAud, toAud } from '../../lib/i18n/money';
 
   type Json = { [key: string]: unknown };
+  type Lang = 'vi' | 'en';
 
-  function visible(el: Element): boolean {
-    return !el.closest('[hidden]');
-  }
-
-  function readField(wrap: HTMLElement): unknown {
-    const type = wrap.dataset.type;
-    const input = wrap.querySelector('input, select') as HTMLInputElement | HTMLSelectElement | null;
-    if (type === 'multi_select') {
-      const values = (Array.from(wrap.querySelectorAll('input[type=checkbox]:checked')) as HTMLInputElement[]).map((i) => i.value);
-      return values.length ? values : undefined;
-    }
-    if (type === 'boolean') {
-      const v = input?.value ?? '';
-      return v === '' ? undefined : v === 'true';
-    }
-    if (type === 'number') {
-      const v = (input?.value ?? '').trim();
-      return v === '' ? undefined : Number(v);
-    }
-    if (type === 'range') {
-      const min = (wrap.querySelector('[data-part=min]') as HTMLInputElement | null)?.value.trim() ?? '';
-      const max = (wrap.querySelector('[data-part=max]') as HTMLInputElement | null)?.value.trim() ?? '';
-      const out: Json = {};
-      if (min !== '') out.min = Number(min);
-      if (max !== '') out.max = Number(max);
-      return Object.keys(out).length ? out : undefined;
-    }
-    if (type === 'currency') {
-      const amount = (wrap.querySelector('[data-part=amount]') as HTMLInputElement | null)?.value.trim() ?? '';
-      const currency = (wrap.querySelector('[data-part=currency]') as HTMLSelectElement | null)?.value ?? 'AUD';
-      return amount === '' ? undefined : { amount: Number(amount), currency };
-    }
-    const v = (input?.value ?? '').trim();
-    return v === '' ? undefined : v;
-  }
-
-  const form = (document.querySelector('#claim-form') as HTMLFormElement | null);
-  const categorySelect = (document.querySelector('#category_key') as HTMLSelectElement | null);
-
-  function applyCategory() {
-    const key = categorySelect?.value ?? '';
-    (Array.from(document.querySelectorAll('[data-category]')) as HTMLElement[]).forEach((el) => {
-      el.hidden = el.dataset.category !== key;
-    });
-    (Array.from(document.querySelectorAll('[data-overridden-by]')) as HTMLElement[]).forEach((el) => {
-      const cats = (el.dataset.overriddenBy ?? '').split(' ').filter(Boolean);
-      el.hidden = key !== '' && cats.includes(key);
-    });
-  }
+  const form = document.querySelector('#claim-form') as HTMLFormElement | null;
+  const categorySelect = document.querySelector('#category_key') as HTMLSelectElement | null;
 
   if (form && categorySelect) {
+    const ui = JSON.parse(document.querySelector('#claim-i18n')?.textContent || '{}') as Record<string, string>;
+    const lang: Lang = ui.lang === 'en' ? 'en' : 'vi';
+    const supportEmail = ui.supportEmail || 'hello@vowsinvietnam.com';
+    const fill = (text: string, vars: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+
+    function visible(el: Element): boolean {
+      return !el.closest('[hidden]');
+    }
+
+    // ---- Money boxes: VND by default, grouped digits as the vendor types ----
+    const moneyBoxes = Array.from(form.querySelectorAll('input[data-money]')) as HTMLInputElement[];
+    const currencyOf = (box: HTMLInputElement): string =>
+      (box.closest('.pair')?.querySelector('select[data-money-currency], select[data-part=currency]') as HTMLSelectElement | null)?.value ?? 'VND';
+    const plainOf = (box: HTMLInputElement): string => box.dataset.plain ?? '';
+
+    function updatePriceHint() {
+      const hint = document.querySelector('#price-aud-hint') as HTMLElement | null;
+      const box = document.querySelector('#core-price') as HTMLInputElement | null;
+      if (!hint || !box) return;
+      const currency = currencyOf(box);
+      const aud = plainOf(box) && currency !== 'AUD' ? toAud(Number(plainOf(box)), currency) : null;
+      if (aud === null || !Number.isFinite(aud) || aud <= 0) {
+        hint.hidden = true;
+        hint.textContent = '';
+        return;
+      }
+      hint.textContent = fill(ui.priceAudHint ?? '', { aud: formatMoney(roundAud(aud), 'AUD', lang) });
+      hint.hidden = false;
+    }
+
+    function render(box: HTMLInputElement) {
+      const currency = currencyOf(box);
+      box.value = formatMoneyInput(plainOf(box), currency, lang);
+      box.inputMode = currency === 'VND' ? 'numeric' : 'decimal';
+      if (box.id === 'core-price') {
+        box.placeholder = (currency === 'VND' ? ui.priceExample : ui.priceExampleOther) ?? '';
+        updatePriceHint();
+      }
+    }
+
+    for (const box of moneyBoxes) {
+      box.dataset.plain = parseMoneyInput(box.value, currencyOf(box), lang);
+      render(box);
+      box.addEventListener('input', () => {
+        const currency = currencyOf(box);
+        const before = box.value;
+        const caret = box.selectionStart ?? before.length;
+        const sig = (text: string) => text.replace(/[^0-9,.]/g, '').length;
+        const significantBeforeCaret = sig(before.slice(0, caret));
+        box.dataset.plain = parseMoneyInput(before, currency, lang);
+        render(box);
+        // Keep the caret next to the same digit after the separators move.
+        let seen = 0;
+        let pos = box.value.length;
+        if (significantBeforeCaret === 0) pos = 0;
+        else {
+          for (let i = 0; i < box.value.length; i++) {
+            if (/[0-9]/.test(box.value[i] ?? '') || (currency !== 'VND' && /[,.]/.test(box.value[i] ?? '') && box.value[i] === (lang === 'vi' ? ',' : '.'))) seen++;
+            if (seen >= significantBeforeCaret) { pos = i + 1; break; }
+          }
+        }
+        if (document.activeElement === box) box.setSelectionRange(pos, pos);
+      });
+      const select = box.closest('.pair')?.querySelector('select') as HTMLSelectElement | null;
+      select?.addEventListener('change', () => {
+        // Whole dong only: drop decimals when switching to VND.
+        if (select.value === 'VND') box.dataset.plain = (plainOf(box).split('.')[0] ?? '');
+        render(box);
+      });
+    }
+
+    // ---- Category panels ----
+    function applyCategory() {
+      const key = categorySelect!.value ?? '';
+      (Array.from(document.querySelectorAll('[data-category]')) as HTMLElement[]).forEach((el) => {
+        el.hidden = el.dataset.category !== key;
+      });
+      (Array.from(document.querySelectorAll('[data-overridden-by]')) as HTMLElement[]).forEach((el) => {
+        const cats = (el.dataset.overriddenBy ?? '').split(' ').filter(Boolean);
+        el.hidden = key !== '' && cats.includes(key);
+      });
+    }
     categorySelect.addEventListener('change', applyCategory);
     applyCategory();
 
-    const errorBox = (document.querySelector('#claim-error') as HTMLElement | null);
+    // ---- Keep typed answers when switching language (the page reloads in the other language) ----
+    const stateKey = 'vv-claim-state:' + (form.dataset.token ?? '').slice(0, 12);
+    const controls = () => Array.from(form.querySelectorAll('input, select, textarea')) as (HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[];
+    try {
+      const saved = sessionStorage.getItem(stateKey);
+      if (saved) {
+        sessionStorage.removeItem(stateKey);
+        const rows = JSON.parse(saved) as { v?: string; c?: boolean; p?: string }[];
+        const list = controls();
+        if (rows.length === list.length) {
+          list.forEach((el, i) => {
+            const row = rows[i];
+            if (!row) return;
+            if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) el.checked = !!row.c;
+            else if (row.v !== undefined) el.value = row.v;
+            if (row.p !== undefined && el instanceof HTMLInputElement) el.dataset.plain = row.p;
+          });
+          moneyBoxes.forEach(render);
+          applyCategory();
+        }
+      }
+    } catch { /* storage unavailable: nothing to restore */ }
+    document.querySelectorAll('a[data-lang-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        try {
+          sessionStorage.setItem(stateKey, JSON.stringify(controls().map((el) => {
+            if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) return { c: el.checked };
+            return el instanceof HTMLInputElement && el.dataset.money !== undefined ? { v: el.value, p: plainOf(el) } : { v: el.value };
+          })));
+        } catch { /* ignore */ }
+      });
+    });
+
+    // ---- Submit ----
+    function readField(wrap: HTMLElement): unknown {
+      const type = wrap.dataset.type;
+      const input = wrap.querySelector('input, select') as HTMLInputElement | HTMLSelectElement | null;
+      if (type === 'multi_select') {
+        const values = (Array.from(wrap.querySelectorAll('input[type=checkbox]:checked')) as HTMLInputElement[]).map((i) => i.value);
+        return values.length ? values : undefined;
+      }
+      if (type === 'boolean') {
+        const v = input?.value ?? '';
+        return v === '' ? undefined : v === 'true';
+      }
+      if (type === 'number') {
+        const v = (input?.value ?? '').trim();
+        return v === '' ? undefined : Number(v);
+      }
+      if (type === 'range') {
+        const min = (wrap.querySelector('[data-part=min]') as HTMLInputElement | null)?.value.trim() ?? '';
+        const max = (wrap.querySelector('[data-part=max]') as HTMLInputElement | null)?.value.trim() ?? '';
+        const out: Json = {};
+        if (min !== '') out.min = Number(min);
+        if (max !== '') out.max = Number(max);
+        return Object.keys(out).length ? out : undefined;
+      }
+      if (type === 'currency') {
+        const box = wrap.querySelector('[data-part=amount]') as HTMLInputElement | null;
+        const amount = box ? plainOf(box) : '';
+        const currency = (wrap.querySelector('[data-part=currency]') as HTMLSelectElement | null)?.value ?? 'VND';
+        return amount === '' ? undefined : { amount: Number(amount), currency };
+      }
+      const v = (input?.value ?? '').trim();
+      return v === '' ? undefined : v;
+    }
+
+    const errorBox = document.querySelector('#claim-error') as HTMLElement | null;
     const showError = (message: string) => {
       if (!errorBox) return;
       errorBox.textContent = message;
@@ -315,7 +434,7 @@ const copy = STATE_COPY[claim.state];
       });
 
       const websiteInput = form.elements.namedItem('website') as HTMLInputElement | null;
-      const website = normalizeWebsite(value('website'));
+      const website = normalizeWebsite(value('website'), lang);
       if (!website.ok) {
         websiteInput?.setAttribute('aria-invalid', 'true');
         websiteInput?.focus();
@@ -325,7 +444,9 @@ const copy = STATE_COPY[claim.state];
       websiteInput?.removeAttribute('aria-invalid');
       if (websiteInput && website.value) websiteInput.value = website.value;
 
+      const priceBox = document.querySelector('#core-price') as HTMLInputElement | null;
       const payload = {
+        lang,
         category_key: categorySelect.value,
         core: {
           name: value('name'),
@@ -340,7 +461,7 @@ const copy = STATE_COPY[claim.state];
           english_fluency: value('english_fluency'),
           base_city: value('base_city'),
           cities_served: (Array.from(form.querySelectorAll('input[name=cities_served]:checked')) as HTMLInputElement[]).map((i) => i.value),
-          price_amount: value('price_amount'),
+          price_amount: priceBox ? plainOf(priceBox) : '',
           price_currency: value('price_currency'),
           listing_terms_accepted: checked('listing_terms_accepted'),
           consent_to_contact: checked('consent_to_contact'),
@@ -348,10 +469,10 @@ const copy = STATE_COPY[claim.state];
         attributes,
       };
 
-      const button = (form.querySelector('button[type=submit]') as HTMLButtonElement | null);
+      const button = form.querySelector('button[type=submit]') as HTMLButtonElement | null;
       if (button) {
         button.disabled = true;
-        button.textContent = 'Sending…';
+        button.textContent = ui.sending ?? '…';
       }
       try {
         const response = await fetch('/api/claim/' + encodeURIComponent(form.dataset.token ?? ''), {
@@ -362,22 +483,23 @@ const copy = STATE_COPY[claim.state];
         const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; state?: string };
         if (response.ok && data.ok) {
           form.hidden = true;
-          const done = (document.querySelector('#claim-done') as HTMLElement | null);
+          try { sessionStorage.removeItem(stateKey); } catch { /* ignore */ }
+          const done = document.querySelector('#claim-done') as HTMLElement | null;
           if (done) {
             done.hidden = false;
             done.scrollIntoView({ behavior: 'smooth' });
           }
           return;
         }
-        if (data.state === 'used') showError('This link has already been used. If that was not you, email hello@vowsinvietnam.com.');
-        else if (data.state === 'expired') showError('This link has expired. Email hello@vowsinvietnam.com for a new one.');
-        else showError(data.error || 'Something went wrong. Please try again.');
+        if (data.state === 'used') showError(fill(ui.errUsed ?? '', { email: supportEmail }));
+        else if (data.state === 'expired') showError(fill(ui.errExpired ?? '', { email: supportEmail }));
+        else showError(data.error || ui.errGeneric || '');
       } catch {
-        showError('We could not reach the server. Check your connection and try again.');
+        showError(ui.errNetwork ?? '');
       } finally {
         if (button) {
           button.disabled = false;
-          button.textContent = 'Submit for review';
+          button.textContent = ui.submit ?? '';
         }
       }
     });
@@ -416,6 +538,7 @@ const copy = STATE_COPY[claim.state];
   }
   :global(.choice:has(input:checked)) { border-color: var(--color-primary); background: #fff; }
   :global(.attr-field .pair) { display: grid; grid-template-columns: 1fr 7rem; gap: var(--space-3); }
+  .price-aud { color: var(--color-primary); font-weight: 500; }
   .more { margin-top: var(--space-4); }
   .more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--color-primary); font-weight: 500; }
   .form-checkbox-group { margin-bottom: var(--space-4); align-items: flex-start; }

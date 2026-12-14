@@ -4,7 +4,11 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppChat from '../components/WhatsAppChat.astro';
 import { SITE, WHATSAPP_LINK } from '../config';
+import VendorHeader from '../components/vendor/VendorHeader.astro';
+import VendorFooter from '../components/vendor/VendorFooter.astro';
 import { absoluteUrl, baseGraphJsonLd, jsonLdScript } from '../lib/seo';
+import { htmlLang, type Lang } from '../lib/i18n/lang';
+import { msg } from '../lib/i18n/claim-ui';
 
 interface Props {
   title: string;
@@ -21,6 +25,8 @@ interface Props {
   noindex?: boolean;
   canonicalUrl?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Vendor-facing page: slim header with the language chooser, no couple navigation. */
+  vendorLang?: Lang;
 }
 
 const {
@@ -38,7 +44,9 @@ const {
   noindex = false,
   canonicalUrl,
   jsonLd,
+  vendorLang,
 } = Astro.props;
+const isVendorPage = vendorLang !== undefined;
 
 const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
 const canonical = canonicalUrl || new URL(Astro.url.pathname, SITE.url).toString();
@@ -47,11 +55,11 @@ const ogWidth = imageWidth ?? (image === '/og.jpg' ? 1200 : undefined);
 const ogHeight = imageHeight ?? (image === '/og.jpg' ? 630 : undefined);
 const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
-const showFloatingWhatsApp = Boolean(WHATSAPP_LINK) && !Astro.url.pathname.startsWith('/enquire');
+const showFloatingWhatsApp = Boolean(WHATSAPP_LINK) && !isVendorPage && !Astro.url.pathname.startsWith('/enquire');
 ---
 
 <!DOCTYPE html>
-<html lang="en-AU">
+<html lang={vendorLang ? htmlLang(vendorLang) : 'en-AU'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -86,7 +94,7 @@ const showFloatingWhatsApp = Boolean(WHATSAPP_LINK) && !Astro.url.pathname.start
     {ogHeight && <meta property="og:image:height" content={String(ogHeight)} />}
     <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:site_name" content={SITE.name} />
-    <meta property="og:locale" content="en_AU" />
+    <meta property="og:locale" content={vendorLang === 'vi' ? 'vi_VN' : 'en_AU'} />
 
     {type === 'article' && publishedTime && (
       <meta property="article:published_time" content={publishedTime} />
@@ -118,15 +126,15 @@ const showFloatingWhatsApp = Boolean(WHATSAPP_LINK) && !Astro.url.pathname.start
     <slot name="head" />
   </head>
   <body class={showFloatingWhatsApp ? 'has-wa-chat' : undefined}>
-    <a href="#main-content" class="sr-only">Skip to main content</a>
+    <a href="#main-content" class="sr-only">{vendorLang ? msg(vendorLang, 'skip') : 'Skip to main content'}</a>
 
-    <Header />
+    {vendorLang ? <VendorHeader lang={vendorLang} /> : <Header />}
 
     <main id="main-content">
       <slot />
     </main>
 
-    <Footer />
+    {vendorLang ? <VendorFooter lang={vendorLang} /> : <Footer />}
 
     {showFloatingWhatsApp && <WhatsAppChat variant="floating" />}
 
