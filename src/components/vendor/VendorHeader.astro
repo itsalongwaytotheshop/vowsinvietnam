@@ -1,0 +1,21 @@
+---
+import type { Lang } from '../../lib/i18n/lang';
+import BrandLockup from '../BrandLockup.astro';
+import LangSwitch from './LangSwitch.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+
+<header class="vendor-header">
+  <div class="vendor-header-inner container-wide">
+    <a href="/" class="logo" aria-label="Vows in Vietnam"><BrandLockup /></a>
+    <LangSwitch lang={lang} />
+  </div>
+</header>
+
+<style>
+  .vendor-header { background: var(--color-bg, #fbf8f2); border-bottom: 1px solid rgba(196, 162, 87, 0.35); }
+  .vendor-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 64px; padding-block: 0.5rem; }
+  .logo { display: inline-flex; min-height: 44px; align-items: center; }
+</style>

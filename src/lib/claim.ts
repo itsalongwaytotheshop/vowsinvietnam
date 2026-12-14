@@ -2,6 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { normalizeWebsite } from './website-url';
 import { EMAIL_RE, cleanString, isRecord } from './api';
 import { TOKEN_PATTERN, sha256Hex } from './crypto';
+import type { Lang } from './i18n/lang';
+import { msg, trSchema, type UiKey } from './i18n/claim-ui';
+import { CURRENCY_OPTIONS } from './i18n/money';
 
 /**
  * Vendor fields the claim form may show to the token holder. Never add
@@ -114,7 +117,8 @@ export const CORE_ATTRIBUTE_KEYS = new Set([
   'consent_to_contact',
 ]);
 
-export const CURRENCIES = ['AUD', 'VND', 'USD'] as const;
+/** VND first: it is the default currency on the vendor form. */
+export const CURRENCIES = CURRENCY_OPTIONS;
 
 export async function lookupClaim(
   admin: SupabaseClient,
@@ -207,8 +211,9 @@ function toNumber(value: unknown): number | null {
 }
 
 /** Coerce one submitted value to the shape validate_vendor_attributes() expects. undefined = skip. */
-export function coerceAttribute(def: AttributeDef, raw: unknown): Coerced {
-  const label = def.label;
+export function coerceAttribute(def: AttributeDef, raw: unknown, lang: Lang = 'en'): Coerced {
+  const label = trSchema(lang, def.label, def.field_key);
+  const fail = (key: UiKey): Coerced => ({ ok: false, error: msg(lang, key, { label }) });
   if (raw === undefined || raw === null || raw === '') return { ok: true, value: undefined };
   const allowed = def.options ? optionValues(def) : null;
   switch (def.field_type) {
@@ -216,13 +221,13 @@ export function coerceAttribute(def: AttributeDef, raw: unknown): Coerced {
       if (typeof raw === 'boolean') return { ok: true, value: raw };
       if (raw === 'true' || raw === 'yes') return { ok: true, value: true };
       if (raw === 'false' || raw === 'no') return { ok: true, value: false };
-      return { ok: false, error: label + ': choose yes or no.' };
+      return fail('fYesNo');
     }
     case 'number': {
       const n = toNumber(raw);
-      if (n === null) return { ok: false, error: label + ' must be a number.' };
+      if (n === null) return fail('fNumber');
       if ((def.min_value != null && n < def.min_value) || (def.max_value != null && n > def.max_value)) {
-        return { ok: false, error: label + ' is out of range.' };
+        return fail('fRange');
       }
       return { ok: true, value: n };
     }
@@ -232,49 +237,50 @@ export function coerceAttribute(def: AttributeDef, raw: unknown): Coerced {
     case 'phone': {
       const text = cleanString(raw, 2000);
       if (!text) return { ok: true, value: undefined };
-      if (def.field_type === 'email' && !EMAIL_RE.test(text)) return { ok: false, error: label + ' must be an email address.' };
+      if (def.field_type === 'email' && !EMAIL_RE.test(text)) return fail('fEmail');
       return { ok: true, value: text };
     }
     case 'single_select': {
-      if (typeof raw !== 'string') return { ok: false, error: label + ': choose one option.' };
-      if (allowed && !allowed.includes(raw)) return { ok: false, error: label + ': that option is not available.' };
+      if (typeof raw !== 'string') return fail('fChooseOne');
+      if (allowed && !allowed.includes(raw)) return fail('fOptionGone');
       return { ok: true, value: raw };
     }
     case 'multi_select': {
-      if (!Array.isArray(raw)) return { ok: false, error: label + ': choose from the list.' };
+      if (!Array.isArray(raw)) return fail('fChooseList');
       const values = [...new Set(raw.filter((item): item is string => typeof item === 'string'))];
       if (allowed && values.some((item) => !allowed.includes(item))) {
-        return { ok: false, error: label + ': one of those options is not available.' };
+        return fail('fOptionsGone');
       }
       return { ok: true, value: values.length ? values : undefined };
     }
     case 'range': {
-      if (!isRecord(raw)) return { ok: false, error: label + ' needs a minimum and/or maximum.' };
+      if (!isRecord(raw)) return fail('fRangeNeeds');
       const out: Record<string, number> = {};
       const min = raw.min === '' || raw.min == null ? null : toNumber(raw.min);
       const max = raw.max === '' || raw.max == null ? null : toNumber(raw.max);
       if ((raw.min !== '' && raw.min != null && min === null) || (raw.max !== '' && raw.max != null && max === null)) {
-        return { ok: false, error: label + ' must use numbers.' };
+        return fail('fRangeNumbers');
       }
       if (min !== null) out.min = min;
       if (max !== null) out.max = max;
-      if (min !== null && max !== null && min > max) return { ok: false, error: label + ': minimum is above maximum.' };
+      if (min !== null && max !== null && min > max) return fail('fRangeOrder');
       if ((def.min_value != null && min !== null && min < def.min_value) || (def.max_value != null && max !== null && max > def.max_value)) {
-        return { ok: false, error: label + ' is out of range.' };
+        return fail('fRange');
       }
       return { ok: true, value: Object.keys(out).length ? out : undefined };
     }
     case 'currency': {
-      if (!isRecord(raw)) return { ok: false, error: label + ' needs an amount and currency.' };
+      if (!isRecord(raw)) return fail('fCurrencyNeeds');
       const amount = toNumber(raw.amount);
       const currency = typeof raw.currency === 'string' ? raw.currency : '';
       if (amount === null && (raw.amount === '' || raw.amount == null)) return { ok: true, value: undefined };
-      if (amount === null || amount < 0) return { ok: false, error: label + ' must be 0 or more.' };
-      if (!(CURRENCIES as readonly string[]).includes(currency)) return { ok: false, error: label + ': choose AUD, VND or USD.' };
-      return { ok: true, value: { amount, currency } };
+      if (amount === null || amount < 0) return fail('fCurrencyMin');
+      if (!(CURRENCIES as readonly string[]).includes(currency)) return fail('fCurrencyChoose');
+      // VND has no minor unit, so store whole dong.
+      return { ok: true, value: { amount: currency === 'VND' ? Math.round(amount) : amount, currency } };
     }
     default:
-      return { ok: false, error: label + ' has an unknown type.' };
+      return fail('fUnknownType');
   }
 }
 
@@ -302,24 +308,26 @@ export function parseClaimSubmission(
   vendor: ClaimVendor,
   categories: VendorCategory[],
   defs: AttributeDef[],
+  lang: Lang = 'en',
 ): { ok: true; value: ParsedSubmission } | { ok: false; error: string } {
-  if (!isRecord(body)) return { ok: false, error: 'The form could not be read. Please try again.' };
+  const bad = (key: UiKey, vars: Record<string, string> = {}) => ({ ok: false as const, error: msg(lang, key, vars) });
+  if (!isRecord(body)) return bad('errUnreadable');
   const core = isRecord(body.core) ? body.core : {};
   const rawCategory = typeof body.category_key === 'string' ? body.category_key : vendor.category_key ?? '';
   if (!categories.some((category) => category.key === rawCategory)) {
-    return { ok: false, error: 'Choose the category that best describes your business.' };
+    return bad('errCategory');
   }
   const categoryKey = rawCategory;
 
   const text: Record<string, string | null> = {};
   for (const [field, max] of Object.entries(CORE_TEXT_LIMITS)) text[field] = cleanString(core[field], max);
-  if (!text.name) return { ok: false, error: 'Business name is required.' };
-  if (text.email && !EMAIL_RE.test(text.email)) return { ok: false, error: 'Enter a valid email address.' };
-  const website = normalizeWebsite(text.website);
+  if (!text.name) return bad('errName');
+  if (text.email && !EMAIL_RE.test(text.email)) return bad('errEmail');
+  const website = normalizeWebsite(text.website, lang);
   if (!website.ok) return { ok: false, error: website.error };
   text.website = website.value;
   if (!text.email && !text.whatsapp && !text.phone && !text.zalo) {
-    return { ok: false, error: 'Give at least one way for couples to reach you (email, WhatsApp, Zalo or phone).' };
+    return bad('errContact');
   }
 
   const regionDef = defFor(defs, 'service_regions', categoryKey);
@@ -327,7 +335,7 @@ export function parseClaimSubmission(
   const citiesServed = Array.isArray(core.cities_served)
     ? [...new Set(core.cities_served.filter((v): v is string => typeof v === 'string' && regionValues.includes(v)))]
     : [];
-  if (citiesServed.length === 0) return { ok: false, error: 'Choose at least one place you work in.' };
+  if (citiesServed.length === 0) return bad('errRegion');
 
   const baseCityDef = defFor(defs, 'base_city', categoryKey);
   const baseCity = typeof core.base_city === 'string' && optionValues(baseCityDef).includes(core.base_city) ? core.base_city : null;
@@ -335,7 +343,7 @@ export function parseClaimSubmission(
   const fluencyDef = defFor(defs, 'english_fluency', categoryKey);
   const fluency = typeof core.english_fluency === 'string' ? core.english_fluency : '';
   if (!fluency || !optionValues(fluencyDef).includes(fluency)) {
-    return { ok: false, error: 'Tell couples how comfortable your main contact is with English.' };
+    return bad('errFluency');
   }
 
   let price: { amount: number; currency: string } | null = null;
@@ -343,23 +351,24 @@ export function parseClaimSubmission(
   if (amountRaw !== undefined && amountRaw !== null && amountRaw !== '') {
     const amount = typeof amountRaw === 'number' ? amountRaw : Number(String(amountRaw).replace(/[,\s]/g, ''));
     const currency = typeof core.price_currency === 'string' ? core.price_currency : '';
-    if (!Number.isFinite(amount) || amount < 0 || amount > 1e12) return { ok: false, error: 'Starting price must be a number.' };
-    if (!(CURRENCIES as readonly string[]).includes(currency)) return { ok: false, error: 'Choose AUD, VND or USD for your starting price.' };
-    price = { amount, currency };
+    if (!Number.isFinite(amount) || amount < 0 || amount > 1e12) return bad('errPriceNumber');
+    if (!(CURRENCIES as readonly string[]).includes(currency)) return bad('errPriceCurrency');
+    // VND has no minor unit, so keep whole dong.
+    price = { amount: currency === 'VND' ? Math.round(amount) : amount, currency };
   }
 
-  if (core.listing_terms_accepted !== true) return { ok: false, error: 'Please accept the listing terms to continue.' };
-  if (core.consent_to_contact !== true) return { ok: false, error: 'Please confirm couples and Vows in Vietnam may contact you.' };
+  if (core.listing_terms_accepted !== true) return bad('errTerms');
+  if (core.consent_to_contact !== true) return bad('errConsent');
 
   const attributes: Record<string, unknown> = {};
   const rawAttributes = isRecord(body.attributes) ? body.attributes : {};
   const keys = Object.keys(rawAttributes);
-  if (keys.length > 300) return { ok: false, error: 'Too many fields were sent.' };
+  if (keys.length > 300) return bad('errTooMany');
   for (const key of keys) {
     if (CORE_ATTRIBUTE_KEYS.has(key)) continue;
     const def = defFor(defs, key, categoryKey);
-    if (!def) return { ok: false, error: 'An unknown field was sent (' + key.slice(0, 60) + '). Please refresh the page.' };
-    const result = coerceAttribute(def, rawAttributes[key]);
+    if (!def) return bad('errUnknownField', { key: key.slice(0, 60) });
+    const result = coerceAttribute(def, rawAttributes[key], lang);
     if (!result.ok) return { ok: false, error: result.error };
     if (result.value !== undefined) attributes[key] = result.value;
   }

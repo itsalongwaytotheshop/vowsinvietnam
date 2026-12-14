@@ -1,0 +1,23 @@
+---
+import type { Lang } from '../../lib/i18n/lang';
+import { msg } from '../../lib/i18n/claim-ui';
+import { SITE } from '../../config';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="vendor-footer">
+  <div class="container-wide">
+    <p>{msg(lang, 'footerHelp')} <a href={'mailto:' + SITE.email}>{SITE.email}</a></p>
+    <p class="small">© {year} {SITE.name}</p>
+  </div>
+</footer>
+
+<style>
+  .vendor-footer { background: var(--color-primary); color: #fff; padding: 2rem 0; text-align: center; margin-top: 2rem; }
+  .vendor-footer p { margin: 0 0 0.35rem; }
+  .vendor-footer a { color: #fff; text-decoration: underline; display: inline-block; padding: 0.5rem 0.25rem; }
+  .small { font-size: 0.875rem; opacity: 0.8; }
+</style>
