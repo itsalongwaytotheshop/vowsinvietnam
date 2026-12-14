@@ -1,0 +1,137 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {
+  checkPreviewAccess,
+  loadCategoryLabels,
+  loadTestVendors,
+  setPreviewCookie,
+  startingPrice,
+  humanize,
+  type PreviewVendor,
+} from '../../../lib/test-vendors';
+
+const access = await checkPreviewAccess(Astro.url, Astro.cookies);
+if (access === 'granted-new-cookie') {
+  setPreviewCookie(Astro.cookies, Astro.url.searchParams.get('key') ?? '');
+  const clean = new URL(Astro.url);
+  clean.searchParams.delete('key');
+  return Astro.redirect(clean.pathname + (clean.search || ''), 303);
+}
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+let vendors: PreviewVendor[] = [];
+let loadError = false;
+let categoryLabels = new Map<string, string>();
+if (access !== 'granted') {
+  Astro.response.status = 404;
+} else {
+  const loaded = await loadTestVendors();
+  if (!loaded) loadError = true;
+  else vendors = loaded;
+  categoryLabels = await loadCategoryLabels();
+}
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 120).toLowerCase();
+const category = (Astro.url.searchParams.get('category') ?? '').trim();
+const categories = [...new Set(vendors.map((v) => v.category_key).filter((k): k is string => Boolean(k)))];
+const shown = vendors.filter((v) => {
+  if (category && v.category_key !== category) return false;
+  if (q && !((v.name + ' ' + (v.description ?? '') + ' ' + (v.category ?? '')).toLowerCase().includes(q))) return false;
+  return true;
+});
+const label = (key: string) => categoryLabels.get(key) ?? key;
+---
+
+<BaseLayout title="Preview: test vendor directory" description="Private preview of hidden test vendors." noindex>
+  <section class="section preview-page">
+    <div class="container">
+      {access !== 'granted' ? (
+        <div class="empty-state">
+          <h1>Page not found.</h1>
+          <p><a href="/">Back to the home page</a></p>
+        </div>
+      ) : (
+        <>
+          <p class="preview-banner" role="note">
+            Private preview for William. These are hidden TEST vendors with demo details. They are not visible to couples or visitors.
+          </p>
+          <p class="eyebrow">Customer view (preview)</p>
+          <h1>Test vendor directory.</h1>
+          <p class="lead">Browse the test vendors the way a couple would. Open a listing to see its profile and a mock enquiry form.</p>
+
+          <nav class="cat-nav" aria-label="Categories">
+            <a href="/preview/vendors" aria-current={!category ? 'page' : undefined}>All ({vendors.length})</a>
+            {categories.map((key) => (
+              <a href={'/preview/vendors?category=' + encodeURIComponent(key)} aria-current={category === key ? 'page' : undefined}>
+                {label(key)} ({vendors.filter((v) => v.category_key === key).length})
+              </a>
+            ))}
+          </nav>
+
+          <form class="search" method="get" action="/preview/vendors">
+            {category && <input type="hidden" name="category" value={category} />}
+            <label class="form-label" for="q">Search</label>
+            <input class="form-input" id="q" name="q" type="search" value={q} maxlength="120" placeholder="Name, category or description" />
+            <button class="btn btn-primary" type="submit">Search</button>
+          </form>
+
+          {loadError && <p class="form-alert" role="alert">The preview could not be loaded.</p>}
+          {!loadError && shown.length === 0 && <p>No test vendors match.</p>}
+
+          <div class="vendor-grid">
+            {shown.map((vendor) => (
+              <article class="vendor-card">
+                <div class="vendor-card-top">
+                  <span class="badge badge-test">Test vendor</span>
+                  {vendor.english_speaking && <span class="badge badge-english">English-speaking</span>}
+                  <span class="badge badge-unverified">{vendor.claim_status === 'claimed' ? 'Claim form submitted' : 'Unclaimed'}</span>
+                </div>
+                <h2><a href={'/preview/vendors/' + vendor.slug}>{vendor.name}</a></h2>
+                <p class="meta">{vendor.category}{vendor.city ? ' · ' + vendor.city : ''}</p>
+                {startingPrice(vendor) && <p class="price">From {startingPrice(vendor)}</p>}
+                {vendor.cities_served && vendor.cities_served.length > 0 && (
+                  <p class="meta">Works in: {vendor.cities_served.map(humanize).join(', ')}</p>
+                )}
+                {vendor.description && <p class="desc">{vendor.description}</p>}
+                <p><a class="btn btn-outline" href={'/preview/vendors/' + vendor.slug}>View profile</a></p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .preview-page { overflow-x: clip; }
+  .preview-banner {
+    background: #fff6df; border: 1px solid rgba(196, 162, 87, 0.6); border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4); margin-bottom: var(--space-6); font-size: var(--text-sm);
+  }
+  .cat-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-6) 0; }
+  .cat-nav a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0.3rem 0.8rem; border-radius: var(--radius-full);
+    border: 1px solid var(--color-gray-200); font-size: var(--text-sm); text-decoration: none;
+  }
+  .cat-nav a[aria-current='page'] { border-color: var(--color-primary); background: var(--color-surface); font-weight: 600; }
+  .search { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-bottom: var(--space-6); }
+  .search .form-input { min-width: 16rem; }
+  .vendor-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+  .vendor-card {
+    border: 1px solid rgba(196, 162, 87, 0.45); border-radius: var(--radius-lg); background: var(--color-surface);
+    padding: var(--space-5); min-width: 0;
+  }
+  .vendor-card h2 { font-size: 1.4rem; margin: var(--space-3) 0 var(--space-2); overflow-wrap: anywhere; }
+  .vendor-card-top { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0.1rem 0.55rem; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 600; background: var(--color-warm-gray); color: var(--color-text-muted); }
+  .badge-test { background: #f8e8e8; color: var(--color-error); }
+  .meta { color: var(--color-text-muted); font-size: var(--text-sm); margin: 0 0 var(--space-2); }
+  .price { font-weight: 600; margin: 0 0 var(--space-2); }
+  .desc { font-size: var(--text-sm); }
+</style>

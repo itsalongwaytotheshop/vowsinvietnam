@@ -15,6 +15,7 @@ import {
   type InboxVendor,
 } from '../../../lib/enquiries';
 import { isSameOriginPost } from '../../../lib/http.mjs';
+import { isTestVendorSlug } from '../../../lib/test-vendors';
 import { serverEnv } from '../../../lib/server-env';
 import { createServiceClient } from '../../../lib/supabase-admin';
 
@@ -83,12 +84,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
   // Vendor through the service role: only the fields needed to address the email.
   const vendorResult = await admin
     .from('vendors')
-    .select('id, name, email, category_key, listing_status')
+    .select('id, name, slug, email, category_key, listing_status')
     .eq('id', vendorId)
     .maybeSingle();
   if (vendorResult.error) return json({ ok: false, error: 'The vendor could not be loaded.' }, 502);
-  const vendor = vendorResult.data as { id: string; name: string; email: string | null; category_key: string | null; listing_status: string | null } | null;
-  if (!vendor || vendor.listing_status === 'hidden') return json({ ok: false, error: 'That vendor is not available.' }, 404);
+  const vendor = vendorResult.data as { id: string; name: string; slug: string | null; email: string | null; category_key: string | null; listing_status: string | null } | null;
+  if (!vendor || vendor.listing_status === 'hidden' || isTestVendorSlug(vendor.slug)) return json({ ok: false, error: 'That vendor is not available.' }, 404);
 
   let existingQuery = admin
     .from('enquiry_threads')

@@ -18,18 +18,20 @@ import {
   whatsappHref,
   type Vendor,
 } from '../../lib/vendors';
+import { TEST_VENDOR_SLUG_PATTERN, isTestVendorSlug } from '../../lib/test-vendors';
 
 const slug = Astro.params.slug ?? '';
 let vendor: Vendor | null = null;
 let loadError = false;
 
-if (!Astro.locals.supabase || !Astro.locals.user || !slug || slug.length > 200) {
+if (!Astro.locals.supabase || !Astro.locals.user || !slug || slug.length > 200 || isTestVendorSlug(slug)) {
   loadError = !Astro.locals.supabase || !Astro.locals.user;
 } else {
   const { data, error } = await Astro.locals.supabase
     .from('vendors')
     .select(PUBLIC_VENDOR_COLUMNS)
     .eq('slug', slug)
+    .not('slug', 'like', TEST_VENDOR_SLUG_PATTERN)
     .maybeSingle();
   if (error) {
     console.error('vendor detail failed');

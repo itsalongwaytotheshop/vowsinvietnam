@@ -20,6 +20,7 @@ import {
   type FilterOptions,
   type Vendor,
 } from '../../lib/vendors';
+import { TEST_VENDOR_SLUG_PATTERN } from '../../lib/test-vendors';
 
 const filters = blankFilters(Astro.url.searchParams);
 let vendors: Vendor[] = [];
@@ -31,7 +32,7 @@ const supabase = Astro.locals.supabase;
 if (!supabase || !Astro.locals.user) {
   loadError = true;
 } else {
-  const optionResult = await supabase.from('vendors').select('category, city, region, province, price_tier');
+  const optionResult = await supabase.from('vendors').select('category, city, region, province, price_tier').not('slug', 'like', TEST_VENDOR_SLUG_PATTERN);
   if (!optionResult.error && optionResult.data) {
     options = {
       categories: sortedUnique(optionResult.data.map((row) => row.category)),
@@ -42,7 +43,7 @@ if (!supabase || !Astro.locals.user) {
     };
   }
 
-  let query = supabase.from('vendors').select(PUBLIC_VENDOR_COLUMNS, { count: 'exact' });
+  let query = supabase.from('vendors').select(PUBLIC_VENDOR_COLUMNS, { count: 'exact' }).not('slug', 'like', TEST_VENDOR_SLUG_PATTERN);
   const term = ilikeTerm(filters.q);
   if (term) {
     query = query.or(`name.ilike."%${term}%",description.ilike."%${term}%"`);
