@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { serverEnv } from './server-env';
 
@@ -21,6 +22,16 @@ export interface VendorSignupNotification {
 
 export const VENDOR_SIGNUP_WEBHOOK_TIMEOUT_MS = 3000;
 
+/**
+ * Stripe-style signature over the exact body string that is sent:
+ * "t=<unix seconds>,v1=<lowercase hex HMAC-SHA256(secret, `${t}.${rawBody}`)>".
+ */
+export function signWebhookBody(secret: string, rawBody: string, timestampSeconds: number): string {
+  const t = Math.floor(timestampSeconds);
+  const v1 = createHmac('sha256', secret).update(`${t}.${rawBody}`, 'utf8').digest('hex');
+  return `t=${t},v1=${v1}`;
+}
+
 /** POSTs the event. Never throws: failures are logged without the secret or the URL. */
 export async function sendVendorSignupNotification(info: VendorSignupNotification): Promise<void> {
   const url = serverEnv('VENDOR_SIGNUP_WEBHOOK_URL');
@@ -33,17 +44,27 @@ export async function sendVendorSignupNotification(info: VendorSignupNotificatio
   for (const [key, value] of Object.entries(info)) {
     if (value !== undefined && value !== null && value !== '') payload[key] = value;
   }
+  const rawBody = JSON.stringify(payload);
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Vows-Signature': signWebhookBody(secret, rawBody, Date.now() / 1000),
+      },
+      body: rawBody,
       signal: AbortSignal.timeout(VENDOR_SIGNUP_WEBHOOK_TIMEOUT_MS),
     });
     if (response.ok) {
       console.info('vendor signup webhook delivered', response.status, info.submission_id);
     } else {
-      console.error('vendor signup webhook rejected', response.status, info.submission_id);
+      let detail = '';
+      try {
+        detail = (await response.text()).slice(0, 300).split(secret).join('[redacted]');
+      } catch {
+        // Ignore body read errors.
+      }
+      console.error('vendor signup webhook rejected', response.status, info.submission_id, detail);
     }
   } catch (error) {
     const name = error instanceof Error ? error.name : 'error';
