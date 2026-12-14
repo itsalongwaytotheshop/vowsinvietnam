@@ -19,6 +19,7 @@ import {
 } from '../lib/enquiries';
 import { createServiceClient } from '../lib/supabase-admin';
 import { formatDateTime } from '../lib/vendors';
+import { isTestVendorSlug } from '../lib/test-vendors';
 
 const { supabase, user } = Astro.locals;
 let loadError = false;
@@ -48,7 +49,7 @@ if (!supabase || !user) {
   if (UUID_RE.test(vendorParam)) vendorIds.add(vendorParam);
   if (vendorIds.size) {
     const vendorResult = await supabase.from('vendors').select(INBOX_VENDOR_COLUMNS).in('id', [...vendorIds]);
-    vendors = (vendorResult.data ?? []) as unknown as InboxVendor[];
+    vendors = ((vendorResult.data ?? []) as unknown as InboxVendor[]).filter((v) => !isTestVendorSlug(v.slug));
   }
   if (UUID_RE.test(vendorParam)) composeVendor = vendors.find((v) => v.id === vendorParam) ?? null;
 

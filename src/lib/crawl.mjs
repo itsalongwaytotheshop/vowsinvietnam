@@ -64,6 +64,7 @@ const RULES = [
   'Disallow: /brief',
   'Disallow: /inbox',
   'Disallow: /claim',
+  'Disallow: /preview',
   'Disallow: /auth$',
   'Disallow: /auth/',
   'Disallow: /api$',

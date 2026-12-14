@@ -22,6 +22,9 @@ export function isPrivatePath(pathname) {
     pathname.startsWith('/inbox/') ||
     pathname === '/claim' ||
     pathname.startsWith('/claim/') ||
+    // Private customer preview of hidden test vendors, gated by a secret key.
+    pathname === '/preview' ||
+    pathname.startsWith('/preview/') ||
     // JSON routes that read the member session from locals. They answer 401 themselves.
     pathname === '/api/brief' ||
     pathname === '/api/enquiries' ||
