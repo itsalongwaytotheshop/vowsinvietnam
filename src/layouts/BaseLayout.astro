@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppChat from '../components/WhatsAppChat.astro';
@@ -124,6 +125,7 @@ const showFloatingWhatsApp = Boolean(WHATSAPP_LINK) && !isVendorPage && !Astro.u
     ))}
 
     <slot name="head" />
+    <Analytics />
   </head>
   <body class={showFloatingWhatsApp ? 'has-wa-chat' : undefined}>
     <a href="#main-content" class="sr-only">{vendorLang ? msg(vendorLang, 'skip') : 'Skip to main content'}</a>

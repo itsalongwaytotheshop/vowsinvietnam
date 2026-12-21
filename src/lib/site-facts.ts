@@ -286,7 +286,7 @@ export function pageNotes(path: string): string {
         '',
         'The vendor directory is for people who are invited. There is no public sign-up. An account stores the email and a password hash with the authentication provider. The password itself is not visible to the site. Accepting the directory terms stores the account id, the terms version, the date and time, and the browser user agent.',
         '',
-        'The destination map loads tiles in the browser from OpenFreeMap. The site does not set advertising cookies and does not run its own third-party analytics script. Members who sign in receive cookies that keep that session. The host (Vercel) may keep ordinary server logs.',
+        'The destination map loads tiles in the browser from OpenFreeMap. The site does not set advertising cookies. Vercel Web Analytics counts visitors and which pages they open. That script is served from this site, it does not set a cookie, and it does not identify a person. Members who sign in receive cookies that keep that session. The host (Vercel) may keep ordinary server logs.',
         '',
         `You can ask for an enquiry, a calculator entry, or a directory account to be deleted by writing to ${SITE.email}.`,
       ].join('\n');
